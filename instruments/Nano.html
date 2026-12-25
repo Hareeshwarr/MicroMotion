@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion at small scales • Diffusion lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f5;color:#122e3e;font:15px/1.5 Arial,sans-serif;font-variant-numeric:tabular-nums}header{background:#082538;color:#e5f3f9}main,.head{max-width:1420px;margin:auto;padding:0 4vw}.head,.flex,.actions,.key{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.head,.flex{justify-content:space-between}.head{min-height:64px;padding-block:12px}.brand{display:flex;gap:11px;align-items:center;font-size:19px;letter-spacing:-.4px}.brand:before{content:'';width:15px;height:15px;border:1px solid #51e4c7;box-shadow:0 0 0 5px #104a57,inset 0 0 0 4px #082538;border-radius:50%;background:#51e4c7;margin:0 5px}.tag{font-size:11px;letter-spacing:1.4px;color:#82ead7;text-transform:uppercase;font-weight:bold}h1,h2,p{margin:0}h1{font-size:clamp(25px,2.65vw,40px);line-height:1.2;letter-spacing:-1px;margin:24px 0 5px}h2{font-size:17px}p,small{color:#516b7b}small{font-size:13px}button,select{background:white;color:#123b4f;border:1px solid #c9d8e0;padding:9px 13px;font:600 14px Arial;border-radius:7px;cursor:pointer}button:hover{background:#dcf5ed}button.active,#play{background:#00776b;border-color:#00776b;color:white}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f79646}input{accent-color:#008772;cursor:pointer;min-width:40px}.panel{margin:18px 0;background:white;border:1px solid #d7e3e8;border-radius:15px;overflow:hidden}.tools{padding:14px 18px;background:white}.actions{gap:7px}.flex label,.actions b{font-size:14px}#velocity{width:clamp(110px,14vw,235px)}output{color:#00776b;font-weight:bold}.grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#2d5361}.cell{min-width:0;background:radial-gradient(ellipse at 45% 52%,#183f52,#092535 74%);color:white;padding:14px 18px 0}.cell small{color:#a6c6d6}.cell b{font-size:15px;color:#6dedcf}.cell:first-child b{color:#a5cfff}canvas{display:block;width:100%;height:clamp(248px,35vh,414px)}.key{color:#bbd1da;background:#092535;padding:10px 18px;font-size:13px;border-top:1px solid #264653;justify-content:center}.key b{color:#f8ce7f}.playrow{display:flex;align-items:center;gap:14px;padding:12px 18px}#play{width:85px}#time{flex:1}#clock{font-size:14px;min-width:86px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:16px 0}.stats div{border-left:3px solid #afc5d1;padding-left:13px}.stats div:last-child{border-color:#008772;color:#006c60}.stats strong{display:block;font-size:clamp(21px,2vw,30px);letter-spacing:-.8px}.note{background:#e0f4ef;color:#14574d;padding:13px 18px;border-left:3px solid #00776b;margin:4px 0 12px}.below{margin:18px 0 28px;padding:17px 20px}summary{cursor:pointer;font-weight:bold}details p{margin-top:10px;max-width:90ch}.below button{margin-top:15px}.hint{max-width:85ch}a{color:#006f64}
+@media(max-width:800px){.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}canvas{height:220px}.cell{padding:12px 10px 0}.actions{flex-wrap:wrap}.actions b{width:100%}.key{gap:8px}.playrow{gap:6px;padding:10px 8px}.head{gap:8px}button{padding:8px}.tools{gap:9px}.cell small{font-size:12px}.stats small{font-size:12px}.tag{font-size:10px}}
+</style>
+<header><div class="head"><strong class="brand">Diffusion lab</strong><span class="tag">Virtual experiment &nbsp; / &nbsp; ideal spheres</span></div></header>
+<main>
+<h1>Can directed motion overcome random drift?</h1>
+<p class="hint">Shrink the particles and watch thermal motion spread the cloud. Both views use the same 256 random paths and the same spatial scale.</p>
+<div class="panel">
+<div class="flex tools">
+<div class="actions" id="sizes"><b>Particle radius</b><button data-r="10">10 nm</button><button data-r="100">100 nm</button><button data-r="1000">1 µm</button></div>
+<label class="actions">Directed speed <input id="velocity" type="range" min="0" max="10" value="4" step=".5"><output id="speed"></output></label>
+<div class="actions"><button id="resample">New sample</button><button id="reset">Reset</button></div>
+</div>
+<div class="grid">
+<div class="cell"><div class="flex"><b>Brownian motion</b><small>Random only</small></div><canvas id="plain" role="img" aria-label="Cloud of diffusing particles centred on the origin"></canvas></div>
+<div class="cell"><div class="flex"><b>Brownian motion + drift</b><small id="driftLabel"></small></div><canvas id="driven" role="img" aria-label="Same particles with added drift to the right"></canvas></div>
+</div>
+<div class="key"><span>+ Start</span><span>◌ Expected radial spread (RMS)</span><span><b>◆</b> Sample centre</span><span>Curves show six recent paths</span></div>
+<div class="playrow"><button id="play">Pause</button><input id="time" type="range" aria-label="Simulated time" min="0" max="250" value="0"><span id="clock"></span><button id="end">End</button></div>
+</div>
+<div class="flex"><h2>What happens after five seconds?</h2><small id="sample"></small></div>
+<div class="stats">
+<div><small>Diffusion coefficient</small><strong id="diff"></strong></div>
+<div><small>Random spread (RMS)</small><strong id="rms"></strong></div>
+<div><small>Directed distance</small><strong id="travel"></strong></div>
+<div><small>Distance ÷ spread</small><strong id="ratio"></strong></div>
+</div>
+<div class="note" id="conclusion"></div>
+<p>Try <strong>10 nm</strong> and then <strong>1 µm</strong> at the same speed. A hundredfold increase in radius reduces the expected random spread by a factor of ten.</p>
+<div class="panel below">
+<details><summary>Model, assumptions and limits</summary>
+<p>Brownian motion comes from collisions with surrounding fluid molecules. The Stokes–Einstein relation gives D = k<sub>B</sub>T / (6πηr) for an isolated sphere in an unbounded Newtonian fluid. Here T = 298 K, viscosity η = 1 mPa·s and r is the selected radius. Small spheres diffuse faster.</p>
+<p>Each axis gets an independent Gaussian step with standard deviation √(2DΔt) every 0.02 seconds. In the right view a constant drift adds vΔt along x. The expected two-dimensional root mean square (RMS) radius around the theoretical centre is √(4Dt). The circle shows this distance, not a boundary. The ratio compares directed travel vt to that radius at t = 5 seconds. Values above one mean the expected centre shift exceeds one RMS radius. This is not a probability of success.</p>
+<p>Particles are illustrative points with enlarged markers. The initial position is the origin. The field of view remains fixed while controls change. Outlying particles can leave the frame. Playback takes ten real seconds for five simulated seconds. Selecting a new size reuses the same random draws. New sample changes the seed. The exported CSV includes all particles, including off-screen points, with lengths in µm.</p>
+<p>This is a size-scaling example. Directed speed is imposed and independent of radius. It does not model propulsion, steering, particle interactions, tissue, walls, biological transport or a clinical device. A physical test would need measured drift speeds and diffusion coefficients for each size.</p>
+</details>
+<button id="export">Export paired endpoints (CSV) ↓</button>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),N=256,M=250,dt=.02;
+let radius=10,v=4,seed=7,D=0,frame=0,running=!matchMedia('(prefers-reduced-motion: reduce)').matches,stamp=0;
+const X=new Float64Array(N*(M+1)),Y=new Float64Array(X.length);
+function generate(){
+ let s=seed;
+ const random=()=>((s=(Math.imul(1664525,s)+1013904223)>>>0)+.5)/4294967296;
+ for(let j=N;j<X.length;j++){
+ const a=Math.PI*2*random(),m=Math.sqrt(-2*Math.log(random()));
+ X[j]=X[j-N]+m*Math.cos(a);Y[j]=Y[j-N]+m*Math.sin(a)
+ }
+}
+function update(){
+ D=1.380649e-23*298/(6*Math.PI*.001*radius*1e-9)*1e12;
+ v=+$('velocity').value;
+ const rms=Math.sqrt(20*D),ratio=5*v/rms;
+ document.querySelectorAll('[data-r]').forEach(b=>{b.classList.toggle('active',+b.dataset.r===radius);b.setAttribute('aria-pressed',+b.dataset.r===radius)});
+ $('speed').textContent=v+' µm/s';$('driftLabel').textContent=v+' µm/s →';
+ $('sample').textContent='Sample '+seed+' · 298 K · 1 mPa·s';
+ $('diff').textContent=D.toFixed(2)+' µm²/s';$('rms').textContent=rms.toFixed(2)+' µm';$('travel').textContent=(5*v).toFixed(1)+' µm';$('ratio').textContent=ratio.toFixed(2)+'×';
+ $('conclusion').textContent=v===0?'At zero drift, both clouds coincide exactly. This is a control check.':ratio<.8?'Random spread exceeds the directed distance. A single path can give a misleading impression of the direction.':ratio<1.5?'Random spread and directed distance are comparable. Compare the centres of many particles to distinguish drift from noise.':'The expected centre shift exceeds the random spread. The imposed direction is easier to see across the cloud.';
+ render()
+}
+function panel(id,drift,n){
+ const el=$(id),ctx=el.getContext('2d'),w=el.clientWidth,h=el.clientHeight,d=Math.min(devicePixelRatio||1,2);
+ if(!w||!h)return;
+ if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){el.width=Math.round(w*d);el.height=Math.round(h*d)}
+ ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+ const k=Math.min(w/135,h/88),ox=w*.36,oy=h*.49,f=Math.sqrt(2*D*dt),shift=drift*v*dt;
+ const sx=(i,t)=>ox+(X[t*N+i]*f+shift*t)*k,sy=(i,t)=>oy-Y[t*N+i]*f*k;
+ ctx.beginPath();for(let i=-50;i<=50;i++){ctx.moveTo(ox+i*10*k,0);ctx.lineTo(ox+i*10*k,h);ctx.moveTo(0,oy+i*10*k);ctx.lineTo(w,oy+i*10*k)}
+ ctx.strokeStyle='#7098aa2e';ctx.lineWidth=1;ctx.stroke();
+ ctx.beginPath();ctx.arc(ox+shift*n*k,oy,k*Math.sqrt(4*D*n*dt),0,Math.PI*2);ctx.setLineDash([4,5]);ctx.strokeStyle='#d1edf7bd';ctx.stroke();ctx.setLineDash([]);
+ ctx.strokeStyle=drift?'#4cfcd1ae':'#9ccaff99';ctx.beginPath();
+ for(let i=0;i<6;i++){let j=Math.max(0,n-50);ctx.moveTo(sx(i,j),sy(i,j));for(;j<=n;j++)ctx.lineTo(sx(i,j),sy(i,j))}ctx.stroke();
+ let cx=0,cy=0;ctx.fillStyle=drift?'#60f9d8af':'#91c4ffa6';
+ for(let i=0;i<N;i++){let x=sx(i,n),y=sy(i,n);cx+=x;cy+=y;ctx.beginPath();ctx.arc(x,y,i<6?3:1.65,0,Math.PI*2);ctx.fill()}
+ ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(ox-8,oy);ctx.lineTo(ox+8,oy);ctx.moveTo(ox,oy-8);ctx.lineTo(ox,oy+8);ctx.stroke();
+ ctx.save();ctx.translate(cx/N,cy/N);ctx.rotate(Math.PI/4);ctx.fillStyle='#fcd085';ctx.strokeStyle='#092535';ctx.fillRect(-4,-4,8,8);ctx.strokeRect(-4,-4,8,8);ctx.restore();
+ ctx.fillStyle='#d0e4eb';ctx.font='12px Arial';ctx.fillText('10 µm',7,h-15);ctx.fillRect(7,h-10,10*k,2);
+ ctx.textAlign='right';ctx.fillText('Mean x  '+((cx/N-ox)/k).toFixed(2)+' µm',w-5,h-12)
+}
+function render(){let n=Math.round(frame);$('play').textContent=running?'Pause':n===M?'Replay':'Play';$('time').value=n;$('clock').textContent=(n*dt).toFixed(2)+' / 5 s';panel('plain',0,n);panel('driven',1,n)}
+function tick(t){if(running&&t-stamp>=39){frame=Math.min(M,frame+Math.min(120,t-stamp)/40);stamp=t;if(frame>=M)running=false;render()}requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(!running&&frame>=M)frame=0;running=!running;stamp=performance.now();render()};
+$('time').oninput=()=>{running=false;frame=+$('time').value;render()};$('end').onclick=()=>{running=false;frame=M;render()};
+$('reset').onclick=()=>{seed=7;radius=10;$('velocity').value=4;frame=0;running=true;generate();update()};
+$('resample').onclick=()=>{seed++;generate();update()};
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{radius=+b.dataset.r;update()});$('velocity').oninput=update;
+$('export').onclick=()=>{
+ let lines=['seed,radius_nm,speed_um_s,time_s,particle,x_free_um,y_free_um,x_driven_um,y_driven_um'],f=Math.sqrt(2*D*dt);
+ for(let i=0;i<N;i++){let x=f*X[M*N+i],y=f*Y[M*N+i];lines.push([seed,radius,v,5,i+1,x,y,x+5*v,y].join(','))}
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='paired-endpoints.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};
+generate();if(!running)frame=M;update();requestAnimationFrame(tick);window.onresize=render;
+</script></html>

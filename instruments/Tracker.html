@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Motion tracker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef4f5;color:#123144;font:15px/1.5 Arial,sans-serif;font-variant-numeric:tabular-nums}main,.top{max-width:1440px;margin:auto;padding:0 4vw}header{background:#102a3c;color:#f5fbff}.top,.flex{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.top{padding-block:13px}.top b{font-size:19px}.top span{font-size:11px;color:#67e4ce;letter-spacing:1.6px;text-transform:uppercase}h1,h2,p{margin:0}h1{font-size:clamp(25px,2.5vw,37px);letter-spacing:-1.1px;line-height:1.22}h2{font-size:18px}p,small{color:#4c6879}small{font-size:13px}.title{margin:22px 0 16px}button,input,select{font:600 14px Arial;color:#112e44;border:1px solid #cddde1;max-width:100%;padding:9px 11px;background:white;border-radius:8px}button,select{cursor:pointer}button:hover{background:#dcf3ef}button.primary{background:#007769;color:white;border-color:#007769}button:disabled{opacity:.45;cursor:default}.card{padding:17px;background:white;border-radius:15px;border:1px solid #d8e4e9;min-width:0;margin-bottom:16px}.grid{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:16px}.stage{background:#092235;color:white}.stage small{color:#91c9da}canvas{display:block;width:100%;max-height:53vh;object-fit:contain;cursor:crosshair;margin:13px 0;background:#091e2c}label{font-size:14px;display:block}.control>*{margin-bottom:13px}.control input,.control select{width:107px}.control button{width:100%}.hint{background:#e3f6f0;color:#18574c;border-left:3px solid #008974;padding:10px;font-size:14px}.error{background:#fff4e1;color:#8e4111;border-color:#d98126}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:15px 0}.metrics div{border-left:2px solid #afd2d5;padding-left:12px}.metrics b{display:block;font-size:23px;letter-spacing:-.5px}.scroll{overflow:auto;max-height:216px}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:14px}td,th{padding:7px;border-bottom:1px solid #dee7eb}th{color:#5d7484;font-weight:500;position:sticky;top:0;background:white}td:last-child,th:last-child{text-align:left}summary{cursor:pointer;font-weight:bold}details p{margin:10px 0}#dot{display:inline-block;vertical-align:middle;width:14px;height:14px;border-radius:50%;margin-right:6px}
+@media(max-width:840px){.grid{display:block}.metrics{grid-template-columns:1fr 1fr}.card{padding:13px}}
+</style>
+<header><div class="top"><b>Motion tracker</b><span>Local video · No camera access</span></div></header>
+<main><div class="flex title"><div><h1>Turn a video into a motion trace</h1><p>Track one coloured marker along a calibrated axis.</p></div><div class="flex"><button id="demo">Practice run</button><button class="primary" id="load">Open video</button><input id="file" type="file" accept="video/*" hidden></div></div>
+<div class="grid"><div class="card stage"><div class="flex"><b id="origin"></b><small id="time"></small></div>
+<canvas id="view" width="800" height="400" role="img" aria-label="Video frame with calibration points and tracked positions"></canvas>
+<div class="flex"><small id="guide"></small><button id="clear">Recalibrate</button></div></div>
+<div class="card control"><h2>Measurement setup</h2>
+<label class="flex">Known distance (mm)<input type="number" id="length" min=".001" max="100000" value="100" step="any"></label>
+<label class="flex">Samples per second<select id="fps"><option>2</option><option selected>5</option><option>10</option><option>20</option></select></label>
+<label class="flex">Colour tolerance<input id="tol" type="number" min="5" max="160" value="65"></label>
+<label class="flex">Trial ID<input value="1" maxlength="24" id="id"></label>
+<div id="msg" role="status" class="hint"></div>
+<button class="primary" id="run">Track marker</button>
+<p><small>First 30 seconds only. Use a fixed camera, a plain surface, a ruler and a bright sticker. Keep the ruler in the plane of motion.</small></p>
+</div></div>
+<div class="card"><div class="flex"><h2>Tracking results</h2><div class="flex"><button id="audit">Audit CSV ↓</button><button id="csv">Bench CSV ↓</button><button id="inject" hidden>Test a freeze →</button><button id="send" class="primary">Send to Bench →</button></div></div>
+<div class="metrics" id="stats"></div>
+<p id="quality"></p><div class="scroll"><table><thead><tr><th>Time (s)</th><th>Position (mm)</th><th>Offset (mm)</th><th>Area (px)</th><th>Review</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<details class="card"><summary>How it works and where it can fail</summary>
+<p>On the first frame, click two ruler marks in the positive direction of travel. Enter their physical separation. Then click the centre of a distinctive solid marker. Keep the marker visible from the start. Recalibrate to fix a misplaced click.</p>
+<p>The tracker finds connected regions of pixels close to the chosen RGB colour. It follows the region nearest the last accepted point. The threshold is Euclidean RGB distance. The centroid projected along the ruler gives position. Offset is perpendicular distance signed in image coordinates. Video frames are downscaled to at most 800 × 520 pixels. Times are requested sample times, so short frame intervals or variable-rate videos can repeat frames.</p>
+<p>Missing regions, similar competing regions, sudden changes in area and large jumps are excluded from the Bench CSV. The audit export keeps these sample times and candidate measurements. The tracker never fills in a missing measurement. Missing endpoints can bias net travel. Perspective, motion blur, lighting changes and camera movement may create errors even without flags. Validate against manual readings.</p>
+<p>The generated practice run moves 80 mm over five seconds and briefly hides its marker. It is an algorithm check only. Video files remain local. Only processed positions are passed to Bench when requested.</p></details></main>
+<script>
+const $=id=>document.getElementById(id),cv=$('view'),c=cv.getContext('2d'),base=document.createElement('canvas'),g=base.getContext('2d',{willReadFrequently:true}),video=document.createElement('video');video.style.cssText='width:1px;height:1px;position:fixed;opacity:0;pointer-events:none';document.body.append(video);video.muted=true;video.playsInline=true;
+let synthetic=true,url='',points=[],rgb=[],logs=[],busy=false,T=5,ready=false;
+$('send').hidden=window.parent===window;
+function message(s,error=false){$('msg').textContent=s;$('msg').classList.toggle('error',error)}
+function lock(b){busy=b;for(let k of ['demo','load','length','fps','tol','id','clear'])$(k).disabled=b;$('run').disabled=!ready||points.length!==3;$('run').textContent=b?'Stop tracking':'Track marker'}
+function create(w,h){cv.width=base.width=w;cv.height=base.height=h}
+function practice(t){
+ g.fillStyle='#102e43';g.fillRect(0,0,800,400);
+ g.fillStyle='#23526b';for(let x=0;x<800;x+=20)for(let y=0;y<400;y+=20)g.fillRect(x,y,1,1);
+ g.fillStyle='#1e485d';g.fillRect(0,104,800,144);
+ g.lineWidth=2;g.strokeStyle='#87acc0';g.strokeRect(-5,104,810,144);
+ g.fillStyle='#acd7e6';g.font='16px Arial';g.textAlign='center';
+ for(let i=0;i<=100;i++){g.fillRect(100+6*i,300,1,i%10?8:20);if(i%10===0)g.fillText(i,100+6*i,342)}
+ g.fillText('mm',745,342);
+ g.fillStyle='#3f7087';g.fillRect(122+t*96,140,76,72);
+ if(t<2.4||t>=2.8){g.fillStyle='#ff8041';g.beginPath();g.arc(160+t*96,176,19,0,7);g.fill()}
+}
+function paint(t){
+ c.drawImage(base,0,0);$('time').textContent=t.toFixed(2)+' / '+T.toFixed(2)+' s';
+ c.lineWidth=2;c.strokeStyle='#6cf3d3';c.font='bold 15px Arial';c.fillStyle='#6cf3d3';
+ if(points.length>=2){c.beginPath();c.moveTo(...points[0]);c.lineTo(...points[1]);c.stroke()}
+ points.slice(0,2).forEach(([x,y],i)=>{c.beginPath();c.arc(x,y,5,0,7);c.fill();c.fillText('AB'[i],x-5,y-11)});
+ for(let r of logs)if(!r.flag){c.beginPath();c.arc(r.x,r.y,3,0,7);c.fill()}
+ const last=logs.at(-1),p=last?[last.x,last.y]:points[2];if(p&&p[0]!=null){c.strokeStyle=last?.flag?'#ffd27b':'#fff';c.beginPath();c.arc(...p,Math.max(8,cv.width*.031),0,7);c.stroke()}
+ $('guide').textContent=['Click the first ruler mark (A).','Click the second ruler mark (B).','Click the coloured marker.','Axis A → B · '+Math.hypot(points[1]?.[0]-points[0]?.[0],points[1]?.[1]-points[0]?.[1]).toFixed(1)+' pixels'][$('view')?points.length:0]
+}
+function first(){
+ if(synthetic)practice(0);else g.drawImage(video,0,0,cv.width,cv.height);
+ if(points.length<3)message('Click two ruler marks and then the marker. Set the distance between A and B.');
+ paint(0);lock(false);report()
+}
+function reset(){synthetic=true;ready=true;T=5;points=[[100,300],[700,300],[160,176]];rgb=[255,128,65];logs=[];create(800,400);$('length').value=100;$('tol').value=65;$('fps').value=5;$('origin').textContent='Synthetic practice · calibrated';message('Ready to track. The marker travels 80 mm and briefly disappears.');first()}
+function seek(t){
+ if(synthetic){practice(t);return Promise.resolve()}t=Math.max(.001,t)
+ return new Promise((resolve,reject)=>{
+ const done=()=>{clearTimeout(timer);video.onseeked=null;g.drawImage(video,0,0,cv.width,cv.height);resolve()};
+ const timer=setTimeout(()=>{video.onseeked=null;reject(Error('Frame unavailable. Try another clip.'))},4500);
+ if(Math.abs(video.currentTime-t)<1e-6&&!video.seeking)return done();video.onseeked=done;video.currentTime=t
+ })
+}
+$('load').onclick=()=>$('file').click();
+$('file').onchange=()=>{
+ const f=$('file').files[0];if(!f)return;$('file').value='';if(url)URL.revokeObjectURL(url);
+ synthetic=false;ready=false;points=[];logs=[];report();c.clearRect(0,0,cv.width,cv.height);$('origin').textContent='Local video';$('time').textContent='';$('guide').textContent='';lock(false);$('clear').disabled=true;message('Loading first frame…');
+ video.onerror=()=>{if(!synthetic)message('Cannot decode this file. Try a browser-compatible MP4 or WebM.',true)};
+ video.onloadeddata=()=>{if(synthetic)return;if(!Number.isFinite(video.duration)||video.duration<.1)return message('Use a saved video with known duration.',true);T=Math.min(30,video.duration);let k=Math.min(1,800/video.videoWidth,520/video.videoHeight);create(Math.round(k*video.videoWidth),Math.round(k*video.videoHeight));seek(.001).then(()=>{ready=true;first()}).catch(()=>message('Try a different video.',true))};
+ video.src=url=URL.createObjectURL(f);
+};
+$('demo').onclick=reset;
+$('clear').onclick=async()=>{ready=false;lock(true);points=[];logs=[];try{await seek(0);ready=true;first()}catch(e){message(e.message,true);lock(false)}};
+cv.onclick=e=>{
+ if(!ready||busy||points.length===3)return;
+ const b=cv.getBoundingClientRect(),k=Math.min(b.width/cv.width,b.height/cv.height),x=Math.floor((e.clientX-b.left-b.width/2)/k+cv.width/2),y=Math.floor((e.clientY-b.top-b.height/2)/k+cv.height/2);
+ if(x<0||x>=cv.width||y<0||y>=cv.height)return;
+ if(points.length===1&&Math.hypot(x-points[0][0],y-points[0][1])<10)return message('Choose ruler marks at least 10 pixels apart.',true);
+ points.push([x,y]);if(points.length===3){rgb=[...g.getImageData(x,y,1,1).data].slice(0,3);message('Marker selected. Check the known distance before tracking.');lock(false)}
+ paint(0)
+};
+function blobs(prev){
+ const w=cv.width,h=cv.height,n=w*h,d=g.getImageData(0,0,w,h).data,mask=new Uint8Array(n),queue=new Int32Array(n),sq=Number($('tol').value)**2,result=[];
+ for(let i=0;i<n;i++){let j=4*i;mask[i]=((d[j]-rgb[0])**2+(d[j+1]-rgb[1])**2+(d[j+2]-rgb[2])**2<=sq)}
+ for(let i=0;i<n;i++)if(mask[i]){
+ let a=0,b=1,X=0,Y=0;mask[i]=0;queue[0]=i;
+ while(a<b){let j=queue[a++],x=j%w;X+=x;Y+=Math.floor(j/w);for(let m of [x?j-1:-1,x<w-1?j+1:-1,j-w,j+w])if(mask[m]){mask[m]=0;queue[b++]=m}}
+ if(b>=5&&b<=n*.18)result.push({x:X/b,y:Y/b,area:b,dist:Math.hypot(X/b-prev[0],Y/b-prev[1])})
+ }
+ return result.sort((a,b)=>a.dist-b.dist)
+}
+let stop=false;
+$('run').onclick=async()=>{
+ if(busy){stop=true;return}
+ if(!$('length').checkValidity()||!+$('length').value||!$('tol').checkValidity()||!+$('tol').value)return message('Check distance and colour tolerance.',true);
+ let [a,b,prev]=points,dx=b[0]-a[0],dy=b[1]-a[1],scale=+$('length').value/(dx*dx+dy*dy),fps=+$('fps').value,reference=0;
+ logs=[];stop=false;lock(true);report();message('Tracking…');
+ try{
+ for(let i=0;i<=Math.floor(T*fps)&&!stop;i++){
+ let t=i/fps;if(!synthetic&&t>=video.duration-.0001)break;
+ await seek(t);let [p,q]=blobs(prev),r={t,flag:'Marker missing'};
+ if(p){
+ const flag=!i&&p.dist>Math.max(6,Math.sqrt(p.area))?'Check first marker':p.dist>Math.hypot(cv.width,cv.height)*.19?'Large jump':reference&&(p.area<reference*.45||p.area>reference*2.2)?'Area change':q&&q.dist<p.dist+Math.sqrt(p.area)&&q.area>p.area*.5?'Ambiguous':'';
+ r={...p,t,flag,pos:((p.x-a[0])*dx+(p.y-a[1])*dy)*scale,off:((p.y-a[1])*dx-(p.x-a[0])*dy)*scale};
+ if(!flag){prev=[p.x,p.y];if(!reference)reference=p.area}
+ }
+ logs.push(r);paint(t);if(!i&&r.flag)break;
+ if(synthetic||i%4===0)await new Promise(f=>setTimeout(f,synthetic?24:0))
+ }
+ message(stop?'Stopped. Review the partial trace.':'Tracking complete. Review exclusions before export.')
+ }catch(e){message('Could not finish. Review the partial trace or use a different clip.',true)}
+ lock(false);report()
+};
+const accepted=()=>logs.filter(r=>!r.flag),num=v=>v==null?'—':v.toFixed(2);
+function report(){
+ const good=accepted(),n=logs.length-good.length,net=good.length>=2?good.at(-1).pos-good[0].pos:null;
+ $('stats').innerHTML=[['Sampled',logs.length],['Accepted',good.length],['Flagged',n],['Net travel',net==null?'—':num(net)+' mm']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('');
+ $('quality').textContent=n?'Flagged samples are excluded. Check the video before interpreting gaps.':logs.length?'Check the marker visually even if no flags appear.':'Track to calculate displacement.';
+ $('rows').innerHTML=logs.map(r=>'<tr><td>'+num(r.t)+'</td><td>'+num(r.pos)+'</td><td>'+num(r.off)+'</td><td>'+(r.area||'—')+'</td><td>'+(r.flag||'Accepted')+'</td></tr>').join('');
+ $('inject').disabled=busy||logs.length<3||good.length<2;$('csv').disabled=$('send').disabled=busy||good.length<2;$('audit').disabled=busy||!logs.length
+}
+for(let id of ['length','tol','fps'])$(id).oninput=()=>{if(logs.length){logs=[];report();message('Settings changed. Track again to update results.')}};
+function save(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function send(upload){
+ const id=$('id').value.trim();if(!/^[A-Za-z0-9][A-Za-z0-9_-]{0,23}$/.test(id))return message('Use a short alphanumeric trial ID.',true);
+ const csv=['setting,trial,second,position_mm',...accepted().map(r=>[synthetic?'SyntheticVideo':'LocalVideo',id,r.t,r.pos.toFixed(6)].join(','))].join('\n');
+ if(upload)window.parent.postMessage({kind:'tracks',csv},'*');else save('trajectory-'+id,csv)
+}
+$('inject').hidden=parent===window;
+$('inject').onclick=()=>parent.postMessage({kind:'replay',synthetic,trace:logs.map(r=>({t:r.t,p:r.flag?null:r.pos}))},'*');
+$('send').onclick=()=>send(true);$('csv').onclick=()=>send(false);
+$('audit').onclick=()=>save('tracking-audit',['source,second,position_mm,offset_mm,area_px,status',...logs.map(r=>[synthetic?'SyntheticVideo':'LocalVideo',r.t,r.pos,r.off,r.area,r.flag||'Accepted'].join(','))].join('\n'));
+window.snapshot=()=>({source:$('origin').textContent,settings:{axis:points,marker:rgb,distance_mm:$('length').value,samples_s:$('fps').value,tolerance:$('tol').value,trial:$('id').value},results:$('stats').innerText+' '+$('quality').innerText});
+reset()
+</script></html>

@@ -1,0 +1,371 @@
+import {PanelLeft,Box,ChartNoAxesCombined,SlidersHorizontal,Scale,FolderOpen,NotebookPen,Database,BookOpen,Grid2X2,Search,CircleHelp,Save,Play,Pause,RotateCcw,Maximize,Minimize,Waves,Plus,Minus,Focus,Activity,Magnet,Gauge,Wind,Axis3d,CircleDot,Download,Trash2,FileText,X,Bookmark,Upload,ScanLine,Network,FlaskConical,Orbit,Layers,Microscope,Settings2,Clock3,Workflow,Component,Video,Landmark,PenLine,ChartSpline,RefreshCw,ArrowDownToLine,Check,Info,Camera,Table2,BookMarked,Expand,ChevronDown,ChartScatter,Waypoints,Cuboid,Library,Book,Move3D} from 'lucide'
+import {viewport} from './view.js'
+import {defaults,fields,solve} from '../model.js'
+const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[<>&"']/g,m=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'})[m]),fmt=(v,n=1)=>Number(v).toFixed(n),num=(v)=>Number(v.toFixed(3)),pct=x=>fmt(100*x)+'%',when=d=>new Date(d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})
+function icon(i,size=18){return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">'+i[2].map(([t,props])=>'<'+t+' '+Object.entries(props).map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('')+'</svg>'}
+const btn=(id,ic,label,cls='')=>'<button class="'+cls+'" id="'+id+'">'+icon(ic,17)+label+'</button>'
+const bare=(id,ic,label)=>'<button id="'+id+'" class="bare" aria-label="'+label+'" title="'+label+'">'+icon(ic)+'</button>'
+const link=(path,ic,label,cls='')=>'<a href="'+path+'" class="button '+cls+'">'+icon(ic,17)+label+'</a>'
+const head=(title,desc='',actions='')=>'<div class="between heading"><div><h1>'+esc(title)+'</h1>'+(desc?'<small>'+esc(desc)+'</small>':'')+'</div><div class="actions">'+actions+'</div></div>'
+const table=(headers,rows)=>'<div class="wrap panel"><table><thead><tr>'+headers.map(a=>'<th>'+a+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+const empty=(t,d,a='')=>'<div class="empty panel"><h2>'+t+'</h2><p>'+d+'</p>'+a+'</div>'
+const $page=$('page'),modal=$('modal')
+let timer,version=0,cleanup=()=>{},records=[],params={...defaults},sim=solve(params),active='',restore=null,autoCompare=[],savedTopic='',searchTerm='',files=[],currentPaper='',frames=new Map();
+const instruments={
+ Live:['Flow navigation','Move obstacles, recompute the flow field and compare controllers.',Waypoints],
+ Capsule:['Capsule dynamics','Test vibration, friction and contact in a simplified capsule.',Component],
+ Swarm:['Swarm control','Compare collective motion under disturbances.',Network],
+ Nano:['Nanoscale transport','Explore thermal diffusion and directed motion.',Orbit],
+ Tracker:['Video tracker','Calibrate a colour marker and capture its trajectory locally.',Video],
+ Bench:['Data bench','Inspect repeatability, signed travel and suspect trials.',ChartSpline],
+ Design:['Experiment planner','Generate a randomised factorial design and trial log.',Table2],
+ Jig:['Calibration jig','Change the geometry of a printable guide.',Cuboid],
+ Challenge:['Fault injection','Replay tracker data and inject sensor failures.',ScanLine],
+ Study:['Exploratory study','See why one stationary trace can conceal motion.',Microscope],
+ Data:['Trajectory explorer','Replay eight published tracks and compare forecasts.',ChartScatter],
+ Feed:['Literature monitor','Refresh five Europe PMC searches with an optional timer.',Book],
+ Research:['Research guide','Explore research groups, open tools and primary sources.',Library],
+ Archive:['Navigation archive','Review the original fixed-channel benchmark.',Landmark]
+}
+const nav=[['Workspace'],['/',Box,'Simulator'],['/sweep',Grid2X2,'Parameter sweep'],['/experiments',FolderOpen,'Experiments'],['/compare',Scale,'Compare'],['Research'],['/motion',Activity,'Motion lab'],['/datasets',Database,'Datasets'],['/papers',BookOpen,'Literature'],['/notebook',NotebookPen,'Notebook'],['Toolkit'],['/tools/Tracker',ScanLine,'Video tracker'],['/tools',Layers,'All tools']]
+$('navigation').innerHTML=nav.map(([url,ic,t])=>ic?'<a href="'+url+'">'+icon(ic,19)+t+'</a>':'<h4>'+url+'</h4>').join('')
+$('find').innerHTML=icon(Search,19);$('guide').innerHTML=icon(CircleHelp,19);$('menu').innerHTML=icon(PanelLeft,19)
+$('menu').onclick=()=>document.body.classList.toggle('hide')
+function toast(msg){clearTimeout(timer);$('toast').hidden=false;$('toast').textContent=msg;timer=setTimeout(()=>$('toast').hidden=true,4000)}
+function dialog(title,body){modal.innerHTML='<div class="between"><h2>'+esc(title)+'</h2>'+bare('close',X,'Close')+'</div>'+body+'<div class="err" id="error"></div>';$('close').onclick=()=>modal.close();if(!modal.open)modal.showModal()}
+function fail(e){if(modal.open)$('error').textContent=e.message;else toast(e.message)}
+window.addEventListener('unhandledrejection',e=>fail(e.reason))
+async function api(path,data,method='POST'){
+ const r=await fetch('/api/'+path,data?{method,headers:{'Content-Type':'application/json','X-Motion':'1'},body:JSON.stringify(data)}:{});const res=await r.json()
+ if(!r.ok)throw Error(res.error||'Request failed');return res
+}
+async function sync(){
+ try{records=await api('records');$('network').className='';$('network').textContent='Connected'}catch(e){$('network').className='warn';$('network').textContent='Offline';throw e}
+}
+function download(name,str){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([str],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function save(kind,title,payload={},notes='',id=null){
+ dialog(id?'Edit record':'Save '+({run:'experiment',snapshot:'snapshot',paper:'paper',note:'note',dataset:'dataset',study:'study',sweep:'sweep'}[kind]),'<form id="saveform"><label class="field">Title<input type="text" id="title" required maxlength="140" value="'+esc(title.slice(0,140))+'"></label><label class="field">Notes<textarea id="notes" maxlength="10000" placeholder="What did you observe?">'+esc(notes)+'</textarea></label>'+(kind==='note'&&!id?'<label class="field">Link a record<select id="related" class="wide"><option value="">None</option>'+records.map(r=>'<option value="'+r.id+'">'+esc(r.title)+'</option>').join('')+'</select></label>':'')+'<button class="primary wide">'+icon(Save)+'Save</button></form>')
+ $('saveform').onsubmit=async e=>{
+  e.preventDefault();const form=e.target;form.querySelector('button').disabled=true;
+  try{
+   const entry={kind,title:$('title').value,notes:$('notes').value,payload:$('related')?{linked:$('related').value}:payload}
+   const result=await api('records'+(id?'/'+id:''),entry,id?'PATCH':'POST');modal.close();await sync();toast('Saved to your workspace')
+   if(['/experiments','/notebook','/datasets'].includes(location.pathname))route()
+   if(id)showRecord(id)
+  }catch(err){fail(err)}finally{form.querySelector('button').disabled=false}
+ }
+}
+function chart(target,series,xlabel='Drive frequency (Hz)',ylabel='Speed (µm/s)',selected=null,fc=null){
+ const el=$(target),w=Math.max(280,el.clientWidth),h=232,x0=51,x1=w-19,y0=29,y1=193
+ const points=series.flatMap(s=>s.data);let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity
+ for(let [x,y] of points){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y)}
+ if(minX===maxX)maxX++;if(minY===maxY)maxY++;
+ let scale=Math.max(1e-9,(maxY-minY)/4),unit=10**Math.floor(Math.log10(scale));scale=unit*Math.ceil(scale/unit)
+ minY=Math.floor(minY/scale)*scale;maxY=Math.ceil(maxY/scale)*scale
+ const X=x=>x0+(x-minX)/(maxX-minX)*(x1-x0),Y=y=>y1-(y-minY)/(maxY-minY)*(y1-y0)
+ let html='<svg class="chart" viewBox="0 0 '+w+' '+h+'"><defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#3a69ff" stop-opacity=".17"/><stop offset="1" stop-color="#3a69ff" stop-opacity=".015"/></linearGradient></defs><text x="2" y="14">'+ylabel+'</text>';
+ for(let i=0;i<=Math.round((maxY-minY)/scale)&&i<10;i++){const v=minY+i*scale;html+='<path d="M'+x0+' '+Y(v)+'H'+x1+'" stroke="#e5eaf2"/><text x="'+(x0-10)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+Number(v.toPrecision(4))+'</text>'}
+ const n=w<470?4:8
+ for(let j=0;j<=n;j++){let t=j/n;html+='<text text-anchor="middle" x="'+(x0+t*(x1-x0))+'" y="211">'+num(minX+t*(maxX-minX))+'</text>'}
+ html+='<text x="'+w/2+'" y="231" text-anchor="middle">'+xlabel+'</text>'
+ for(let {data,color} of series){
+  const path=data.map(([x,y])=>X(x)+','+Y(y)).join(' L')
+  if(series.length===1)html+='<path d="M'+path+'L'+X(data.at(-1)[0])+' '+y1+'H'+x0+'Z" fill="url(#area)"/>'
+  html+='<path d="M'+path+'" fill="none" stroke="'+color+'" stroke-width="2.6" stroke-linejoin="round"/>'
+ }
+ if(fc&&fc<maxX)html+='<path d="M'+X(fc)+' '+y0+'V'+y1+'" stroke="#748abc" stroke-dasharray="4 4"/><text class="hint" x="'+Math.max(x0+35,Math.min(x1-32,X(fc)))+'" y="17" text-anchor="middle">Step-out</text>'
+ if(selected)html+='<circle cx="'+X(selected.frequency)+'" cy="'+Y(selected.speed)+'" r="6" fill="#3059ef" stroke="white" stroke-width="2.5"/>'
+ el.style.position='relative';el.innerHTML=html+'</svg><span id="tip" hidden></span>'
+ el.onpointermove=e=>{const x=e.clientX-el.getBoundingClientRect().left,val=minX+(x-x0)*(maxX-minX)/(x1-x0),d=series[0].data.reduce((a,b)=>Math.abs(a[0]-val)<Math.abs(b[0]-val)?a:b);$('tip').hidden=false;$('tip').textContent=num(d[0])+' · '+num(d[1]);$('tip').style.left=Math.max(0,Math.min(w-108,x-40))+'px';$('tip').style.top='35px'}
+ el.onpointerleave=()=>{if($('tip'))$('tip').hidden=true}
+}
+function slider(k,s,f,labels=fields){
+ const [label,a,b,step,u]=labels[k]
+ const el=document.createElement('div');el.className='param'
+ el.innerHTML='<div class="between"><label for="val-'+k+'">'+label+'</label><span class="number"><input id="val-'+k+'" type="number" min="'+a+'" max="'+b+'" step="'+step+'" value="'+s[k]+'">'+u+'</span></div><input aria-label="'+label+'" type="range" min="'+a+'" max="'+b+'" step="'+step+'" value="'+s[k]+'"><small><span>'+a+'</span><span>'+b+'</span></small>'
+ const [box,bar]=el.querySelectorAll('input')
+ const update=()=>{bar.style.setProperty('--pc',100*(bar.value-a)/(b-a)+'%');box.value=bar.value;s[k]=+bar.value}
+ update();bar.oninput=()=>{update();f()};box.onchange=()=>{bar.value=box.value||s[k];update();f()}
+ return el
+}
+const runTitle=()=>params.frequency+' Hz · '+params.field+' mT · '+params.viscosity+' mPa·s'
+function guide(){
+ dialog('Helical swimmer model','<p>A rotating magnetic field drives a helix through a viscous fluid. Change the drive frequency and look for the speed peak. Above the step-out frequency the swimmer slips behind the field.</p><h3>Model and units</h3><p>Low-Reynolds-number resistive force theory with axial force balance and an overdamped magnetic phase model. The steady rotation rate is f below step-out and f − √(f² − fᶜ²) above. Net speed equals rotation rate × advance per turn, minus opposing flow.</p><h3>Fixed assumptions</h3><p>Transverse moment 4 × 10⁻¹³ A m², wire radius 0.62 µm and sphere-equivalent head radius 4.8 µm. Local parallel drag is 2πμ / [ln(2p/a) − 0.5] and normal drag is 4πμ / [ln(2p/a) + 0.5]. The pitch is p and wire radius is a.</p><h3>Limits</h3><p>Unbounded Newtonian fluid with no walls, collisions, inertia or Brownian forcing. The camera follows the body. Tracers illustrate motion and the head is schematic. Distance integrates steady speed since the last input change. This is an exploratory model without hardware validation.</p><div class="actions"><a href="https://doi.org/10.1146/annurev.fluid.40.111406.102134" target="_blank" rel="noopener">Background on swimming at low Reynolds number</a></div>')
+}
+function studio(){
+ $page.innerHTML=head('Helical microswimmer','Magnetic propulsion in a viscous fluid',btn('model',BookOpen,'Model guide')+btn('save',Save,'Save run','primary'))+
+ '<div class="lab"><div class="stack"><div class="panel"><div id="scene" class="viewer"><canvas class="ocean"></canvas><canvas class="mesh" title="Drag to rotate the view"></canvas><div class="hud between"><div class="row"><span class="status">Simulating</span><span class="sep"></span><span class="mono clock">0.00 s</span><span class="mono travel"></span></div><div class="actions">'+bare('flow',Waves,'Toggle streamlines')+bare('fit',Focus,'Reset view')+bare('full',Maximize,'Full screen')+'</div></div><div class="between controls"><div class="row">'+bare('play',Pause,'Pause simulation')+bare('reset',RotateCcw,'Restart simulation')+'<select aria-label="Playback speed" id="speed"><option value=".02">0.02×</option><option value=".05">0.05×</option><option value=".1" selected>0.1×</option><option value=".25">0.25×</option><option value="1">1×</option></select></div><div class="scale"><span></span><i></i></div><div class="row">'+bare('out',Minus,'Zoom out')+bare('in',Plus,'Zoom in')+'</div></div></div><div class="metrics" id="metrics"></div></div><div class="panel pad chartcard"><div class="between"><h2>Frequency response</h2>'+bare('csv',Download,'Download response CSV')+'</div><div id="chart"></div></div></div><div class="stack"><div class="panel params"><div class="between"><h2>Parameters</h2>'+bare('defaults',RotateCcw,'Reset parameters')+'</div><div class="tabs"><button id="drive" class="chosen">Actuation</button><button id="geometry">Geometry</button></div><div id="inputs"></div>'+link('/sweep',Grid2X2,'Parameter sweep','wide')+'</div><div class="panel pad"><div class="between"><h3>Rotation regime</h3><span id="regime" class="tag"></span></div><p id="remark" class="desc"></p></div></div></div>'
+ const view=viewport($('scene'));let timeout,seq=0,tab=0;
+ const renderChart=()=>chart('chart',[{color:'#345bef',data:sim.curve.map(d=>[d.frequency,d.speed])}],'Drive frequency (Hz)','Speed (µm/s)',sim.metrics,sim.metrics.stepout)
+ const render=data=>{
+  sim=data;view.update(sim);const m=sim.metrics;
+  $('metrics').innerHTML=[[Gauge,'Net speed',m.speed,'µm/s','blue'],[RefreshCw,'Rotation rate',m.rate,'Hz','teal'],[Activity,'Step-out',m.stepout,'Hz','violet']].map(([ic,label,v,u,cls])=>'<div class="metric"><div class="row"><span class="'+cls+'">'+icon(ic,17)+'</span>'+label+'</div><div class="value">'+fmt(v)+' <span>'+u+'</span></div></div>').join('')
+  const slip=params.frequency>m.stepout;
+  $('regime').className='tag'+(slip?' warn':'');$('regime').textContent=!m.rate?'Stationary':slip?'Slipping':'Synchronous'
+  $('remark').textContent=!m.rate?'No driven rotation. Any motion comes from the imposed flow.':slip?'The swimmer cannot keep up with the field. Reduce frequency or increase field strength.':'The swimmer follows the field with '+fmt(m.advance,2)+' µm of forward travel per turn before opposing flow.'
+  renderChart()
+ }
+ const update=()=>{
+  render(solve({...params}));clearTimeout(timeout);const token=++seq
+  timeout=setTimeout(async()=>{try{const r=await api('solve',params);if(seq===token)sim=r}catch{toast('Showing a local calculation. Reconnect to save.')}},170)
+ }
+ function inputs(n){tab=n;$('drive').className=n?'':'chosen';$('geometry').className=n?'chosen':'';$('inputs').replaceChildren(...(n?['pitch','radius','turns']:['frequency','field','viscosity','flow']).map(k=>slider(k,params,update)))}
+ inputs(0);update()
+ $('drive').onclick=()=>inputs(0);$('geometry').onclick=()=>inputs(1)
+ $('defaults').onclick=()=>{params={...defaults};inputs(tab);update()}
+ $('save').onclick=()=>save('run',runTitle(),{settings:params})
+ $('model').onclick=guide
+ $('csv').onclick=()=>download('response.csv',curveCSV(sim))
+ $('play').classList.add('play');$('flow').classList.add('on')
+ for(let id of ['fit','flow','play','reset','in','out'])$(id).onclick=()=>{
+  const running=view.control(id)
+  if(id==='flow')$('flow').classList.toggle('on')
+  if(id==='play'){
+   $('play').innerHTML=icon(running?Pause:Play);$('play').title=running?'Pause simulation':'Resume simulation';$('play').setAttribute('aria-label',$('play').title)
+   let l=document.querySelector('.status');l.textContent=running?'Simulating':'Paused';l.classList.toggle('paused',!running)
+  }
+ }
+ $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('scene').requestFullscreen()
+ $('speed').onchange=e=>view.control(+e.target.value)
+ const ro=new ResizeObserver(renderChart);ro.observe($('chart').parentElement)
+ cleanup=()=>{clearTimeout(timeout);seq++;view.dispose();ro.disconnect()}
+}
+function curveCSV(sim){return ['frequency_hz,net_speed_um_s,rotation_hz,step_out_hz,torque_aN_m',...sim.curve.map(d=>[d.frequency,d.speed,d.rate,d.stepout,d.torque].join(','))].join('\n')}
+async function route(){
+ const v=++version;cleanup();cleanup=()=>{};modal.close();window.scrollTo(0,0)
+ const path=location.pathname,part=path.split('/')[2];active=path.startsWith('/tools/')&&Object.hasOwn(instruments,part)?part:'';
+ if(innerWidth<=1000)document.body.classList.remove('hide')
+ const highlight=active&&active!=='Tracker'?'/tools':path
+ document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('active',a.pathname===highlight))
+ $('where').textContent=nav.find(a=>a[0]===highlight)?.[2]||'Simulator'
+ document.title=$('where').textContent+' · MicroMotion'
+ $page.hidden=!!active;$('tools').hidden=!active
+ for(let [k,f] of frames){f.hidden=k!==active;send(k,'active',k===active)}
+ $page.innerHTML='<p>Loading workspace…</p>'
+ try{
+  if(active){await openTool(active);return}
+  if(path==='/'){studio();return}
+  await sync();if(version!==v)return
+  switch(path){
+   case '/tools':directory();break;
+   case '/sweep':await sweepLab(v);break;
+   case '/experiments':historyPage(false);break;
+   case '/notebook':historyPage(true);break;
+   case '/compare':await compare(v);break;
+   case '/datasets':await datasets(v);break;
+   case '/motion':motion();break;
+   case '/papers':await papers(v);break;
+   default:$page.innerHTML=empty('Page unavailable','Check this address or return to the simulator.',link('/',Box,'Simulator'))
+  }
+ }catch(e){if(v===version)$page.innerHTML=empty('Could not load this view',esc(e.message),link('/',Box,'Simulator'));console.error(e)}
+}
+function go(url){history.pushState({},'',url);route()}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a');if(a&&a.origin===location.origin&&!a.target&&!a.download&&!e.ctrlKey&&!e.metaKey&&a.protocol!=='blob:'){e.preventDefault();go(a.pathname)}
+ if(innerWidth<=1000&&!e.target.closest('aside,#menu'))document.body.classList.remove('hide')
+})
+window.onpopstate=route
+$('find').onclick=()=>{
+ dialog('Find a tool','<input id="quick" type="search" placeholder="Search tools and pages" aria-label="Search tools"><div class="searchlist" id="matches"></div>')
+ const options=[...nav.filter(a=>a[1]),...Object.entries(instruments).map(([k,[name,desc,i]])=>['/tools/'+k,i,name,desc])]
+ $('quick').oninput=()=>{$('matches').innerHTML=options.filter(a=>(a[2]+' '+(a[3]||'')).toLowerCase().includes($('quick').value.toLowerCase())).map(([u,i,n])=>'<a href="'+u+'">'+icon(i)+n+'</a>').join('')||'<p>No matches</p>'}
+ $('quick').oninput();$('quick').focus()
+}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();$('find').click()}})
+$('guide').onclick=()=>dialog('Using MicroMotion','<p>Change the magnetic drive and geometry in Simulator. Open Parameter sweep to search 1,620 combinations. Save two runs to compare their frequency responses.</p><h3>Working with data</h3><p>Use Datasets for trajectories and Motion lab for fault tests. All tools includes the video tracker and original experiments. Videos are processed locally. Saved records are stored in the site database. Unsaved controls and tool states reset on reload.</p><h3>Scope</h3><p>Educational models and published data for prototype planning. These tools have no clinical or device validation. Press Ctrl or ⌘ + K to find a tool.</p><div class="actions">'+link('/tools',Layers,'All tools')+link('/notebook',NotebookPen,'Notebook')+'</div>')
+sync().catch(fail);route()
+async function sweepLab(v){
+ const r=await api('sweep',params);if(v!==version)return;
+ $page.innerHTML=head('Parameter sweep','1,620 combinations of field strength and frequency',btn('export',Download,'CSV')+btn('log',Save,'Save sweep','primary'))+
+ '<div class="lab"><div class="panel pad"><div class="between"><h2>Net swimming speed</h2><span class="sub">µm/s</span></div><p class="desc">Choose a cell to inspect the operating point.</p><canvas class="heat" id="heat"></canvas><div class="between sub"><span id="lo"></span><div style="background:linear-gradient(90deg,#13255c,#2256c6,#079bb7,#51e5bf,#fff3af);height:10px;width:70%;border-radius:6px"></div><span id="hi"></span></div></div><div class="stack"><div class="panel pad"><h2>Selected setting</h2><div id="point"></div><div id="tune"></div><div class="actions">'+btn('opt',Focus,'Fastest')+btn('use',Box,'Simulate','primary')+'</div></div><div class="panel pad"><h3>Fixed conditions</h3><p class="desc">'+Object.keys(params).slice(2).map(k=>fields[k][0]+' · '+params[k]+' '+fields[k][4]).join('<br>')+'</p><p class="desc">The fastest sampled setting maximises model speed alone. Heating and hardware limits are outside this model.</p></div></div></div>'
+ const c=$('heat'),ctx=c.getContext('2d'),flat=r.cells.flat(),lo=Math.min(...flat),hi=Math.max(...flat)
+ $('lo').textContent=fmt(lo);$('hi').textContent=fmt(hi)
+ let point={frequency:r.best.frequency,field:r.best.field}
+ function draw(){
+  let w=c.clientWidth,h=c.clientHeight;c.width=w*2;c.height=h*2;ctx.scale(2,2)
+  const dx=(w-59)/81,dy=(h-63)/20
+  ctx.fillStyle='#5d6d88';ctx.font='12px Inter, sans-serif';ctx.fillText('Field (mT)',0,17);ctx.textAlign='center'
+  for(let i=0;i<=80;i+=w<430?20:10)ctx.fillText(i,42+dx*(i+.5),h-19)
+  ctx.fillText('Frequency (Hz)',w/2,h-3)
+  const colors=[[19,37,92],[34,86,198],[7,155,183],[81,229,191],[255,243,175]]
+  r.cells.forEach((row,y)=>{
+   ctx.fillStyle='#5d6d88';if(!(y%2))ctx.fillText(y+1,20,23+(19.5-y)*dy+5)
+   row.forEach((x,i)=>{let k=(x-lo)/(hi-lo)*4,j=Math.min(3,Math.floor(k))
+    ctx.fillStyle='rgb('+colors[j].map((z,t)=>Math.round(z+(colors[j+1][t]-z)*(k-j))).join(',')+')'
+    ctx.fillRect(42+dx*i,23+(19-y)*dy,dx+.4,dy+.2)
+   })
+  })
+  ctx.beginPath();ctx.arc(42+dx*(point.frequency+.5),23+dy*(20.5-point.field),7,0,Math.PI*2);ctx.strokeStyle='#0a1b39';ctx.lineWidth=4;ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle='white';ctx.stroke()
+  $('point').innerHTML='<div class="big">'+fmt(r.cells[point.field-1][point.frequency])+' µm/s</div><p class="desc">'+point.frequency+' Hz · '+point.field+' mT</p>'
+ }
+ function tune(){$('tune').className='split';$('tune').replaceChildren(...['frequency','field'].map(k=>slider(k,point,draw,{frequency:fields.frequency,field:['Magnetic field',1,20,1,'mT']})));draw()}
+ c.onclick=e=>{point.frequency=Math.max(0,Math.min(80,Math.floor((e.offsetX-42)*81/(c.clientWidth-59))));point.field=Math.max(1,Math.min(20,20-Math.floor((e.offsetY-23)*20/(c.clientHeight-63))));tune()}
+ $('opt').onclick=()=>{point={frequency:r.best.frequency,field:r.best.field};tune()}
+ $('use').onclick=()=>{params={...params,...point};go('/')}
+ $('log').onclick=()=>save('sweep','Sweep · '+params.viscosity+' mPa·s',{settings:params},'Selected '+point.frequency+' Hz at '+point.field+' mT.')
+ $('export').onclick=()=>download('sweep.csv',['field_mT,frequency_hz,speed_um_s',...r.cells.flatMap((row,y)=>row.map((speed,f)=>[y+1,f,speed].join(',')))].join('\n'))
+ const ro=new ResizeObserver(draw);ro.observe(c);cleanup=()=>ro.disconnect();tune()
+}
+async function showRecord(id){
+ const r=await api('records/'+id),p=r.payload
+ const restoreRun=['run','sweep','study'].includes(r.kind)||r.kind==='snapshot'&&p.module==='Live'
+ let details=r.kind==='note'?(p.linked&&records.find(a=>a.id===p.linked)?btn('linked',BookMarked,'Open linked record'):''):r.kind==='paper'?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">Europe PMC record</a>':r.kind==='dataset'?'<p>'+p.samples.length+' samples · '+fmt(p.samples.at(-1)[0]-p.samples[0][0],2)+' s</p>'+btn('track',Activity,'View trajectory'):'<pre>'+esc(JSON.stringify(r.kind==='run'?{settings:p.settings,metrics:p.metrics}:r.kind==='sweep'?{settings:p.settings,best:p.best}:r.kind==='study'?{settings:p.settings,rates:p.rates}:p,null,2))+'</pre>'
+ dialog(r.title,'<small>'+esc(r.kind)+' · '+when(r.created)+'</small><p class="long" style="white-space:pre-wrap;margin:12px 0">'+esc(r.notes)+'</p>'+details+'<div class="actions">'+(restoreRun?btn('restore',RotateCcw,'Reopen','primary'):'')+btn('edit',PenLine,'Edit')+btn('json',Download,'Export')+bare('remove',Trash2,'Delete record')+'</div>')
+ if($('restore'))$('restore').onclick=()=>{
+  if(r.kind==='snapshot'){restore=p.state;go('/tools/Live')}
+  else if(r.kind==='study'){testConfig={...p.settings};go('/motion')}
+  else{params={...p.settings};go(r.kind==='run'?'/':'/sweep')}
+ }
+ if($('linked'))$('linked').onclick=()=>showRecord(p.linked)
+ if($('track'))$('track').onclick=()=>trackView(r.title,p.samples)
+ $('edit').onclick=()=>save(r.kind,r.title,p,r.notes,r.id)
+ $('json').onclick=()=>download('record-'+id+'.json',JSON.stringify(r,null,2))
+ $('remove').onclick=()=>{
+  dialog('Delete this record?','<p>'+esc(r.title)+' will be removed permanently.</p><div class="actions">'+btn('confirm',Trash2,'Delete record','err')+'</div>')
+  $('confirm').onclick=async()=>{await api('records/'+id,{},'DELETE');modal.close();await sync();route()}
+ }
+}
+function historyPage(all){
+ const subset=records.filter(r=>all||['run','sweep','study','snapshot'].includes(r.kind))
+ $page.innerHTML=head(all?'Notebook':'Experiments',all?'Your saved records, observations and linked sources.':'Reopen saved settings or compare model responses.',all?btn('backup',Download,'Export all')+btn('new',Plus,'New note','primary'):link('/compare',Scale,'Compare')+link('/',Plus,'New run','primary'))+
+ '<div class="stack"><div class="row"><input id="filter" type="search" placeholder="Search titles and notes"><select aria-label="Record type" id="kind"><option value="">All types</option>'+[...new Set(subset.map(x=>x.kind))].map(k=>'<option>'+k+'</option>').join('')+'</select></div><div id="history"></div></div>'
+ if(all){
+  $('new').onclick=()=>save('note','')
+  $('backup').onclick=async()=>{const full=[];for(let r of records)full.push(await api('records/'+r.id));download('micromotion.json',JSON.stringify(full,null,2))}
+ }
+ function refresh(){
+  const a=subset.filter(r=>(!$('kind').value||r.kind===$('kind').value)&&(r.title+' '+r.notes).toLowerCase().includes($('filter').value.toLowerCase()))
+  $('history').innerHTML=a.length?table(['Title','Type','Speed','Saved'],a.map(r=>['<button class="bare blue long" data-open="'+r.id+'">'+esc(r.title)+'</button>','<span class="tag info">'+r.kind+'</span>',r.metrics?fmt(r.metrics.speed)+' µm/s':'—',when(r.created)])):empty(subset.length?'No matching records':'No records yet',subset.length?'Try a different search.':'Save a simulation or a tool snapshot to keep it here.',link('/',Box,'Open simulator'))
+ }
+ $('filter').oninput=$('kind').onchange=refresh;refresh()
+}
+document.addEventListener('click',e=>{const id=e.target.closest('[data-open]')?.dataset.open;if(id)showRecord(id)})
+async function compare(v){
+ const runs=records.filter(r=>r.kind==='run')
+ $page.innerHTML=head('Compare runs','Inspect two saved responses under their original conditions.',link('/',Plus,'New run','primary'))
+ if(runs.length<2){$page.insertAdjacentHTML('beforeend',empty('Save two simulation runs','Change the magnetic field or viscosity before saving the second run.',link('/',Box,'Open simulator')));return}
+ $page.insertAdjacentHTML('beforeend','<div class="stack"><div class="two">'+[0,1].map((n)=>'<select aria-label="Run '+(n+1)+'" id="sel'+n+'">'+runs.map((x,i)=>'<option value="'+x.id+'" '+(i===n?'selected':'')+'>'+esc(x.title)+' · '+x.id.slice(0,5)+'</option>').join('')+'</select>').join('')+'</div><div class="panel pad"><div class="legend" id="legend"></div><div id="chart"></div></div><div id="diff"></div></div>')
+ let count=0
+ async function render(){
+  const k=++count
+  const data=await Promise.all([0,1].map(i=>api('records/'+$('sel'+i).value)));if(v!==version||k!==count)return
+  const colors=['#345bef','#059f83']
+  $('legend').innerHTML=data.map((x,i)=>'<span><i style="background:'+colors[i]+'"></i>'+esc(x.title)+'</span>').join('')
+  chart('chart',data.map((x,i)=>({color:colors[i],data:x.payload.curve.map(q=>[q.frequency,q.speed])})))
+  const [a,b]=data.map(x=>({...x.payload.settings,...x.payload.metrics}))
+  $('diff').innerHTML=table(['Quantity','A','B','B − A'],Object.entries({speed:['Net speed',0,0,0,'µm/s'],stepout:['Step-out',0,0,0,'Hz'],...fields}).map(([key,d])=>[d[0]+' ('+(d[4]||'count')+')',num(a[key]),num(b[key]),num(b[key]-a[key])]))
+ }
+ $('sel0').onchange=$('sel1').onchange=render;await render()
+}
+let testConfig={rho:.8,sigma:2,drift:0,frames:13}
+function motion(){
+ let generation=0
+ $page.innerHTML=head('Motion lab','Can you distinguish a real stop from a frozen tracker?',link('/tools/Challenge',ScanLine,'Inject a fault')+btn('log',Save,'Save test','primary'))+
+ '<div class="lab"><div class="stack"><div class="panel pad"><div class="between"><h2>Detector performance</h2><span class="tag info">Simulated faults</span></div><p class="desc">20 recorded tracks · 420 motion blocks · 13,440 paired trials per rule</p><div id="bars"></div><div id="interpret" class="split"></div></div><div class="panel pad"><h2>What the test measures</h2><p class="desc">The primary tracker stays flat. The simulated reference either follows a published microswimmer path or stays still. Both get identical camera errors. A large difference between the means of the first and last three readings flags a possible tracker freeze.</p><p class="desc">The original rule assumes independent errors. Recalibration uses the exact Gaussian threshold for the selected frame correlation. Neither accounts for drift. Results give equal weight to each file.</p><p class="desc">This extension uses analytical endpoint noise and a fixed random seed. The earlier study uses full sequences and finite calibration samples. Its estimates differ slightly.</p><div class="actions split">'+link('/datasets',Database,'Source tracks')+link('/tools/Challenge',Activity,'Original study')+btn('download',Download,'Results')+'</div></div></div><div class="panel params"><div class="between"><h2>Camera model</h2>'+bare('reset',RotateCcw,'Reset camera')+'</div><label class="field">Observation window<select id="period" class="wide">'+[7,13,25].map(n=>'<option value="'+n+'">'+(n-1)/25+' s</option>').join('')+'</select></label><div id="conditions"></div><small>Each coordinate has stationary Gaussian errors. The assumed values are adjustable and have no hardware calibration.</small></div></div>'
+ const labels={rho:['Frame correlation',0,.99,.01,'ρ'],sigma:['Noise per axis',.1,10,.1,'µm'],drift:['Camera drift',-30,30,1,'µm/s']}
+ let wait,result
+ async function compute(){
+  let k=++generation;$('log').disabled=$('download').disabled=true;clearTimeout(wait)
+  wait=setTimeout(async()=>{
+   const r=await api('study',testConfig);if(k!==generation)return;result=r;
+   $('bars').innerHTML=r.rates.map((d,i)=>'<div class="split"><div class="between"><h3>'+(i?'Recalibrated':'Original rule')+'</h3><span class="sub">Threshold '+fmt(d.cut,2)+' µm</span></div>'+[['Freezes detected',d.detection,'#345bef'],['False alerts on stops',d.alerts,'#ed8646']].map(([name,x,color])=>'<div class="between sub" style="margin-top:14px">'+name+'<b>'+pct(x)+'</b></div><div style="background:#eef2f8;border-radius:4px;overflow:hidden;margin-top:5px"><div style="height:10px;background:'+color+';width:'+x*100+'%"></div></div>').join('')+'</div>').join('')
+   $('interpret').innerHTML='<h3>Effect of calibration</h3><p class="desc">Detection changes by '+fmt((r.rates[1].detection-r.rates[0].detection)*100)+' percentage points. False alerts change by '+fmt((r.rates[1].alerts-r.rates[0].alerts)*100)+' points. '+(testConfig.drift?'Drifting coordinates can make a stationary marker appear to move.':'Try adding drift to challenge the detector.')+'</p>'
+   $('log').disabled=$('download').disabled=false
+  },120)
+ }
+ $('period').value=testConfig.frames;$('period').onchange=()=>{testConfig.frames=+$('period').value;compute()}
+ $('conditions').replaceChildren(...Object.keys(labels).map(k=>slider(k,testConfig,compute,labels)))
+ $('reset').onclick=()=>{testConfig={rho:.8,sigma:2,drift:0,frames:13};route()}
+ $('log').onclick=()=>save('study','Fault test · ρ '+testConfig.rho,{settings:testConfig})
+ $('download').onclick=()=>download('detector.json',JSON.stringify(result,null,2))
+ cleanup=()=>{generation++;clearTimeout(wait)};compute()
+}
+function trackView(title,samples){
+ const [a,b]=[samples[0],samples.at(-1)],d=b[0]-a[0]
+ let length=0
+ samples.slice(1).forEach((p,j)=>length+=Math.hypot(p[1]-samples[j][1],p[2]-samples[j][2]))
+ dialog(title,'<small>Position relative to first sample · '+samples.length+' samples over '+fmt(d,3)+' s</small><div class="legend"><span class="blue">X position</span><span class="teal">Y position</span></div><div id="chart"></div><p>Path length '+fmt(length,2)+' µm · Net displacement '+fmt(Math.hypot(b[1]-a[1],b[2]-a[2]),2)+' µm</p><p>Mean path speed '+fmt(length/d,2)+' µm/s</p><div class="actions">'+btn('bench',ChartSpline,'Analyse X in Bench','primary')+btn('csv',Download,'CSV')+'</div><small>Bench converts X to millimetres and replaces the current Bench dataset.</small>')
+ chart('chart',[[1,'#345bef'],[2,'#00a18a']].map(([k,color])=>({color,data:samples.map(r=>[r[0]-a[0],r[k]-a[k]])})),'Time (s)','Position (µm)')
+ $('csv').onclick=()=>download('motion.csv','time_s,x_um,y_um\n'+samples.map(row=>row.join(',')).join('\n'))
+ $('bench').onclick=()=>transfer('Bench',{kind:'tracks',custom:true,csv:'setting,trial,second,position_mm\n'+samples.map(([t,x])=>'Trajectory,1,'+(t-a[0])+','+((x-a[1])/1000)).join('\n')})
+}
+async function datasets(v){
+ const data=await api('tracks');if(v!==version)return
+ const user=records.filter(r=>r.kind==='dataset')
+ $page.innerHTML=head('Datasets','Inspect published motion or upload a calibrated trajectory.',link('/tools/Bench',Activity,'Data bench')+btn('import',Upload,'Import CSV','primary'))+
+ '<div class="stack">'+(user.length?'<h2>My trajectories</h2>'+table(['Name','Added',''],user.map(r=>[esc(r.title),when(r.created),'<button data-open="'+r.id+'">Inspect</button>'])):'')+
+ '<div class="panel pad"><div class="between"><h2>Confined microswimmers</h2><span class="tag info">CC0 · 20 tracks</span></div><p class="desc">Smita Sontakke · Figshare · <a href="https://doi.org/10.6084/m9.figshare.33424420.v2" target="_blank" rel="noopener">P2.8</a> and <a href="https://doi.org/10.6084/m9.figshare.33389575.v1" target="_blank" rel="noopener">P5</a>. Positions converted at 0.2802 µm per pixel. The fault study uses only complete 25-frame blocks. Open the earlier eight files in the trajectory explorer.</p><div class="actions split">'+link('/motion',Activity,'Motion lab')+link('/tools/Data',ChartScatter,'Trajectory explorer')+'</div></div>'+
+ table(['File','Samples','Duration','Blocks',''],data.map((d,i)=>[esc(d.name),d.samples.length,fmt((d.samples.length-1)/25,2)+' s',d.blocks,'<button data-track="'+i+'">Inspect</button>']))+'</div>'
+ document.querySelectorAll('[data-track]').forEach(b=>b.onclick=()=>{const d=data[b.dataset.track];trackView(d.name,d.samples)})
+ $('import').onclick=()=>{
+  dialog('Import an XY trajectory','<p>One track per CSV. Supply seconds and micrometres in three columns with this header. Use increasing timestamps and up to 20,000 rows. Saving stores the numerical data in this workspace.</p><pre>time_s,x_um,y_um\n0,0,0\n0.04,1.2,0.1</pre><label class="field">Choose CSV<input class="wide" type="file" accept=".csv" id="file"></label>'+btn('sample',Download,'Sample CSV'))
+  $('sample').onclick=()=>download('example.csv','time_s,x_um,y_um\n0,0,0\n0.04,1.2,0.1\n0.08,2.3,0.5\n0.12,3,1')
+  $('file').onchange=async()=>{
+   const file=$('file').files[0];if(!file)return
+   if(file.size>1400000)throw Error('Choose a smaller CSV.')
+   const lines=(await file.text()).trim().split(/\r?\n/);if(lines.shift().replace(/\s/g,'')!=='time_s,x_um,y_um')throw Error('Use the exact headers shown.')
+   const samples=lines.map(l=>l.split(',').map(x=>x.trim()?+x:NaN))
+   if(samples.length<2||samples.length>20000||samples.some((r,i)=>r.length!==3||!r.every(Number.isFinite)||i&&r[0]<=samples[i-1][0]))throw Error('Check row count, numbers and time order.')
+   save('dataset',file.name,{samples})
+  }
+ }
+}
+async function papers(v){
+ const lib=await api('library');if(v!==version)return;
+ $page.innerHTML=head('Literature','Search across robotics publications indexed by Europe PMC.',link('/tools/Feed',Clock3,'Monitor topics')+link('/tools/Research',Library,'Research guide'))+
+ '<div class="stack"><form class="panel pad stack" id="search"><div class="row"><input aria-label="Paper search" type="search" id="query" placeholder="Search titles, journals or authors" maxlength="120"><button class="primary">'+icon(Search)+'Search live</button></div><div class="between"><select id="topic" aria-label="Topic"><option value="">All topics</option>'+Object.keys(lib.topics).map(t=>'<option>'+esc(t)+'</option>').join('')+'</select><small id="count"></small></div></form><div class="stack" id="list"></div></div>'
+ function draw(items,source){
+  const unique=[...new Map(items.filter(x=>x.id&&x.source).map(x=>[x.source+x.id,x])).values()]
+  $('count').textContent=unique.length+' papers · '+source;
+  $('list').innerHTML=unique.map((r,i)=>'<article class="panel pad paper"><div style="flex:1"><small>'+esc(r.firstPublicationDate)+' · '+esc(r.journalTitle)+'</small><a href="https://europepmc.org/article/'+encodeURIComponent(r.source)+'/'+encodeURIComponent(r.id)+'" target="_blank" rel="noopener">'+esc(r.title)+'</a><p>'+esc((r.authorString||'').slice(0,215))+'</p></div>'+bare('mark'+i,Bookmark,'Save to notebook')+'</article>').join('')||empty('No matches','Try a different search or topic.')
+  unique.forEach((r,i)=>$('mark'+i).onclick=()=>save('paper',r.title,{url:'https://europepmc.org/article/'+encodeURIComponent(r.source)+'/'+encodeURIComponent(r.id),doi:r.doi,authors:r.authorString},r.journalTitle||''))
+ }
+ let key=0
+ function local(){key++;const t=$('topic').value,q=$('query').value.toLowerCase();draw((t?lib.data[t]:Object.values(lib.data).flat()).filter(r=>[r.title,r.journalTitle,r.authorString].join(' ').toLowerCase().includes(q)),'Snapshot '+lib.stamp.slice(0,10))}
+ $('query').oninput=$('topic').onchange=local;local()
+ $('search').onsubmit=async e=>{
+  e.preventDefault();const k=++key;$('count').textContent='Searching Europe PMC…'
+  try{const a=await api('papers?'+new URLSearchParams({q:$('query').value,topic:$('topic').value}));if(k===key&&v===version)draw(a.results,'Live retrieval '+when(a.stamp))}
+  catch(err){if(k===key&&v===version){local();fail(err)}}
+ }
+}
+function directory(){
+ $page.innerHTML=head('All tools','Fourteen specialist tools connected to your notebook.')+'<div class="grid">'+Object.entries(instruments).map(([k,[name,d,i]])=>'<a href="/tools/'+k+'" class="panel card"><div class="icon">'+icon(i,21)+'</div><h2>'+name+'</h2><p>'+d+'</p></a>').join('')+'</div>'
+}
+let pending=null,snapshot=false
+function send(name,action,value){frames.get(name)?.contentWindow?.postMessage({studio:1,action,value},'*')}
+function transfer(name,data){pending={name,data};go('/tools/'+name)}
+function ready(name){
+ const f=frames.get(name)
+ if(!f?.dataset.ready)return
+ send(name,'active',name===active)
+ if(pending?.name===name){f.contentWindow.postMessage(pending.data,'*');pending=null}
+ if(restore&&name==='Live'){send(name,'restore',restore);restore=null}
+}
+async function openTool(name){
+ const root=$('tools');snapshot=false;
+ if(!root.querySelector('#toolhead'))root.innerHTML='<div id="toolhead"></div>'
+ $('toolhead').innerHTML=head(instruments[name][0],'',link('/tools',Layers,'All tools')+bare('expand',Maximize,'Expand tool')+btn('capture',Save,'Save snapshot','primary'))
+ $('capture').onclick=()=>{snapshot=true;send(name,'read')}
+ $('expand').onclick=()=>frames.get(name)?.requestFullscreen()
+ let frame=frames.get(name)
+ if(!frame){
+  const [source,bridge]=await Promise.all(['/instruments/'+name+'.html','/bridge.js'].map(u=>fetch(u).then(r=>r.text())))
+  if(active!==name)return
+  frame=document.createElement('iframe');frame.title=instruments[name][0];frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals')
+  frame.allow='fullscreen';frame.referrerPolicy='no-referrer'
+  frame.onload=()=>{frame.dataset.ready=1;ready(name)}
+  frames.set(name,frame);frame.srcdoc=source.replace(/<script(?=[ >])/i,()=>'<script>'+bridge+'</script><script');root.append(frame)
+ }else ready(name)
+}
+window.addEventListener('message',e=>{
+ if(!active||e.source!==frames.get(active)?.contentWindow||!e.data)return
+ const a=e.data
+ if(snapshot&&a.kind==='record'&&a.value?.settings){
+  snapshot=false;save('snapshot',instruments[active][0],{module:active,state:a.value});return
+ }
+ if(active==='Challenge'&&a.kind==='openTracker')go('/tools/Tracker')
+ if(active==='Tracker'&&a.kind==='replay')transfer('Challenge',a)
+ if(['Tracker','Data'].includes(active)&&a.kind==='tracks')transfer('Bench',{...a,video:active==='Tracker'})
+ if(active==='Feed'&&a.kind==='paper')save('paper',a.title,{url:a.url})
+})

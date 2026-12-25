@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swarm steering experiment</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#102d3e;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{width:min(1280px,94%);margin:auto;padding:26px 0}header,.row,.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,36px);letter-spacing:-1px}h2{font-size:18px}p{color:#465e6c}.tag{font-weight:750;text-transform:uppercase;letter-spacing:.13em;font-size:11px;color:#007568}.badge{color:#905714;background:#fff3d7;padding:6px 10px;border-radius:6px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:16px;margin:20px 0}.panel{padding:20px;border-radius:15px;border:1px solid #dce6ea;background:#fff;min-width:0}.stage{background:#0a2233;color:#fff;border:0;padding:18px}.stage .row{font-weight:650;font-size:15px}.stage .row span:last-child{font-size:14px}.orange{color:#ffc37b}.mint{color:#62f0ce}canvas{display:block;width:100%;height:clamp(148px,18vh,204px);margin:6px 0 10px;border-radius:7px}.stage p{color:#bbd4e1;font-size:13px}.actions{margin:12px 0 4px;flex-wrap:nowrap}.actions input{flex:1;min-width:40px}input{width:100%;accent-color:#00836e;cursor:pointer;margin:8px 0}button,select{font:inherit;font-weight:600;color:inherit;cursor:pointer;border:1px solid #cbd8dd;background:white;border-radius:7px;padding:8px 12px}button:hover{background:#e1f4f0}.stage button{border-color:#537488;color:#f4fcff;background:#163b50;font-size:14px}.stage button:hover{background:#26506a}.stage input{accent-color:#6be4c7}#play{min-width:80px}.controls label{display:block;margin-top:13px}.controls output{color:#027769;font-weight:700}button.run{background:#007562;color:#fff;width:100%;border:0;padding:11px;margin-top:16px}button.run:hover{background:#005d4e}.note{padding:12px 14px;background:#ecf8f5;border-left:3px solid #009579;margin-top:14px;font-size:14px}.small{font-size:13px;color:#526c78}.results{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;margin:10px 0}th,td{padding:10px 9px;text-align:right;border-bottom:1px solid #e3e9ed}th{font-weight:500;color:#526c78}th:first-child,td:first-child{text-align:left}td{font-weight:600}details{margin:18px 0}summary{cursor:pointer;font-weight:650}details p{margin-top:10px}#batch[hidden]{display:none}.controls select{font-size:14px}#clock{font-size:13px;min-width:50px}#download{font-size:14px}#reset{font-size:13px}.stage .row{gap:2px}.stage .row b{font-size:12px;opacity:.85}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.stage{padding:13px}main{padding-top:16px}.panel{padding:15px}.stage .row,.stage .row span:last-child{font-size:13px}.actions{gap:6px}.stage button{padding:7px}.stage .row b{display:none}#play{min-width:64px}}
+
+#mapGrid{display:grid;grid-template-columns:54px repeat(7,1fr);min-width:516px;gap:4px;text-align:center;align-items:center;margin:12px 0;font-size:12px}
+#mapGrid button{border:none;padding:9px 4px;font-size:13px;border-radius:5px}#mapGrid button:hover,#mapGrid button:focus{box-shadow:inset 0 0 0 2px #051c26}#mapGrid .best{outline:2px solid #00342f;outline-offset:1px}
+#mapGrid button:empty{height:36px;background:#eff3f6}
+.maplayout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px;margin-top:12px}
+#inspector{padding:16px;background:#f4f8fa;border-radius:10px;align-self:start}
+#inspector>*{margin-bottom:11px}#inspector .run{margin-top:0}
+#legend{background:linear-gradient(90deg,#c05221,#f0f5f7,#006c62);height:9px;flex:1}
+#pulse{font-size:13px;background:#d4f7eb;color:#075445;border:0}#pulse:disabled{opacity:.6}
+#mapGo{background:#007562;color:white;border:none}
+#mapSave:disabled{opacity:.5;cursor:default}
+@media(max-width:850px){.maplayout{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main>
+<header><div><div class="tag">Swarm robotics &nbsp; / &nbsp; Experiment</div><h1>Can a swarm steer with one shared signal?</h1></div><span class="badge tag">Illustrative model</span></header>
+<p>Two groups face the same sideways current and random disturbances. How many reach the green gate?</p>
+<div class="layout">
+<div class="stage panel">
+<div class="row"><span class="orange">A &nbsp; Fixed heading</span><b>No correction</b><span id="aCount"></span></div>
+<canvas id="a" aria-label="Fixed heading particle trajectories"></canvas>
+<div class="row"><span class="mint">B &nbsp; Shared feedback</span><b>One correction for the entire group</b><span id="bCount"></span></div>
+<canvas id="b" aria-label="Particle trajectories with shared correction"></canvas>
+<p>White ring = centre of the moving group. Dots stop at the finish line. Movement plays back from a computed trial.</p>
+<div class="row" style="margin:14px 0"><button id="pulse">Add a current pulse</button><span id="pulseState" style="font-size:12px;color:#b7d6df"></span></div>
+<div class="actions"><button id="play">Pause</button><input aria-label="Replay time" type="range" min="0" max="250" id="seek" value="0"><span id="clock"></span><button id="restart">Replay</button></div>
+</div>
+<div class="panel controls"><div class="row"><h2>Trial settings</h2><button id="reset">Reset</button></div>
+<label><span class="row">Swarm size<output id="nOut"></output></span><input id="n" type="range" min="10" max="100" step="10" value="50"></label>
+<label><span class="row">Current strength<output id="driftOut"></output></span><input id="drift" type="range" min="0" max="5" step=".25" value="2"></label>
+<label><span class="row">Random motion<output id="noiseOut"></output></span><input id="noise" type="range" min="0" max="3" step=".25" value="1.25"></label>
+<label><span class="row">Feedback gain<output id="gainOut"></output></span><input id="gain" type="range" min="0" max="3" step=".1" value="1.2"></label>
+<label><span class="row">Tracking delay<output id="lagOut"></output></span><input id="lag" type="range" min="0" max="40" value="4"></label>
+<div class="row"><span class="small" id="seed"></span><button id="new">New trial</button></div>
+<button class="run" id="run">Compare 30 paired trials</button>
+<div class="note">Try increasing tracking delay to 2 s and gain to 3. Does stronger correction still help?</div></div></div>
+<div class="panel"><div class="row"><h2>Final results for this trial</h2><button id="download">Export results ↓</button></div>
+<div id="one" class="results"></div><p class="small">Gate hits count particles finishing within 5 units of the centre. Offset is the average absolute distance from the centre at the finish. Wall contact counts particles that touched either wall at least once.</p>
+<div id="batch" hidden><h2 style="margin-top:16px">Thirty matched trials</h2><div class="note" id="summary" aria-live="polite"></div></div></div>
+<div class="panel" style="margin-top:16px">
+<div class="row"><div><div class="tag">Controller design</div><h2>When does delayed feedback hurt?</h2></div>
+<div class="row"><button id="mapGo">Run 63 settings</button><button id="mapSave" disabled>Export sweep ↓</button></div></div>
+<p class="small" style="margin-top:8px">Compare each setting against fixed heading with the same 30 seeds. The best average setting gets a separate test on 30 fresh seeds. Current strength, noise, swarm size and any pulse remain fixed throughout.</p>
+<div class="maplayout"><div style="min-width:0">
+<div class="small">Delay (s) ↓ &nbsp; · &nbsp; Feedback gain →</div>
+<div class="results"><div id="mapGrid"></div></div>
+<div class="row small"><span>−100 pp</span><span id="legend"></span><span>+100 pp</span></div>
+<p class="small" style="margin-top:6px">Gate hit rate change in percentage points (pp). Orange means fewer hits with feedback. Green means more.</p>
+</div><div id="inspector"><div id="progress" class="tag" aria-live="polite">Ready</div><h2 id="sel">Select a result</h2><p id="detail">The outline marks the best observed setting. Explore any cell to see uncertainty, then replay it above.</p><button class="run" hidden id="apply">Replay selected setting</button><p class="small" id="hold"></p></div></div></div>
+<details class="panel"><summary>How it works and where it breaks down</summary>
+<p>Each run uses arbitrary distance units. Particles start at the same horizontal position, with a vertical offset between −3 and +3 and a constant forward speed between 8.2 and 11.8 units per second. The gate is 100 units away. The walls at ±28 clamp sideways movement. Each step lasts 0.05 seconds.</p>
+<p>A common sideways current varies with time as strength × (0.6 + 0.8 sin(2πt/10)). Each particle also gets independent uniform noise with standard deviation equal to the random motion slider times the square root of the step duration. Both conditions use exactly the same starting positions, forward speeds and random draws for each seed.</p>
+<p>In B, a controller observes the average vertical position of unfinished particles after a configurable delay. It multiplies the opposite of that offset by the gain and limits the correction to ±6 units per second. Before delayed measurements arrive, the controller uses the initial offset. A uses zero correction. Setting gain to zero gives a direct consistency check.</p>
+<p>The batch uses the displayed seed and the next 29 integers. A percentage point difference is the average hit rate for B minus that for A. The export contains one row per paired trial, including the active settings. Changing a setting clears earlier batch results.</p>
+<p>A pulse adds +8 units per second of lateral current for one second, beginning at the displayed time. Activating it after 8 seconds restarts at 5 seconds. This is a paired intervention. It recomputes the trial while preserving the seed and the motion before the pulse. The same pulse applies to all trials until removed.</p>
+<p>The sweep compares gain 0 to 3 in steps of 0.5 and delay 0 to 2 seconds in steps of 0.25. Each cell reports the mean of 30 paired differences in percentage points. The approximate 95% interval is mean ± 2.045 times the sample standard deviation of those differences divided by √30. The sweep is exploratory. These intervals do not adjust for searching multiple settings and cannot account for model error. The highest mean wins, with ties resolved by lower delay then lower gain. A separate set of 30 consecutive seeds tests only that choice. Reusing these seeds after tuning can bias the check.</p>
+<p>This conceptual 2D control exercise assumes a shared lateral velocity command and perfect group tracking apart from delay. It omits hydrodynamic interactions, magnetic fields, particle collisions and biological tissue. It cannot predict physical microrobot behaviour. An AI assistant generated this demonstration for interview preparation.</p>
+</details></main>
+<script>
+const $=s=>document.getElementById(s),ids=['n','drift','noise','gain','lag'],dt=.05;
+let pulse=-1;let p,seed=42,data,rows,frame=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,last=0;
+function solve(seed,gain,record,lag=p.lag){
+ let s=seed>>>0;
+ function random(){s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}
+ const group=Array.from({length:p.n},()=>({x:0,y:6*random()-3,speed:8.2+3.6*random(),wall:false})),history=[],means=[];
+ for(let k=0;k<=250;k++){
+ let sum=0,moving=0,hits=0;
+ for(const q of group){if(q.x<100){sum+=q.y;moving++}else if(Math.abs(q.y)<=5)hits++}
+ means.push(moving?sum/moving:0);
+ const correction=Math.max(-6,Math.min(6,-gain*means[Math.max(0,k-lag)]));
+ if(record)history.push({x:group.map(q=>q.x),y:group.map(q=>q.y),hits,moving,mean:means[k]});
+ const flow=p.drift*(.6+.8*Math.sin(k*dt*Math.PI/5))+(pulse>=0&&k>=pulse&&k<pulse+20?8:0);
+ for(const q of group){let rnd=random();if(q.x>=100)continue;
+ q.x=Math.min(100,q.x+q.speed*dt);q.y+=(flow+correction)*dt+p.noise*(rnd-.5)*Math.sqrt(12*dt);
+ if(Math.abs(q.y)>=28){q.wall=true;q.y=Math.sign(q.y)*28}
+ }}
+ const count=group.filter(q=>Math.abs(q.y)<=5).length;
+ return {history,count,rate:100*count/p.n,offset:group.reduce((a,b)=>a+Math.abs(b.y),0)/p.n,walls:group.filter(q=>q.wall).length}
+}
+function draw(id,result,colour){
+ let el=$(id),w=el.clientWidth,h=el.clientHeight,scale=Math.min(devicePixelRatio,2);
+ if(el.width!==Math.round(w*scale)||el.height!==Math.round(h*scale)){el.width=Math.round(w*scale);el.height=Math.round(h*scale)}
+ const c=el.getContext('2d');c.setTransform(scale,0,0,scale,0,0);
+ const f=Math.floor(frame),now=result.history[f],X=x=>14+(w-32)*x/100,Y=y=>h/2-y*(h-18)/56;
+ const bg=c.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#12364b');bg.addColorStop(.5,'#0d293d');bg.addColorStop(1,'#12364b');c.fillStyle=bg;c.fillRect(0,0,w,h);
+ c.lineWidth=1;c.strokeStyle='#345367';c.beginPath();for(let i=0;i<=100;i+=10){c.moveTo(X(i),9);c.lineTo(X(i),h-9)}for(let y of [-28,28]){c.moveTo(0,Y(y));c.lineTo(w,Y(y))}c.stroke();
+ c.setLineDash([5,5]);c.strokeStyle='#6d8fa1';c.beginPath();c.moveTo(0,h/2);c.lineTo(w,h/2);c.stroke();c.setLineDash([]);
+ c.fillStyle='#61f0b321';c.fillRect(X(86),Y(5),X(100)-X(86),Y(-5)-Y(5));c.fillStyle='#6ff6b9';c.fillRect(X(100)+3,Y(5),5,Y(-5)-Y(5));
+ let cx=0;
+ c.strokeStyle=colour+'74';c.lineWidth=1;c.beginPath();
+ for(let j=0;j<p.n;j++){const end=now.x[j]>=100;
+ if(!end)cx+=now.x[j];
+ for(let t=Math.max(0,f-19);t<=f;t++){let r=result.history[t];if(t===Math.max(0,f-19))c.moveTo(X(r.x[j]),Y(r.y[j]));else c.lineTo(X(r.x[j]),Y(r.y[j]))}}
+ c.stroke();for(let j=0;j<p.n;j++){c.fillStyle=now.x[j]===100?(Math.abs(now.y[j])<=5?'#77ffb8':'#ff8c74'):colour;c.beginPath();c.arc(X(now.x[j]),Y(now.y[j]),2.35,0,Math.PI*2);c.fill()}
+ if(now.moving){c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(X(cx/now.moving),Y(now.mean),7,0,Math.PI*2);c.stroke()}
+ $(id+'Count').textContent=now.hits+' / '+p.n+' through gate'
+}
+function render(){
+ $('pulseState').textContent=pulse<0?'Both groups · 1 second impulse':(frame>=pulse&&frame<pulse+20?'Pulse active · ':'Pulse window · ')+(pulse*dt).toFixed(2)+'–'+((pulse+20)*dt).toFixed(2)+' s';
+ $('pulse').textContent=pulse<0?'Add a current pulse':'Remove pulse';
+ draw('a',data[0],'#ffc37b');draw('b',data[1],'#62f0ce');$('clock').textContent=(Math.floor(frame)*dt).toFixed(2)+' s';$('seek').value=Math.floor(frame);$('play').textContent=playing?'Pause':'Play'}
+function pair(seed,record=false){return [solve(seed,0,record),solve(seed,p.gain,record)]}
+function row(seed,[a,b]){return [seed,p.n,p.drift,p.noise,p.gain,p.lag*dt,a.rate,b.rate,a.offset,b.offset,a.walls,b.walls,pulse<0?"":pulse*dt]}
+function refresh(){
+ if(!p||p.n!==+$('n').value||p.drift!==+$('drift').value||p.noise!==+$('noise').value||mapKey!==seed+"-"+pulse)clearMap();
+ p=Object.fromEntries(ids.map(id=>[id,+$(id).value]));
+ ids.forEach(id=>$(id+'Out').value=id==='lag'?(p.lag*dt).toFixed(2)+' s':p[id]);
+ data=pair(seed,true);rows=[row(seed,data)];frame=0;$('seed').textContent='Seed '+seed;
+ $('one').innerHTML='<table><tr><th>Method</th><th>Gate hits</th><th>Hit rate</th><th>Offset</th><th>Wall contact</th></tr>'+data.map((d,i)=>'<tr><td>'+['Fixed heading','Shared feedback'][i]+'</td><td>'+d.count+' / '+p.n+'</td><td>'+d.rate.toFixed(1)+'%</td><td>'+d.offset.toFixed(2)+'</td><td>'+d.walls+'</td></tr>').join('')+'</table>';
+ $('batch').hidden=true;render()
+}
+ids.forEach(id=>$(id).oninput=refresh);
+$('reset').onclick=()=>{pulse=-1;ids.forEach(id=>$(id).value=$(id).defaultValue);seed=42;refresh()};
+$('new').onclick=()=>{seed++;refresh()};
+$('run').onclick=()=>{rows=Array.from({length:30},(_,i)=>row(seed+i,pair(seed+i)));let mean=i=>rows.reduce((a,r)=>a+r[i],0)/30;
+ let a=mean(6),b=mean(7),wins=rows.filter(r=>r[7]>r[6]).length,ties=rows.filter(r=>r[7]===r[6]).length;
+ $('summary').textContent='Mean hit rate was '+a.toFixed(1)+'% with a fixed heading and '+b.toFixed(1)+'% with feedback ('+(b>a?'+':'')+(b-a).toFixed(1)+' percentage points). Feedback won '+wins+' trials, tied '+ties+' and lost '+(30-wins-ties)+'.';$('batch').hidden=false};
+$('download').onclick=()=>{const csv=['seed,size,drift,noise,gain,delay_s,fixed_pct,feedback_pct,fixed_offset,feedback_offset,fixed_wall_count,feedback_wall_count,pulse_start_s',...rows.map(r=>r.join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='swarm-'+seed+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
+$('play').onclick=()=>{if(frame>=250)frame=0;playing=!playing;render()};
+$('restart').onclick=()=>{frame=0;playing=true;render()};
+$('seek').oninput=()=>{frame=+$('seek').value;playing=false;render()};
+function tick(t){if(playing&&t-last>32){frame=Math.min(250,frame+Math.min(t-last,100)/50);if(frame>=250)playing=false;render();last=t}if(!playing)last=t;requestAnimationFrame(tick)}
+let mapKey='',generation=0,selected=null,cells=[],verification=null;
+function clearMap(){
+ mapKey=seed+'-'+pulse;generation++;selected=null;cells=[];verification=null;
+ $('mapGo').textContent='Run 63 settings';$('mapGo').disabled=false;$('mapSave').disabled=true;
+ $('progress').textContent='Ready';$('hold').textContent='';$('sel').textContent='Select a result';
+ $('detail').textContent='Run the sweep, then choose a cell to see the uncertainty and replay it. The outline marks the best observed setting.';
+ $('apply').hidden=true;
+ let grid='<b>s / gain</b>';for(let g=0;g<=6;g++)grid+='<b>'+(g/2).toFixed(1)+'</b>';
+ for(let l=0;l<=8;l++){grid+='<b>'+(l/4).toFixed(2)+'</b>';for(let g=0;g<=6;g++)grid+='<button disabled aria-label="Pending"></button>'}
+ $('mapGrid').innerHTML=grid
+}
+function fmt(x){return (x>0?'+':'')+x.toFixed(1)}
+function inspect(d){
+ selected=d;$('sel').textContent='Gain '+d.g.toFixed(1)+' · '+(d.l*dt).toFixed(2)+' s';
+ $('detail').textContent='Mean change '+fmt(d.diff)+' pp. Approximate 95% interval from '+fmt(d.low)+' to '+fmt(d.high)+' pp. Fixed heading '+d.a.toFixed(1)+'%, feedback '+d.b.toFixed(1)+'%.';
+ $('apply').hidden=false
+}
+function estimate(first,g,l,baselines){
+ const diffs=baselines.map((a,i)=>g===0?0:solve(first+i,g,false,l).rate-a);
+ const diff=diffs.reduce((s,v)=>s+v,0)/30;
+ const err=2.045*Math.sqrt(diffs.reduce((s,v)=>s+(v-diff)**2,0)/29/30);
+ const a=baselines.reduce((s,v)=>s+v,0)/30;
+ return {g,l,first,a,b:a+diff,diff,low:diff-err,high:diff+err}
+}
+$('pulse').onclick=()=>{
+ let k=Math.floor(frame);
+ if(pulse<0){if(k>160)k=100;pulse=k}else pulse=-1;
+ refresh();frame=k;render()
+};
+$('apply').onclick=()=>{if(!selected)return;$('gain').value=selected.g;$('lag').value=selected.l;refresh();playing=true;window.scrollTo(0,0)};
+$('mapGo').onclick=async()=>{
+ clearMap();const id=generation,buttons=Array.from($('mapGrid').querySelectorAll('button'));
+ $('mapGo').disabled=true;$('mapGo').textContent='Calculating…';
+ const base=first=>Array.from({length:30},(_,i)=>solve(first+i,0,false).rate);
+ const a=base(seed);
+ for(let i=0;i<63;i++){
+   if(i%3===0)await new Promise(r=>setTimeout(r,6));if(id!==generation)return;
+   const d=estimate(seed,(i%7)/2,Math.floor(i/7)*5,a),b=buttons[i];cells.push(d);
+   const level=Math.abs(d.diff);
+   b.style.background='color-mix(in srgb, '+(d.diff<0?'#c05221':'#006c62')+' '+level+'%, #f0f5f7)';
+   b.style.color=level>56?'white':'#102d3e';b.disabled=false;
+   b.textContent=fmt(d.diff);b.setAttribute('aria-label','Gain '+d.g+' delay '+(d.l*dt)+' s, change '+fmt(d.diff)+' points');
+   b.onclick=()=>inspect(d);$('progress').textContent=(i+1)+' / 63 settings'
+ }
+ const best=cells.reduce((a,b)=>b.diff>a.diff?b:a);
+ buttons[cells.indexOf(best)].classList.add('best');
+ verification=estimate(seed+30,best.g,best.l,base(seed+30));
+ $('hold').textContent='Best on the first 30 seeds: gain '+best.g+', delay '+(best.l*dt).toFixed(2)+' s. On 30 new seeds: '+fmt(verification.diff)+' pp (approx. 95% interval '+fmt(verification.low)+' to '+fmt(verification.high)+').';
+ inspect(best);$('mapGo').textContent='Run again';$('mapGo').disabled=false;$('mapSave').disabled=false
+};
+$('mapSave').onclick=()=>{
+ let csv=['phase,seed_start,seed_end,size,drift,noise,pulse_start_s,gain,delay_s,fixed_pct,feedback_pct,change_pp,low_pp,high_pp',...[...cells,verification].map(d=>[d===verification?'check':'sweep',d.first,d.first+29,p.n,p.drift,p.noise,pulse<0?'':pulse*dt,d.g,d.l*dt,d.a,d.b,d.diff,d.low,d.high].join(','))].join('\n');
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='swarm-sweep-'+seed+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+};
+refresh();window.addEventListener('resize',render);requestAnimationFrame(tick)
+</script></body></html>

@@ -1,0 +1,116 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MicroMotion • Experiment designer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081626;color:#f0f6ff;font:15px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1390px;margin:auto;padding:24px 3vw 50px}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,2.7vw,40px);line-height:1.11;letter-spacing:-.04em;margin:6px 0 10px}h2{font-size:19px;letter-spacing:-.02em}p,small{color:#b8cada}small{font-size:13px}
+.row,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row{justify-content:space-between}.tag{font-size:11px;text-transform:uppercase;letter-spacing:1.65px;font-weight:700;color:#70ebd6}
+.grid{display:grid;grid-template-columns:310px minmax(0,1fr);gap:16px;margin:18px 0}.panel{border:1px solid #29445c;background:#0d2134;border-radius:14px;padding:18px;min-width:0}
+button,select,input,textarea{color:inherit;font:inherit;background:#142b43;border:1px solid #39536d;border-radius:7px;padding:8px 11px;max-width:100%}
+button,select{cursor:pointer}button:hover:not(:disabled),select:hover:not(:disabled){background:#254963}button:disabled{opacity:.48;cursor:default}
+button.primary{color:#052b35;background:#73eed7;font-weight:680;border:1px solid #73eed7}button.primary:hover:not(:disabled){background:#a7f9e9}
+fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.8}
+label{display:block;color:#c8dbe9;font-size:14px;margin-top:13px}label select,label input,label textarea{width:100%;margin-top:5px;color:#f7fbfe}
+input[type=checkbox]{width:16px;height:16px;accent-color:#73eed7;margin:0;flex-shrink:0}textarea{resize:vertical;min-height:66px}
+.kpis{display:flex;gap:15px;flex-wrap:wrap;margin:12px 0 16px}.kpis div{flex:auto;border-left:2px solid #3f5e76;padding-left:10px}.kpis b{display:block;font-size:25px;font-weight:620;line-height:1.3}.kpis div:first-child{border-color:#70ebd6;color:#70ebd6}
+#matrix{display:grid;gap:5px;margin-top:9px;align-items:stretch}#matrix span{display:flex;align-items:center;justify-content:center;font-size:13px;color:#a9c4d6;text-align:center}#matrix button{font-size:14px;color:#cff9f2;background:#123b47;border:1px solid #275669;padding:9px 3px}#matrix button:hover,#matrix button.active{border-color:#70ebd6;background:#1a5360}#matrix button.ref{background:#18324d;color:#c3e3ff}#matrix button.active{outline:1px solid #70ebd6}
+.note{border-left:3px solid #5adac4;background:#102f40;color:#e1f9f6;padding:10px 14px;margin-top:15px;font-size:14px}.amber{color:#ffda9c;background:#332c25;border-color:#fbc773}
+#seed{width:118px;margin:0}#shuffle{font-size:13px}.compact{font-size:13px}a{color:#80eddb}#schedule{max-height:345px;overflow:auto;margin:12px 0}
+table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left;font-size:14px}th,td{padding:9px 12px;border-bottom:1px solid #274358}th{position:sticky;top:0;color:#bdd4e5;background:#132d44;font-weight:600}td:first-child{font-family:monospace;color:#73eed7}
+.stack>*+*{margin-top:12px}#stamp{color:#81e8d5;font-size:13px;margin-top:10px}footer{margin-top:17px}li{margin-top:6px;color:#c8dbe9}ol{padding-left:20px;margin:8px 0}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.kpis{gap:8px}.kpis b{font-size:21px}#matrix span,#matrix button{font-size:12px}.panel{padding:14px}#matrix{gap:4px}button{font-size:14px}}
+</style></head>
+<body><main>
+<div class="row"><span class="tag">Prototype development &nbsp; / &nbsp; experiment designer</span><small>Proposed bench study · No hardware connection</small></div>
+<h1>What moves the capsule forward?</h1>
+<p>Vary the capsule’s vibration and the surrounding wall’s contractions independently. Compare each combination with the same drive on a stationary surface.</p>
+<div class="grid">
+<div class="panel"><h2>Design the comparison</h2><fieldset id="factors">
+<label>Capsule drive frequencies<select id="drive"><option value="2">2 levels</option><option value="3" selected>3 levels</option><option value="4">4 levels</option></select></label>
+<label>Wall contraction frequencies<select id="wall"><option value="1">1 level + stationary</option><option selected value="2">2 levels + stationary</option><option value="3">3 levels + stationary</option></select></label>
+<label class="tools"><input type="checkbox" id="off" checked>Add drive-off controls</label>
+<label>Complete blocks <span id="nblock"></span><select id="blocks"></select></label>
+<label for="seed">Randomisation seed</label><div class="row" style="margin-top:5px"><input id="seed" type="number" min="1" max="999999" step="1" required value="8388"><button id="shuffle">New order ↻</button></div>
+</fieldset></div>
+<div class="panel"><div class="row"><h2>Test matrix</h2><button class="compact" id="clear">Show all runs</button></div><div class="kpis" id="totals"></div>
+<p class="compact">Rows show capsule drive. Columns show wall motion. Each cell gives the planned run count. Select a cell to find those runs.</p>
+<div id="matrix"></div>
+<div class="note" id="explain" aria-live="polite"></div>
+<p class="compact" style="margin-top:12px">D1–D4 and W1–W3 are ordered labels only. A supervisor would set permitted values, timing and reset procedures before any physical test.</p></div>
+</div>
+<div class="panel">
+<div class="row"><h2>Define the outcome before testing</h2><button id="reset" class="compact">Restore defaults</button></div>
+<fieldset id="outcomes">
+<label>Primary outcome<select id="measure"><option>Signed net displacement (mm)</option><option>Time stalled under the agreed definition (s)</option><option>Target reached within the agreed interval (yes/no)</option></select></label>
+<label>Hypothesis<textarea id="hypo" rows="2" maxlength="600">The effect of wall motion on the primary outcome changes with the capsule drive setting.</textarea></label>
+<label>Decisions to settle with the team before testing<textarea id="rules" rows="2" maxlength="800">Agree on the observation window, starting pose, reference position, stall threshold, target location, calibration checks and who can authorise a repeat. Keep the same definitions across all runs.</textarea></label>
+</fieldset>
+<div class="note amber">A coding template for review. It creates no measurements and does not establish safety, statistical power or public preregistration.</div>
+<div class="tools" style="margin-top:14px"><button class="primary" id="lock">Freeze plan</button><button id="csv" disabled>Export run sheet ↓</button><button id="json" disabled>Export plan ↓</button></div>
+<div id="stamp" role="status">Freeze a local snapshot to enable CSV and JSON downloads. Export before closing this page.</div>
+</div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))">
+<div class="panel"><div class="row"><h2>Run order</h2><select id="filter" aria-label="Filter by block"></select></div>
+<p id="scope" class="compact" style="margin-top:5px"></p><div id="schedule"></div>
+<small>Each block includes every combination once, in a reproducible shuffled order. Filters change the preview only. The CSV always contains the complete plan.</small></div>
+<div class="panel stack"><h2>How to read the experiment</h2>
+<ol><li><b>Check for drift.</b> With drive off and the wall stationary, compare tracking against an independent reference.</li><li><b>Isolate each source.</b> Drive off with the wall moving shows passive transport. A stationary wall with drive on shows self-propulsion under that condition.</li><li><b>Test the interaction.</b> Within each block, compare W1 with a stationary wall at D1. Do the same at D2. Subtract the two differences to see whether wall motion has a different effect at each drive setting.</li><li><b>Inspect variability.</b> Report the block-level contrasts and uncertainty. For a binary outcome, compare success proportions. Use a pilot to plan replication.</li></ol>
+<p class="compact">Keep the surface, wall amplitude for moving conditions, drive amplitude for active conditions and measurement window consistent. Log actual settings, timestamps and setup deviations. Preserve failed and missing trials for review.</p>
+</div></div>
+<footer class="panel stack"><h2>Why this study?</h2>
+<p>Exeter’s programmable artificial colon showed frequency-dependent capsule transit and trapping. Separate capsule research examines how internal actuation and mechanical constraints affect travel. Combining these ideas is a proposal for discussion. The fixed-surface simulation does not model wall contractions.</p>
+<div class="tools"><a href="https://doi.org/10.1002/admt.71240" target="_blank" rel="noopener">Artificial colon study ↗</a><a href="https://experts.exeter.ac.uk/38187-andrew-bickerdike/publications" target="_blank" rel="noopener">Exeter research record ↗</a><a href="https://ore.exeter.ac.uk/repository/handle/10871/28296" target="_blank" rel="noopener">Capsule constraints study ↗</a></div></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+for(let i=2;i<=12;i++)$('blocks').add(new Option(i+' blocks',i,false,i===3))
+let data=[],selected='',frozen=null,drive=[],walls=[],seed,blocks;
+function rng(n){return ()=>{n=(n+0x6D2B79F5)|0;let t=Math.imul(n^(n>>>15),1|n);t^=t+Math.imul(t^(t>>>7),61|t);return ((t^(t>>>14))>>>0)/4294967296}}
+function render(){
+ if(frozen)return;
+ if(!$('seed').checkValidity()){$('stamp').textContent='Enter a whole seed from 1 to 999999. The last valid order remains visible.';$('lock').disabled=true;return}
+ $('lock').disabled=false;$('stamp').textContent='Freeze a local snapshot to enable CSV and JSON downloads. Export before closing this page.';
+ seed=+$('seed').value;blocks=+$('blocks').value;
+ drive=Array.from({length:+$('drive').value},(_,i)=>'D'+(i+1));if($('off').checked)drive.unshift('Off');
+ walls=['Still',...Array.from({length:+$('wall').value},(_,i)=>'W'+(i+1))];
+ data=[];selected='';let next=rng(seed);const pairs=drive.flatMap(d=>walls.map(w=>[d,w]));
+ $('filter').innerHTML='<option value="0">All blocks</option>';
+ for(let b=1;b<=blocks;b++){
+ $('filter').add(new Option('Block '+b,b));
+ let order=pairs.slice();
+ for(let j=order.length-1;j>0;j--){let k=Math.floor(next()*(j+1));[order[j],order[k]]=[order[k],order[j]]}
+ order.forEach(([d,w],j)=>data.push({run_id:'B'+String(b).padStart(2,'0')+'-R'+String(j+1).padStart(2,'0'),block:b,order:j+1,drive:d,wall:w}))
+ }
+ $('totals').innerHTML=[[pairs.length,'Combinations'],[blocks,'Blocks'],[data.length,'Planned runs']].map(([v,k])=>'<div><b>'+v+'</b><small>'+k+'</small></div>').join('');
+ $('matrix').style.gridTemplateColumns='repeat('+(walls.length+1)+',minmax(0,1fr))';
+ $('matrix').innerHTML='<span>Drive ↓</span>'+walls.map(w=>'<span>'+w+'</span>').join('')+drive.map(d=>'<span>'+d+'</span>'+walls.map(w=>'<button aria-label="'+d+', '+w+', '+blocks+' runs" class="'+(w==='Still'||d==='Off'?'ref':'')+'" data-key="'+d+'-'+w+'">'+blocks+'</button>').join('')).join('');
+ document.querySelectorAll('[data-key]').forEach(btn=>btn.onclick=()=>{selected=selected===btn.dataset.key?'':btn.dataset.key;preview()});
+ preview()
+}
+function preview(){
+ const [d,w]=selected.split('-');
+ document.querySelectorAll('[data-key]').forEach(btn=>{btn.classList.toggle('active',selected===btn.dataset.key);btn.setAttribute('aria-pressed',String(selected===btn.dataset.key))});
+ $('explain').textContent=!selected?($('off').checked?'Blue cells are reference conditions. Green cells combine drive and wall motion.':'Drive-off controls omitted. Passive wall transport and baseline drift cannot be isolated.'):d+' / '+w+' · '+(d==='Off'?(w==='Still'?'Baseline for drift and tracking noise.':'Wall movement alone can carry the capsule.'):(w==='Still'?'Reference for self-propulsion at this drive.':'Compare with '+d+' / Still to estimate the wall effect at this drive.'));
+ const rows=data.filter(r=>(!selected||r.drive+'-'+r.wall===selected)&&(!+$('filter').value||r.block===+$('filter').value));
+ $('scope').textContent=rows.length+' of '+data.length+' runs shown'+(selected?' · '+d+' / '+w:'');
+ $('schedule').innerHTML='<table><thead><tr><th>Run ID</th><th>Block</th><th>Order</th><th>Drive</th><th>Wall</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+Object.values(r).map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+$('clear').onclick=()=>{selected='';$('filter').value=0;preview()};$('filter').onchange=preview;
+$('factors').oninput=render;$('shuffle').onclick=()=>{$('seed').value=1+Math.floor(Math.random()*999999);render()};
+$('reset').onclick=()=>{$('drive').value=3;$('wall').value=2;$('off').checked=true;$('blocks').value=3;$('seed').value=8388;$('measure').selectedIndex=0;for(const k of ['hypo','rules'])$(k).value=$(k).defaultValue;render()};
+$('lock').onclick=()=>{
+ if(frozen){frozen=null;$('lock').textContent='Freeze plan';$('stamp').textContent='Editing a new draft. Previous exports are unchanged.'}
+ else{
+ if(!$('seed').checkValidity())return;
+ if(!$('hypo').value.trim()||!$('rules').value.trim()){$('stamp').textContent='Complete the hypothesis and decisions before freezing.';return}
+ frozen={plan_id:'plan-'+Date.now(),created_utc:new Date().toISOString(),scope:'Hypothetical design only. Supervisor approval and actual values required. No physical settings supplied.',seed,algorithm:'Mulberry32 and Fisher-Yates within complete blocks',drive_levels:drive,wall_levels:walls,blocks,primary:$('measure').value,hypothesis:$('hypo').value,review:$('rules').value,contrast:'Within each block calculate (D2 W1 minus D2 Still) minus (D1 W1 minus D1 Still). Preserve all raw records and flag exclusions.',runs:data};
+ $('lock').textContent='Edit new draft';$('stamp').textContent='Frozen locally · '+frozen.plan_id+' · Download both files before leaving. No external registration.'}
+ $('factors').disabled=$('outcomes').disabled=$('reset').disabled=!!frozen;$('csv').disabled=$('json').disabled=!frozen
+};
+function save(ext,content){let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([content],{type:ext==='csv'?'text/csv':'application/json'}));link.download=frozen.plan_id+'.'+ext;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}
+$('json').onclick=()=>save('json',JSON.stringify(frozen,null,2));
+$('csv').onclick=()=>{
+ const blank=['setup_id','timestamp_utc','drive_hz_actual','wall_hz_actual','window_s','net_displacement_mm','stall_time_s','target_reached_yes_no','quality_flag','raw_file','video_ref','notes'];
+ const lines=[['plan_id','seed','primary',...Object.keys(frozen.runs[0]),...blank],...frozen.runs.map(r=>[frozen.plan_id,frozen.seed,frozen.primary,...Object.values(r),...blank.map(()=>'')])];
+ save('csv',lines.map(r=>r.join(',')).join('\r\n'))
+};
+render()
+</script></body></html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bench analysis · Local CSV review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef4f5;color:#112e3d;font:15px/1.5 Arial,sans-serif;font-variant-numeric:tabular-nums}main,.top{max-width:1450px;margin:auto;padding:0 4vw}header{background:#0d2b3c;color:white}.top,.flex,.tools,.keys{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.top,.flex{justify-content:space-between}.top{padding-block:15px}.top strong{font-size:20px;letter-spacing:-.6px}.top span,.tag{font-weight:bold;font-size:11px;letter-spacing:1.4px;text-transform:uppercase}.top span{color:#8eecdb}h1,h2,p{margin:0}h1{font-size:clamp(26px,2.65vw,40px);line-height:1.15;letter-spacing:-1px;margin:24px 0 8px}h2{font-size:18px;letter-spacing:-.35px}p,small{color:#4b6574}small{font-size:13px}button,select,input{font:600 14px Arial;padding:10px;border:1px solid #ccdadd;border-radius:7px;background:white;color:#14384c;max-width:100%}button,select{cursor:pointer}button:hover{background:#e0f1ed}.primary{background:#00786a;color:white;border-color:#00786a}.primary:hover{background:#005f56}.drop{border:1.5px dashed #87a7b3;padding:14px 18px;border-radius:12px;background:#f9fbfc;margin:18px 0}.drop.over{background:#d4efe9}.card{padding:19px;background:white;border:1px solid #d8e3e6;border-radius:15px;margin-bottom:16px;min-width:0}.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(305px,1fr);gap:16px}.stats{display:flex;gap:23px;align-items:center;flex-wrap:wrap}.stats b{font-size:20px;margin-right:5px}#source{color:#006e63;font-weight:bold;max-width:100%;overflow-wrap:anywhere}.strip{padding:2px 0 14px}.keys{font-size:13px;color:#455d69;gap:18px;margin-top:10px}.keys span{overflow-wrap:anywhere}.keys i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.chart{position:relative;margin-top:14px;height:278px}canvas{width:100%;height:100%;display:block}#tooltip{position:absolute;display:none;pointer-events:none;background:#0c2c3e;color:white;padding:5px 8px;font-size:12px;border-radius:4px}#inspect{font-size:30px;font-weight:bold;letter-spacing:-.8px;color:#00796b;margin:12px 0 4px}.notice{border-left:3px solid #00786a;padding:11px 14px;background:#e9f7f3;margin:14px 0;color:#124e47;overflow-wrap:anywhere}.warn{background:#fff2df;color:#844512;border-color:#d57425}#error{display:none}.flag{color:#91440e;font-weight:bold}input[type=number]{width:76px}.scroll{overflow:auto;max-height:320px}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap}td,th{border-bottom:1px solid #dfebed;padding:10px 8px}th{position:sticky;top:0;background:white;color:#546c79;font-weight:500}td:first-child,th:first-child{text-align:left}tr:last-child td{border:0}td button{border:0;padding:3px;color:#006a60}.active td{background:#f1f9f7}.tiny{font-size:13px}#details{margin-bottom:7px}summary{font-weight:bold;cursor:pointer}details p{margin:9px 0;max-width:92ch}#run{max-width:57%}.split{border-top:1px solid #dae5e9;margin-top:14px;padding-top:13px}#comparison{margin:8px 0 4px}code{overflow-wrap:anywhere}#normal{accent-color:#00786a}label{font-size:14px}#loaded{overflow-wrap:anywhere}
+@media(max-width:840px){.grid{display:block}.chart{height:255px}.card{padding:14px}.stats{gap:15px}.drop{padding:12px}.tools{gap:6px}.top{gap:2px}button,select{font-size:13px;padding:9px}#run{max-width:100%}}
+</style>
+<header><div class="top"><strong>Bench analysis</strong><span>Local processing · No uploads</span></div></header>
+<main><h1>How repeatable is each setting?</h1><p>Inspect trajectories, compare final displacement and check suspicious readings before drawing conclusions.</p>
+<div class="drop flex" id="drop"><div><strong>Drop one or more trajectory CSVs</strong><br><small>Each import replaces the current dataset. Up to 8 MB total.</small></div><div class="tools"><button id="template">Template ↓</button><button id="example">Load example</button><button id="choose" class="primary">Choose CSV files</button><input type="file" id="files" accept=".csv,text/csv" multiple hidden></div></div>
+<details class="card"><summary>Record positions manually</summary>
+<p>Enter a reading, then press Enter to timestamp it locally. The first reading starts a new trial at zero seconds. Change the setting or trial ID to start another trace. This separate log stays in memory until you clear it or close the page.</p>
+<div class="tools split"><label>Setting <input id="setting" value="Bench" size="7" maxlength="48"></label><label>Trial <input id="trialId" value="1" maxlength="48" size="4"></label><label>Position (mm) <input id="reading" type="number" step="any" style="width:110px"></label><button class="primary" id="record">Record</button><button id="undo">Undo</button></div>
+<div class="notice" id="last" aria-live="polite">No readings yet.</div>
+<div class="tools"><button id="apply">Analyse manual log</button><button id="raw">Save raw log ↓</button><button id="clear">Clear log</button></div></details>
+<div role="alert" id="error" class="notice warn"></div>
+<div class="strip flex"><div><div id="source"></div><small id="loaded"></small></div><div class="stats" id="stats"></div></div>
+<div class="grid"><div class="card"><div class="flex"><h2>Motion over time</h2><label><input type="checkbox" id="normal" checked> Zero each start</label></div>
+<div class="keys" id="legend"></div><div class="chart"><canvas id="plot" aria-label="Time series, with the selected run highlighted" role="img"></canvas><div id="tooltip"></div></div>
+<small>Hover to inspect the highlighted run. All traces use elapsed time from their first sample.</small></div>
+<div class="card"><div class="flex"><h2>Trial inspection</h2><select id="run" aria-label="Choose trial"></select></div>
+<div id="inspect"></div><p id="details" class="tiny"></p>
+<div id="notice" class="notice" aria-live="polite"></div>
+<div class="flex"><label for="eps">Flat span tolerance (mm)</label><input id="eps" type="number" min="0" max="10000" step="any" value="0"></div>
+<p class="tiny split">Three consecutive positions within tolerance trigger review. A flat signal may mean a stall or a tracking fault. Keep the run and compare against independent video.</p></div></div>
+<div class="card"><div class="flex"><h2>Setting comparison</h2><button id="download">Export summary ↓</button></div>
+<div id="comparison"></div>
+<div class="scroll"><table id="table"></table></div><small>All distances are in mm. SD describes sample spread. The 95% interval estimates the mean only if runs are independent and approximately normal. Flagged trials stay in the analysis.</small></div>
+<div class="card"><div class="flex"><h2>Trial log</h2><button id="logs">Export log ↓</button></div>
+<div class="scroll"><table id="log"></table></div></div>
+<details class="card"><summary>CSV format, checks and statistical limits</summary>
+<p>Use <code>setting,trial,second,position_mm</code> with one sample per row. Seconds can start above zero. Repeat each setting and trial identifier on every row. Use simple letters, digits, spaces, underscores and decimal points for IDs. Select multiple files together to compare runs. Each setting and trial pair must be unique across the files.</p>
+<p>Capsule Lab trajectory exports use <code>trial,hz,amplitude_mN,mu,bumper_N_m,time_s,position_mm</code> plus optional columns. The setting groups frequency, force, bumper and nominal friction recovered from trial 1. These are parameter variations. Their spread describes a sensitivity study. Confidence intervals are suppressed for model groups.</p>
+<p>Files must use UTF-8 comma-separated fields and a decimal point. Quoted single-line fields are supported. Missing or nonnumeric required values, decreasing or repeated timestamps and fewer than two samples per trajectory cause rejection. Time gaps over 1.5 times the median step, flat triples, unequal durations and unusually distant endpoints prompt review. A distant endpoint lies more than three scaled median absolute deviations from the group median, with at least five trials. When median absolute deviation is zero, the endpoint check is skipped.</p>
+<p>Net displacement equals final minus initial position. Relative timestamps align the traces. The standard deviation uses n − 1. The two-sided 95% interval is mean ± t × SD / √n, with n − 1 degrees of freedom. Critical values are rounded and conservative above 30 degrees of freedom. Missing intervals are shown as dashes. No correction is made for repeated comparisons. Synthetic readings illustrate the calculation only.</p>
+<p>Up to 100,000 samples, 250 runs and 16 settings are supported. The plot may reduce points for display. Statistics always use all valid rows. Results are for exploratory analysis only. No files leave your browser.</p></details>
+</main>
+<script>
+const $=id=>document.getElementById(id),example="setting,trial,second,position_mm\nA,1,0,0\nA,1,1,2\nA,1,2,4\nA,1,3,6\nA,1,4,8\nA,1,5,10\nA,2,0,0\nA,2,1,2\nA,2,2,4\nA,2,3,7\nA,2,4,9\nA,2,5,11\nA,3,0,0\nA,3,1,2\nA,3,2,5\nA,3,3,6\nA,3,4,8\nA,3,5,10\nA,4,0,0\nA,4,1,1\nA,4,2,3\nA,4,3,6\nA,4,4,7\nA,4,5,9\nA,5,0,0\nA,5,1,2\nA,5,2,3\nA,5,3,5\nA,5,4,8\nA,5,5,10\nB,1,0,0\nB,1,1,2\nB,1,2,5\nB,1,3,7\nB,1,4,10\nB,1,5,12\nB,2,0,0\nB,2,1,3\nB,2,2,6\nB,2,3,8\nB,2,4,11\nB,2,5,13\nB,3,0,0\nB,3,1,2\nB,3,2,4\nB,3,3,4\nB,3,4,4\nB,3,5,4\nB,4,0,0\nB,4,1,3\nB,4,2,5\nB,4,3,8\nB,4,4,10\nB,4,5,12\nB,5,0,0\nB,5,1,3\nB,5,2,6\nB,5,3,9\nB,5,4,12\nB,5,5,14",colors=['#008273','#5461bc','#bf5b19','#843889','#4b7640','#a3334e','#246aa3','#7a5429'];
+const mean=a=>a.reduce((s,x)=>s+x,0)/a.length,med=a=>{const b=a.slice().sort((x,y)=>x-y);return (b[Math.floor((b.length-1)/2)]+b[Math.floor(b.length/2)])/2};
+const fmt=x=>x==null?'—':Math.abs(x)>0&&Math.abs(x)<.001?x.toExponential(2):String(+x.toFixed(3));
+const tval=d=>[0,12.706,4.303,3.182,2.776,2.571,2.447,2.365,2.306,2.262,2.228,2.201,2.179,2.16,2.145,2.131,2.12,2.11,2.101,2.093,2.086,2.08,2.074,2.069,2.064,2.06,2.056,2.052,2.048,2.045,2.042][d]??(d<41?2.042:d<61?2.021:d<121?2.001:1.98);
+let runs=[],groups=[],idx=0,timeMax=0,summary=[],records=[],screen=null,sequence=0;
+function parse(files){
+ const bag=new Map();let count=0;
+ files.forEach((source,fi)=>{
+ const rows=source.trim().split(/\r\n?|\n/);
+ function fields(row){
+ if(!row.includes('"'))return row.split(',').map(s=>s.trim());
+ const a=[];let quoted=false,s='';
+ for(let k=0;k<row.length;k++){let c=row[k];if(c==='"'){if(quoted&&row[k+1]==='"'){s+='"';k++}else quoted=!quoted}else if(c===','&&!quoted){a.push(s.trim());s=''}else s+=c}
+ if(quoted)throw Error('Unclosed quote.');a.push(s.trim());return a
+ }
+ const h=fields(rows[0]).map(s=>s.toLowerCase()),model=!h.includes('setting')&&h.includes('hz');
+ const required=model?['trial','hz','amplitude_mn','mu','bumper_n_m','time_s','position_mm']:['setting','trial','second','position_mm'];
+ const missing=required.filter(s=>!h.includes(s));if(missing.length||new Set(h).size!==h.length)throw Error('File '+(fi+1)+' needs unique headers including '+required.join(', ')+'.');
+ const start=count;
+ for(let i=1;i<rows.length;i++){
+ if(!rows[i].trim())continue;
+ const row=fields(rows[i]),fail=m=>{throw Error('File '+(fi+1)+', line '+(i+1)+' · '+m)},field=s=>row[h.indexOf(s)];
+ if(row.length!==h.length)fail('Column count differs from header.');
+ function num(s){let raw=field(s);if(!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw)||!(Math.abs(+raw)<=1e12))fail('Expected a finite number in '+s+'.');return +raw}
+ function label(s){if(!/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,47}$/.test(field(s)))fail('Use a short alphanumeric ID in '+s+'.');return field(s)}
+ let t=num(model?'time_s':'second'),y=num('position_mm'),trial=label('trial'),mu=model?num('mu'):null;
+ if(t<0)fail('Time must be non-negative.');
+ let setting=model?num('hz')+' Hz / '+num('amplitude_mn')+' mN / '+num('bumper_n_m')+' N/m':'';
+ if(model){if(!/^[1-5]$/.test(trial)||mu<0)fail('Expected Capsule Lab trials 1–5 with nonnegative friction.');setting+=' / μ '+Number((mu/[1,.98,1.02,.99,1.01][+trial-1]).toPrecision(10))}
+ else setting=label('setting');
+ const key=setting+'|'+trial;
+ if(!bag.has(key))bag.set(key,{setting,trial,fi,mu,model,pts:[]});
+ const r=bag.get(key);
+ if(r.fi!==fi)fail('Duplicate trial across files. Rename repeated trial IDs.');
+ if(r.pts.length&&t<=r.pts.at(-1).t)fail('Time must strictly increase in each trial.');
+ r.pts.push({t,y});
+ if(++count>100000||bag.size>250)fail('Limit of 100,000 rows or 250 trials exceeded.')
+ }
+ if(start===count)throw Error('Empty data in file '+(fi+1))
+ });
+ const result=[...bag.values()];
+ if(new Set(result.map(r=>r.setting)).size>16)throw Error('Up to 16 settings are supported.');
+ for(let r of result){
+ if(r.pts.length<2)throw Error('Each trial needs two or more samples.');
+ r.start=r.pts[0].y;r.net=r.pts.at(-1).y-r.start;r.duration=r.pts.at(-1).t-r.pts[0].t;
+ const origin=r.pts[0].t;r.pts.forEach(p=>p.t-=origin);
+ let steps=r.pts.slice(1).map((p,i)=>p.t-r.pts[i].t),step=med(steps);r.gap=steps.some(x=>x>1.5*step)
+ }
+ return result
+}
+function analyse(){
+ let eps=Math.min(10000,Math.max(0,+$('eps').value||0));
+ const varied=runs.some(r=>Math.abs(r.duration-timeMax)>1e-7*timeMax);
+ groups=[...new Set(runs.map(r=>r.setting))].map((setting,i)=>{
+ const set=runs.filter(r=>r.setting===setting),values=set.map(r=>r.net),n=set.length,m=mean(values),median=med(values),mad=med(values.map(x=>Math.abs(x-median))),sd=n>1?Math.sqrt(values.reduce((s,v)=>s+(v-m)**2,0)/(n-1)):null,err=sd==null||set[0].model||varied?null:sd*tval(n-1)/Math.sqrt(n);
+ for(let r of set){
+ r.color=colors[i%colors.length];r.flags=[];
+ const a=r.pts;
+ for(let j=2;j<a.length;j++){let v=[a[j-2].y,a[j-1].y,a[j].y];if(Math.max(...v)-Math.min(...v)<=eps){r.flags.push('Flat span from '+fmt(a[j-2].t)+' s');break}}
+ if(r.gap)r.flags.push('Time gap');if(n>=5&&mad>0&&Math.abs(r.net-median)>3*1.4826*mad)r.flags.push('Unusual endpoint');
+ if(varied&&timeMax-r.duration>1e-7*timeMax)r.flags.push('Shorter run')
+ }
+ return {setting,n,m,median,sd,err,range:Math.max(...values)-Math.min(...values),flags:set.filter(r=>r.flags.length).length,color:set[0].color}
+ });
+ $('stats').innerHTML=[['settings',groups.length],['trials',runs.length],['to review',runs.filter(r=>r.flags.length).length]].map(([n,v])=>'<span><b>'+v+'</b>'+n+'</span>').join('');
+ $('legend').innerHTML=groups.map(g=>'<span><i style="background:'+g.color+'"></i>'+g.setting+'</span>').join('');
+ summary=groups.map(g=>[g.setting,g.n,g.m,g.median,g.sd,g.range,g.err==null?null:g.m-g.err,g.err==null?null:g.m+g.err,g.flags]);
+ records=runs.map(r=>[r.setting,r.trial,r.mu,r.pts.length,r.duration,r.net,r.flags.join(' | ')||'No flags']);
+ $('comparison').innerHTML=varied?'<div class="notice warn">Durations differ. Review the raw traces before comparing total displacement. Intervals are hidden.</div>':runs.some(r=>r.model)?'<div class="notice">The model varies friction between trials. Treat its spread as sensitivity to conditions. Confidence intervals for simulated settings are hidden.</div>':'';
+ $('table').innerHTML='<tr><th>Setting</th><th>n</th><th>Mean</th><th>Median</th><th>SD</th><th>Range</th><th>95% interval</th><th>Review</th></tr>'+summary.map(a=>'<tr><td>'+a[0]+'</td>'+a.slice(1,6).map(v=>'<td>'+fmt(v)+'</td>').join('')+'<td>'+(a[6]==null?'—':fmt(a[6])+' to '+fmt(a[7]))+'</td><td>'+a[8]+'</td></tr>').join('');
+ $('log').innerHTML='<tr><th>Setting / trial</th><th>μ</th><th>Samples</th><th>Duration (s)</th><th>Net (mm)</th><th>Status</th></tr>'+records.map((a,j)=>'<tr><td><button data-index="'+j+'">'+a[0]+' / '+a[1]+'</button></td>'+a.slice(2,6).map(v=>'<td>'+fmt(v)+'</td>').join('')+'<td class="'+(runs[j].flags.length?'flag':'')+'">'+a[6]+'</td></tr>').join('');
+}
+function inspect(){
+ let r=runs[idx];$('run').value=idx;
+ $('inspect').textContent=fmt(r.net)+' mm';$('details').textContent='Net travel over '+fmt(r.duration)+' s · '+r.pts.length+' samples';
+ $('notice').textContent=r.flags.join(' · ')||'No review flags under these checks.';$('notice').classList.toggle('warn',!!r.flags.length);
+ document.querySelectorAll('#log tr').forEach((tr,j)=>tr.classList.toggle('active',j===idx+1));plot()
+}
+function plot(){
+ const c=$('plot'),w=c.clientWidth,h=c.clientHeight,d=Math.min(2,devicePixelRatio||1),ctx=c.getContext('2d');
+ if(!w||!h)return;c.width=w*d;c.height=h*d;ctx.scale(d,d);
+ const zero=$('normal').checked,yv=(p,r)=>p.y-(zero?r.start:0);
+ let min=Infinity,max=-Infinity;
+ for(const r of runs)for(const p of r.pts){let y=yv(p,r);min=Math.min(min,y);max=Math.max(max,y)}
+ if(max===min){min--;max++}
+ const left=60,right=w-18,X=t=>left+t/timeMax*(right-left),Y=y=>h-44-(y-min)/(max-min)*(h-74);
+ screen={left,right,yv,X,Y};
+ ctx.font='12px Arial';ctx.fillStyle='#456272';ctx.fillText(zero?'Displacement (mm)':'Position (mm)',4,12);
+ for(let i=0;i<=5;i++){
+ let y=min+(max-min)*i/5,x=timeMax*i/5;ctx.strokeStyle='#dce7eb';ctx.beginPath();ctx.moveTo(left,Y(y));ctx.lineTo(right,Y(y));ctx.stroke();ctx.textAlign='right';ctx.fillText(fmt(y),left-8,Y(y)+4,50);ctx.textAlign='center';ctx.fillText(fmt(x),X(x),h-24,(right-left)/5-3)
+ }
+ ctx.fillText('Elapsed time (s)',w/2,h-4);
+ for(let j of [...runs.keys()].filter(i=>i!==idx).concat(idx)){
+ const r=runs[j],pts=r.pts;ctx.strokeStyle=r.color;ctx.globalAlpha=j===idx?1:.35;ctx.lineWidth=j===idx?3:1.5;ctx.beginPath();
+ for(let p of pts)ctx.lineTo(X(p.t),Y(yv(p,r)));ctx.stroke();
+ if(j===idx&&pts.length<=40){ctx.fillStyle=r.color;for(let p of pts){ctx.beginPath();ctx.arc(X(p.t),Y(yv(p,r)),4,0,7);ctx.fill()}}
+ }
+ $('tooltip').style.display='none'
+}
+$('plot').onpointermove=e=>{if(!screen)return;let {left,right,yv,X,Y}=screen,t=(e.offsetX-left)/(right-left)*timeMax,r=runs[idx],a=r.pts,l=0,h=a.length-1;
+ while(l<h){let m=(l+h)>>1;if(a[m].t<t)l=m+1;else h=m}
+ const p=l&&t-a[l-1].t<a[l].t-t?a[l-1]:a[l],tip=$('tooltip');
+ tip.textContent=fmt(p.t)+' s · '+fmt(yv(p,r))+' mm';tip.style.display='block';tip.style.left=Math.max(0,Math.min(right-tip.offsetWidth,X(p.t)+4))+'px';tip.style.top=Math.max(0,Y(yv(p,r))-34)+'px'};
+$('plot').onpointerleave=()=>$('tooltip').style.display='none';
+function load(data,names){
+ const list=parse(data);runs=list;timeMax=Math.max(...runs.map(r=>r.duration));
+ $('error').style.display='none';$('eps').value=0;$('source').textContent=names?(runs.every(r=>r.model)?'Capsule Lab · simulation export':runs.some(r=>r.model)?'Mixed inputs · includes simulated data':'Imported CSV · provenance unverified'):'Synthetic example · A and B';$('loaded').textContent=names||'Invented measurements for practice';
+ $('run').replaceChildren(...runs.map((r,j)=>new Option(r.setting+' / '+r.trial,j)));analyse();idx=Math.max(0,runs.findIndex(r=>r.flags.length));inspect()
+}
+async function ingest(files){
+ if(!files.length)return;let id=++sequence;
+ try{if(files.reduce((s,f)=>s+f.size,0)>8000000||files.length>50)throw Error('Maximum 8 MB and 50 files.');
+ const data=await Promise.all(files.map(f=>f.text()));if(id===sequence)load(data,files.map(f=>f.name).join(' · '))}
+ catch(e){if(id===sequence){$('error').textContent='Import rejected. '+e.message+' The previous dataset is still displayed.';$('error').style.display='block'}}
+}
+$('choose').onclick=()=>$('files').click();$('files').onchange=()=>{ingest([...$('files').files]);$('files').value=''};
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};$('drop').ondragleave=()=>$('drop').classList.remove('over');$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');ingest([...e.dataTransfer.files])};
+$('example').onclick=()=>{sequence++;load([example])};
+$('log').onclick=e=>{if(e.target.dataset.index!=null){idx=+e.target.dataset.index;inspect();$('plot').scrollIntoView({block:'center'})}};
+$('run').onchange=()=>{idx=+$('run').value;inspect()};$('normal').onchange=plot;$('eps').oninput=()=>{analyse();inspect()};
+window.addEventListener('message',e=>{if(e.source!==parent||e.data?.kind!=='tracks'||typeof e.data.csv!=='string')return;
+ try{sequence++;load([e.data.csv],e.data.custom?'Inspect the uploaded trajectory':e.data.video?'Check video calibration, confidence and timestamps':'Signed horizontal displacement only · compare tracks over matching durations');$('source').textContent=e.data.custom?'Workspace trajectory · X displacement':e.data.video?'Tracker export · user video or test fixture':'Sontakke · published microswimmer tracks · CC0'}
+ catch(err){$('error').textContent=err.message;$('error').style.display='block'}})
+function save(name,text){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('template').onclick=()=>save('synthetic-template',example);
+$('download').onclick=()=>save('setting-summary',['setting,n,mean_mm,median_mm,sd_mm,range_mm,ci95_lower_mm,ci95_upper_mm,review_count',...summary.map(a=>a.join(','))].join('\n'));
+$('logs').onclick=()=>save('trial-review',['setting,trial,mu,samples,duration_s,net_mm,status',...records.map(a=>a.join(','))].join('\n'));
+let readings=[];
+function rawLog(){return ['setting,trial,second,position_mm',...readings.map(r=>[r.s,r.id,r.t,r.y].join(','))].join('\n')}
+function latest(){let r=readings.at(-1);$('last').textContent=r?readings.length+' readings · Latest '+r.s+' / '+r.id+' at '+r.t+' s · '+r.y+' mm':'No readings yet.'}
+$('record').onclick=()=>{
+ let s=$('setting').value.trim(),id=$('trialId').value.trim(),y=$('reading').valueAsNumber,now=performance.now();
+ if(![s,id].every(v=>/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,47}$/.test(v))||!Number.isFinite(y)||Math.abs(y)>1e12){$('last').textContent='Enter short alphanumeric setting and trial IDs and a finite position.';return}
+ let first=readings.find(r=>r.s===s&&r.id===id);let t=first?((now-first.now)/1000).toFixed(4):'0';readings.push({s,id,y,now,t});latest();$('reading').select()
+};
+$('reading').onkeydown=e=>{if(e.key==='Enter'&&!e.repeat)$('record').click()};
+$('undo').onclick=()=>{readings.pop();latest()};
+$('apply').onclick=()=>{try{sequence++;load([rawLog()],'Manual readings · analysis snapshot');$('source').textContent='Manually recorded · local timestamps';$('last').textContent='Snapshot updated. Analyse again after adding more readings.'}catch(e){$('last').textContent='Cannot analyse yet. '+e.message}};
+$('raw').onclick=()=>save('manual-readings',rawLog());
+$('clear').onclick=()=>{if(readings.length&&confirm('Clear all manually entered readings?')){readings=[];latest()}};
+load([example]);new ResizeObserver(plot).observe($('plot').parentElement)
+</script></html>

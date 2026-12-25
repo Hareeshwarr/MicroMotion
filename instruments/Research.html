@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Research field guide · Capsule Lab</title><base target="_blank">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f7;color:#142f3f;font:16px/1.52 system-ui,sans-serif}
+main,header div{width:min(1150px,90vw);margin:auto}header{background:#102c3d;color:white;padding:32px 0 36px}header div,nav,.heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(31px,4.5vw,61px);letter-spacing:-.045em;line-height:1.03;font-weight:650;max-width:860px}h2{letter-spacing:-.035em;line-height:1.12;font-size:clamp(24px,3vw,34px)}h3{font-size:20px;letter-spacing:-.02em;line-height:1.24}
+p{margin-top:8px;color:#365464}header p{font-size:17px;color:#cbdee4;max-width:780px;margin:0}
+small,.stage{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#006e62}header small{color:#78e3c9}header span{font-size:13px;color:#dae8eb}
+section{margin:32px 0 42px}.pitch{display:grid;grid-template-columns:1fr 1fr;gap:32px;border-bottom:1px solid #c8d9db;padding-bottom:30px}.pitch h2{margin-top:6px}.pitch strong{color:#006c5f}
+aside{border-left:3px solid #168e7d;background:#e4f4ef;padding:17px 22px}aside p{color:#174942;font-size:17px}
+nav{justify-content:flex-start;gap:8px;margin:20px 0 0}button{border:1px solid #b9cfd2;border-radius:22px;padding:8px 16px;background:white;font:inherit;font-size:14px;color:#164554;cursor:pointer}button[aria-pressed=true],button:hover{background:#08685d;color:white;border-color:#08685d}
+#entries article{display:grid;grid-template-columns:24% 1fr 26%;gap:26px;padding:21px 0;border-bottom:1px solid #d3e0e2}#entries article[hidden]{display:none}#entries p{font-size:15px;margin-top:5px}a{color:#00695d;text-decoration-thickness:1px;text-underline-offset:3px}article a{font-size:14px;display:inline-block;margin:9px 12px 0 0;font-weight:600}.stage{font-size:11px;letter-spacing:.06em;display:inline-block;color:#7b4612;background:#fff1d9;padding:4px 8px;border-radius:4px;margin-top:8px}
+.question{color:#244d5a;border-left:1px solid #c5dad9;padding-left:17px}.question p{color:#174c47}#count,footer{font-size:13px;color:#486978}
+.tool{display:grid;grid-template-columns:26% 1fr;gap:16px;padding:14px 0;border-bottom:1px solid #d3e0e2}.tool p{margin:0;font-size:15px}.tool a{font-weight:600}.group{margin-top:16px;border-top:2px solid #357f78}footer{margin:34px 0;padding-top:14px;border-top:1px solid #c5d6d7}
+@media(max-width:750px){.pitch,#entries article,.tool{grid-template-columns:1fr;gap:12px}.question{border-left:0;padding:0}main,header div{width:89vw}section{margin:26px 0}nav{gap:5px}button{padding:8px 11px}.stage{margin:0 0 0 8px}}
+@media print{body{background:white;font-size:12px}header{background:white;color:#102c3d;padding:0}header span,header p,header small{color:#244d5a}nav,#count{display:none}#entries article[hidden]{display:grid}article,aside,.tool{break-inside:avoid}h1{font-size:34px}#entries p,.tool p{font-size:12px}}
+</style></head><body>
+<header><div><small>Capsule Lab &nbsp; / &nbsp; Research field guide</small><span>Selected studies and platforms · December 2026</span></div>
+<div style="margin-top:26px"><h1>How do you know a small robot worked?</h1><p>Different robots need different tests. Start with Exeter’s prototypes, then explore how other teams measure motion, sensing and delivery.</p></div></header>
+<main>
+<section class="pitch"><div><small>Interview proposal · future work</small><h2>Test two frequencies separately</h2><p>The demo varies how quickly the <strong>capsule’s internal mass</strong> vibrates. Exeter’s artificial colon can vary how often <strong>the surrounding wall</strong> contracts. A change in either could affect travel.</p><p>The current simulation has a fixed surface. It cannot predict how a moving wall would affect a capsule.</p></div>
+<aside><small>A question for the panel</small><p>“I read that capsules could move or become trapped in the programmable colon. How do you separate the effect of wall contractions from the capsule’s own motion?”</p>
+<p style="font-size:15px"><strong>Follow-up idea.</strong> With supervision, start with a stationary wall as a reference, then compare matched runs with wall motion. Keep the timing logs and independent video. Compare net travel, time stalled and run-to-run variation.</p></aside></section>
+<section><div class="heading"><h2>What the evidence supports</h2><span id="count" aria-live="polite"></span></div>
+<p>Each question below is a proposed check. The linked studies describe the actual experiments.</p>
+<nav aria-label="Select research topic"><button data-filter="all" aria-pressed="true">All studies</button><button data-filter="local">Exeter</button><button data-filter="guide">Navigation</button><button data-filter="groups">Swarms &amp; nanoscale</button><button data-filter="bio">Biohybrids</button></nav>
+<div id="entries"></div></section>
+<section><h2>Which simulator fits the question?</h2>
+<p>Choose the simplest model that captures the effect you need to test. These resources differ in scope and do not share a common accuracy benchmark.</p>
+<div class="group">
+<div class="tool"><a href="https://github.com/NVIDIA/warp">NVIDIA Warp ↗</a><p><b>Compare hundreds of settings.</b> The Capsule Lab map uses a custom Warp kernel on CPU. It checks a one-dimensional calculation against the browser solver. Both use the same physical assumptions.</p></div>
+<div class="tool"><a href="https://github.com/MagRobotics/MagRobot">MagRobot · Case 3 ↗</a><p><b>Steer a magnetic capsule.</b> Its SOFA example models an external coil array, magnetic tracking and a deformable stomach. A good starting point for investigating how tracking errors affect guidance.</p></div>
+<div class="tool"><a href="https://github.com/ethz-msrl/mCR_simulator">ETH m-CR simulator ↗</a><p><b>Explore a flexible instrument.</b> This Python interface combines field models and SOFA mechanics for a bendable magnetic robot. Its key output is instrument shape and pose.</p></div>
+<div class="tool"><a href="https://github.com/isaac-for-healthcare/i4h-physics-simulation">Isaac for Healthcare ↗</a><p><b>Explore catheter navigation.</b> The published examples include catheter tasks in an aorta. Some numerical examples run on CPU. Check GPU and driver requirements before using training or video components.</p></div>
+<div class="tool"><a href="https://botorch.org/">BoTorch ↗</a><p><b>Choose the next experiment.</b> A framework for Bayesian optimisation when measurements are costly. The demo uses its own small JavaScript optimiser. Test any proposal against a fixed schedule with the same trial count.</p></div>
+</div></section>
+<aside><small>Where this could go next · proposal</small><h2 style="margin-top:8px">Let a real measurement challenge the simulation</h2>
+<p>Start with an approved dataset of timestamped test runs. Calibrate the model on one group of runs. Reserve a second group the model has never seen. Compare predicted travel against measurements, report the largest errors and flag conditions that need investigation. Keep a human responsible for approving any new physical tests.</p>
+<p style="font-size:15px">The demo uses synthetic data and has no live connection to a prototype. Calling it a validated digital twin would overstate the evidence.</p></aside>
+<footer>Selective research guide for interview preparation. Published findings, project goals and proposed experiments have different evidence levels. The guide works offline. Source links require internet access.</footer>
+</main>
+<script>
+const rows=[
+['local','Exeter · UK · 2026','Bench prototype','A moving artificial colon','Bickerdike and colleagues programmed the timing, location and strength of contractions. Capsule transit experiments showed that frequency affected transport and trapping.','Does a stalled reading agree with independent video of the capsule?','Paper','https://doi.org/10.1002/admt.71240','Exeter record','https://experts.exeter.ac.uk/38187-andrew-bickerdike/publications'],
+['local','Exeter · UK · 2026','Simulator + excised tissue','Vibration as a sensing tool','Afebu and colleagues recorded acceleration as a capsule vibrated against a soft simulator and excised pig colon. A classifier trained on normal signals identified unusual mechanical responses. Human diagnostic accuracy remains unestablished.','Does a change in contact produce the same signal as a change in stiffness?','Advanced Science','https://doi.org/10.1002/advs.202517936'],
+['guide','Stanford · US · 2025–26','Animal study + proposal','A rotating device for clot removal','Earlier animal research tested how a rotating device could shrink clots. The later M3bot programme aims to develop automated magnetic navigation. These are separate milestones.','Could a test distinguish successful navigation from successful treatment?','Stanford Medicine','https://stanmed.stanford.edu/tiny-spinning-device-shrinks-stroke-brain-clots/','ARPA-H award','https://arpa-h.gov/explore-funding/awards/4657'],
+['guide','ETH Zürich · Switzerland · 2025','Models + large animals','Magnetic guidance through vessels','Researchers combined catheter release with electromagnetic steering. They evaluated the system in realistic vessel models and large animals.','How often does the robot reach the intended branch as flow conditions change?','Science','https://doi.org/10.1126/science.adx1708','ETH report','https://ethz.ch/en/news-and-events/eth-news/news/2025/11/microrobots-finding-their-way.html'],
+['groups guide','CUHK · Hong Kong · 2022','Research demonstration','A swarm steered by external feedback','The team used imaging to identify obstacles and reconfigure a swarm using magnetic control. Control decisions can happen outside the individual robots.','If the centre reaches the target, how much of the swarm was left behind?','Nature Machine Intelligence','https://www.nature.com/articles/s42256-022-00482-8','CUHK report','https://www.cpr.cuhk.edu.hk/en/press/cuhk-ai-technology-navigates-microrobot-swarm-in-complex-environments-inside-human-body/'],
+['groups','IBEC & CIC biomaGUNE · Spain · 2024','Mouse study','Tracking nanoscale transport','The researchers used imaging and microscopy to assess where powered nanoparticles accumulated in a mouse bladder tumour model. Evidence about a particle population is different from observing one controlled path.','What proportion of particles arrives compared with a passive reference?','Nature Nanotechnology','https://www.nature.com/articles/s41565-023-01577-y','IBEC report','https://ibecbarcelona.eu/bladder-tumours-reduced-by-90-using-nanorobots/'],
+['bio guide','Zürich · Switzerland · 2026','Zebrafish + mice','Biohybrid robots for neural repair','The NPCbot study evaluated magnetic guidance and functional recovery after spinal cord injury in animal models. Its findings leave human safety and effectiveness open.','Which measurements establish arrival, and which establish later recovery?','Nature Materials','https://www.nature.com/articles/s41563-026-02625-3']
+];
+const list=document.querySelector('#entries');
+for(const [tags,place,stage,title,desc,q,label,url,label2,url2] of rows){
+ const a=document.createElement('article');a.dataset.tags=tags;
+ a.innerHTML='<div><small>'+place+'</small><br><span class="stage">'+stage+'</span></div><div><h3>'+title+'</h3><p>'+desc+'</p><a href="'+url+'">'+label+' ↗</a>'+(url2?'<a href="'+url2+'">'+label2+' ↗</a>':'')+'</div><div class="question"><small>Test question</small><p>'+q+'</p></div>';
+ list.append(a)
+}
+const buttons=document.querySelectorAll('button');
+buttons.forEach(b=>b.onclick=()=>{buttons.forEach(t=>t.setAttribute('aria-pressed',String(t===b)));let n=0;for(const a of list.children){a.hidden=b.dataset.filter!=='all'&&!a.dataset.tags.split(' ').includes(b.dataset.filter);if(!a.hidden)n++}document.querySelector('#count').textContent=n+' of '+rows.length+' studies'});
+buttons[0].click();
+</script></body></html>

@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MicroMotion • Camera calibration jig</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081626;color:#f0f6ff;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1410px;margin:auto;padding:20px 3vw 40px}h1,h2,p{margin:0}h1{font-size:clamp(25px,2.7vw,40px);letter-spacing:-.04em;margin:5px 0}h2{font-size:18px}p,small{color:#b8cada}small{font-size:13px}.tag{color:#70ead5;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:680}.row,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.row{justify-content:space-between}
+button,input{font:inherit;background:#142b43;color:inherit;border:1px solid #39536d;border-radius:7px;padding:8px 11px;max-width:100%}button{cursor:pointer}button:hover{background:#29516b}.on{background:#73eed7!important;color:#082f36;border-color:#73eed7}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 328px;gap:16px;margin:18px 0}.panel{border:1px solid #29445c;background:#0d2134;border-radius:14px;padding:17px;min-width:0}.stack>*+*{margin-top:13px}label{display:block;font-size:14px;color:#cce2f1}input[type=range]{width:100%;margin:5px 0 0;accent-color:#70ebd5;padding:0}output,b{color:#73eed7}input[type=number]{width:100%;margin-top:4px}#cad{background:radial-gradient(#18394e,#061421);border-radius:9px}svg{width:100%;height:auto;display:block;max-height:370px}.note{background:#103142;border-left:3px solid #70ead5;padding:11px 15px;color:#cef9ef;font-size:14px}.note.warn{color:#ffda9c;background:#332c25;border-color:#fbc773}
+ol{margin:12px 0;padding-left:22px;color:#d1e1ee}li{margin:7px 0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair .panel{margin-top:0}#dims{font-size:14px}details{margin-top:15px}summary{cursor:pointer}#page{background:white;margin-top:13px;border-radius:8px;overflow:hidden}.pair h2{margin-bottom:6px}
+@media(max-width:830px){.grid,.pair{grid-template-columns:1fr}main{padding-top:10px}.panel{padding:13px}.tools button{font-size:13px}#cad{min-height:150px;display:grid;align-items:center}}
+</style></head><body><main>
+<div class="row"><div class="tag">Physical prototyping · Concept drawing</div><div class="tools"><button class="on" id="pdf">Print sheet · PDF ↓</button><button id="scad">OpenSCAD ↓</button></div></div>
+<h1>Can the camera measure a known distance?</h1>
+<p>Build a simple sliding guide, record a marked card from above and check the measurement against a ruler. Use the paper version alone or add a rigid frame.</p>
+<div class="grid"><div class="panel stack">
+<div class="row"><h2>Guide and tracking target</h2><div class="tools"><button id="iso" class="on">Oblique</button><button id="top">Top</button></div></div>
+<div id="cad"></div><div class="row" id="dims"></div>
+<label><span class="row">Move the target <output id="position"></output></span><input id="slide" type="range" value="45" min="0" max="100"></label>
+<small>The orange dot marks the centre of a separate paper card. The grey rails and base form a single printable part. The paper scale sits on the flat ledge beside the lane.</small>
+</div>
+<div class="panel stack"><div class="row"><h2>Dimensions</h2><button id="reset">Reset</button></div>
+<div id="settings" class="stack"></div>
+<div class="note" id="fit"></div>
+<small>Nominal dimensions only. Check printer bed size, shrinkage, rail clearance and flatness before use. The card and scale are on the PDF.</small>
+</div></div>
+<div class="pair">
+<div class="panel"><h2>Try it with paper and a phone</h2><ol>
+<li>Print the PDF on A4 landscape at <b>actual size / 100%</b>. Disable fit-to-page. Check the 100 mm line with a separate ruler before using the scale.</li>
+<li>Cut out the card and scale. Tape the scale to flat cardboard. Use the footprint on the page as a guide to tape two straight strips along the lane, or use the printed frame.</li>
+<li>Secure the camera overhead with the lens square to the surface. Keep the card and ruler at the same height. Lock zoom and focus. Include both reference marks in the frame.</li>
+<li>Record the centre dot moving between two marks. Measure the pixel span between the scale endpoints. Check a different distance with a separate ruler and repeat near both ends to detect distortion.</li>
+</ol><small>This checks tracking and calibration at tabletop scale. Microscopy needs its own calibrated reference at the sample plane. A sliding card cannot validate capsule motion.</small></div>
+<div class="panel stack"><h2>Check a recorded frame</h2><p>Use pixel distances along the track. Inputs start blank so there is no implied measurement.</p>
+<label>Scale endpoints, 0 to <span id="span"></span> mm (pixels)<input type="number" min="0" step="any" id="pixels" placeholder="Measured pixel span"></label>
+<label>Independent reference length (mm)<input type="number" min="0" step="any" id="ref" placeholder="Measured with a separate ruler"></label>
+<label>Independent reference in image (pixels)<input type="number" min="0" step="any" id="test" placeholder="Pixel span of independent reference"></label>
+<div class="note" id="answer" role="status"></div><small>Scale equals distance divided by pixel span. Signed error equals inferred length minus the independent reference. Choose an acceptable error based on the intended use.</small></div>
+</div>
+<details><summary>Inspect A4 layout · preview scaled to screen</summary><div id="page"></div></details>
+</main><script>
+const $=id=>document.getElementById(id),dims=[['L','Calibrated travel',50,220,10,150],['W','Card width',8,40,1,20],['C','Clearance per side',0.5,3,.5,1],['H','Rail height',1,8,1,3],['B','Base thickness',2,6,1,3]];
+for(const [k,title,min,max,step,value] of dims){let label=document.createElement('label');label.innerHTML='<span class="row">'+title+'<output id="'+k+'Value"></output></span><input id="'+k+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'">';$('settings').append(label)}
+let oblique=true,L,W,C,H,B,X,Y,gap,q,ops;
+function render(){
+ for(let [k] of dims)$(k+'Value').textContent=$(k).value+' mm';
+ [L,W,C,H,B]=dims.map(([k])=>+$(k).value);X=L+28;gap=W+2*C;Y=28+gap;q=L*$('slide').value/100;
+ $('position').textContent=q.toFixed(1)+' mm';$('span').textContent=L;
+ $('dims').innerHTML='<span>Base <b>'+X+' × '+Y+' × '+B+' mm</b></span><span>Lane <b>'+gap+' mm</b></span><span>Total height <b>'+(B+H)+' mm</b></span>';
+ $('fit').textContent='Cut a 14 × '+W+' mm card. Keep '+C+' mm clear on each side. The base needs at least '+X+' × '+Y+' mm of printable area, plus a margin.';
+ const project=(x,y,z)=>oblique?[x+y*.56,.71*y-.96*z]:[x,y],ww=X+(oblique?.56*Y:0),hh=oblique?.71*Y:Y;
+ let out='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-7 -14 '+(ww+14)+' '+(hh+22)+'" aria-label="Parametric sliding guide with scale and target">';
+ function poly(points,c){out+='<polygon fill="'+c+'" stroke="#082335" stroke-width=".18" points="'+points.map(t=>project(...t).join(',')).join(' ')+'"/>'}
+ function block(x,y,z,w,d,h,col,edge){let a=x+w,b=y+d,t=z+h;
+ if(oblique){poly([[x,b,z],[a,b,z],[a,b,t],[x,b,t]],edge);poly([[x,y,z],[x,b,z],[x,b,t],[x,y,t]],edge)}
+ poly([[x,y,t],[a,y,t],[a,b,t],[x,b,t]],col)}
+ block(0,0,0,X,Y,B,'#6a91a5','#365975');
+ block(0,1,B,X,18,.05,'#e0ede8','#a0babf');
+ for(let i=0;i<=L;i++){let a=project(i+14,19,B+.05),b=project(i+14,i%10===0?11:i%5===0?13:15,B+.05);out+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#152f40" stroke-width=".22"/>';if(i%10===0){let [x,y]=project(i+14,8,B+.05);out+='<text text-anchor="middle" fill="#15303b" x="'+x+'" y="'+y+'" font-size="3.2">'+i+'</text>'}}
+ block(0,20,B,X,4,H,'#b7cad4','#587383');block(7+q,24+C,B,14,W,.05,'#172e41','#193c55');
+ let [x,y]=project(14+q,24+gap/2,B+.1);out+='<ellipse cx="'+x+'" cy="'+y+'" rx="2.8" ry="'+(oblique?2:2.8)+'" fill="#ffad52"/>';
+ block(0,24+gap,B,X,4,H,'#b7cad4','#587383');$('cad').innerHTML=out+'</svg>';layout();check()
+}
+function layout(){
+ ops=[];let a=(297-X)/2,zero=a+14;
+ const line=(x,y,u,v,w=.2)=>ops.push(['l',x,y,u,v,w]),box=(x,y,w,h)=>{line(x,y,x+w,y);line(x+w,y,x+w,y+h);line(x+w,y+h,x,y+h);line(x,y+h,x,y)},text=(x,y,s,size=3.2)=>ops.push(['t',x,y,s,size]);
+ text(18,13,'MICROMOTION    /    OVERHEAD TRACKING GUIDE',5);text(18,21,'A4 landscape   |   Actual size 100%   |   Dimensions in millimetres   |   Check before cutting');
+ box(a,28,X,18);
+ for(let i=0;i<=L;i++){line(zero+i,46,zero+i,i%10===0?38:i%5===0?40:42,i%10===0?.28:.14);if(i%10===0)text(zero+i-(i+'').length*.78,35,i+'',2.7)}
+ text(a,52,'Cut out scale. Align with left edge of base.');text(a,62,'Top view   /   '+X+' x '+Y+' mm base   /   '+gap+' mm clear lane');
+ box(a,66,X,Y);for(let y of [86,90,90+gap])line(a,y,a+X,y);
+ text(a+4,77,'Scale ledge');for(let y of [89,93+gap])text(a+3,y,'Rail 4 mm',2.6);
+ for(let x of [zero,zero+L])line(x,90,x,90+gap,.18);
+ text(zero+4,91+gap/2,'Travel '+L+' mm',3);
+ box(19,147,14,W);
+ for(let k=-23;k<=23;k++){let dx=.1*k,d=Math.sqrt(2.3**2-dx**2+.000001);line(26+dx,147+W/2-d,26+dx,147+W/2+d,.11)}
+ text(40,151,'Cut out the card. Track the dot centre.');text(40,158,'Card 14 x '+W+' mm');text(40,165,'Side gap '+C+' mm each');
+ text(156,153,'Independent print check   /   100 mm',4);line(156,163,256,163,.35);for(let x of [156,256])line(x,159,x,167,.35);
+ text(156,175,'Measure between tick centres with a separate ruler.');text(156,181,'If the length is wrong, reprint without page scaling.');
+ text(18,199,'Prototype concept only   /   Rail height '+H+' mm   /   Base thickness '+B+' mm   /   No manufacturing tolerances included');
+ $('page').innerHTML='<svg viewBox="0 0 297 210">'+ops.map(([k,x,y,a,b,w])=>k==='l'?'<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="#111" stroke-width="'+w+'"/>':'<text x="'+x+'" y="'+y+'" font-size="'+b+'">'+a+'</text>').join('')+'</svg>'
+}
+function makePDF(){
+ const m=n=>(n*72/25.4).toFixed(5);
+ const stream=ops.map(([k,x,y,a,b,w])=>k==='l'?m(w)+' w '+m(x)+' '+m(210-y)+' m '+m(a)+' '+m(210-b)+' l S':'BT /F1 '+m(b)+' Tf '+m(x)+' '+m(210-y)+' Td ('+a+') Tj ET').join('\n')+'\n';
+ let out='%PDF-1.4\n',pos=[];
+ const objs=['<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+m(297)+' '+m(210)+'] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream'];
+ objs.forEach((obj,i)=>{pos.push(out.length);out+=(i+1)+' 0 obj\n'+obj+'\nendobj\n'});let ptr=out.length;
+ return out+'xref\n0 6\n0000000000 65535 f \n'+pos.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Root 1 0 R /Size 6 >>\nstartxref\n'+ptr+'\n%%EOF\n'
+}
+function makeCAD(){return `// MicroMotion overhead tracking guide. Units in mm.
+// One solid base and two rails. Print the paper scale and separate card from the matching PDF.
+travel = ${L};
+card_width = ${W};
+side_gap = ${C};
+rail_height = ${H};
+base = ${B};
+lane = card_width + 2 * side_gap;
+length = travel + 28;
+assert(min([travel,card_width,side_gap,rail_height,base]) > 0);
+union() {
+    cube([length, 28 + lane, base]);
+    for(y = [20,24+lane])
+        translate([0,y,base-0.1]) cube([length,4,rail_height+0.1]);
+}
+`}
+function save(ext,s){const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([s],{type:ext==='pdf'?'application/pdf':'text/plain'}));link.download='Jig-'+L+'mm.'+ext;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}
+function check(){const [a,b,c]=['pixels','ref','test'].map(k=>+$(k).value);$('answer').textContent=a>0&&b>0&&c>0?'Scale '+(L/a).toFixed(5)+' mm/px · Inferred length '+(c*L/a).toFixed(3)+' mm · Signed error '+(c*L/a-b).toFixed(3)+' mm ('+((c*L/a-b)*100/b).toFixed(2)+'%)':'Enter three positive measurements to calculate scale and error.'}
+function mode(flag){oblique=flag;$('iso').classList.toggle('on',flag);$('top').classList.toggle('on',!flag);render()}
+$('iso').onclick=()=>mode(true);$('top').onclick=()=>mode(false);
+$('reset').onclick=()=>{for(let [k,,,,,d] of dims)$(k).value=d;$('slide').value=45;for(let k of ['pixels','ref','test'])$(k).value='';mode(true)};
+for(let k of ['pixels','ref','test'])$(k).oninput=check;
+$('settings').oninput=render;$('slide').oninput=render;$('pdf').onclick=()=>save('pdf',makePDF());$('scad').onclick=()=>save('scad',makeCAD());render()
+</script></body></html>
