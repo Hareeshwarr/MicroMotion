@@ -1,3 +1,4 @@
+import {initial,limits} from '../design.js'
 import {guestDB} from './guest.js'
 import {PanelLeft,Box,ChartNoAxesCombined,SlidersHorizontal,Scale,FolderOpen,NotebookPen,Database,BookOpen,Grid2X2,Search,CircleHelp,Save,Play,Pause,RotateCcw,Maximize,Minimize,Waves,Plus,Minus,Focus,Activity,Magnet,Gauge,Wind,Axis3d,CircleDot,Download,Trash2,FileText,X,Bookmark,Upload,ScanLine,Network,FlaskConical,Orbit,Layers,Microscope,Settings2,Clock3,Workflow,Component,Video,Landmark,PenLine,ChartSpline,RefreshCw,ArrowDownToLine,Check,Info,Camera,Table2,BookMarked,Expand,ChevronDown,ChartScatter,Waypoints,Cuboid,Library,Book,Move3D} from 'lucide'
 import {viewport} from './view.js'
@@ -28,7 +29,7 @@ const instruments={
  Research:['Research guide','Explore research groups, open tools and primary sources.',Library],
  Archive:['Navigation archive','Review the original fixed-channel benchmark.',Landmark]
 }
-const nav=[['Workspace'],['/',Box,'Simulator'],['/sweep',Grid2X2,'Parameter sweep'],['/experiments',FolderOpen,'Experiments'],['/compare',Scale,'Compare'],['Research'],['/motion',Activity,'Motion lab'],['/datasets',Database,'Datasets'],['/papers',BookOpen,'Literature'],['/notebook',NotebookPen,'Notebook'],['Toolkit'],['/tools/Tracker',ScanLine,'Video tracker'],['/tools',Layers,'All tools']]
+const nav=[['Workspace'],['/',Box,'Simulator'],['/sweep',Grid2X2,'Parameter sweep'],['/design',Component,'Design search'],['/experiments',FolderOpen,'Experiments'],['/compare',Scale,'Compare'],['Research'],['/motion',Activity,'Motion lab'],['/datasets',Database,'Datasets'],['/papers',BookOpen,'Literature'],['/notebook',NotebookPen,'Notebook'],['Toolkit'],['/tools/Tracker',ScanLine,'Video tracker'],['/tools',Layers,'All tools']]
 $('navigation').innerHTML=nav.map(([url,ic,t])=>ic?'<a href="'+url+'">'+icon(ic,19)+t+'</a>':'<h4>'+url+'</h4>').join('')
 $('find').innerHTML=icon(Search,19);$('guide').innerHTML=icon(CircleHelp,19);$('menu').innerHTML=icon(PanelLeft,19)
 $('menu').onclick=()=>document.body.classList.toggle('hide')
@@ -50,7 +51,7 @@ async function sync(){
 }
 function download(name,str){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([str],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function save(kind,title,payload={},notes='',id=null){
- dialog(id?'Edit record':'Save '+({run:'experiment',snapshot:'snapshot',paper:'paper',note:'note',dataset:'dataset',study:'study',sweep:'sweep'}[kind]),'<form id="saveform"><label class="field">Title<input type="text" id="title" required maxlength="140" value="'+esc(title.slice(0,140))+'"></label><label class="field">Notes<textarea id="notes" maxlength="10000" placeholder="What did you observe?">'+esc(notes)+'</textarea></label>'+(kind==='note'&&!id?'<label class="field">Link a record<select id="related" class="wide"><option value="">None</option>'+records.map(r=>'<option value="'+r.id+'">'+esc(r.title)+'</option>').join('')+'</select></label>':'')+'<button class="primary wide">'+icon(Save)+'Save</button></form>')
+ dialog(id?'Edit record':'Save '+({design:'design search',run:'experiment',snapshot:'snapshot',paper:'paper',note:'note',dataset:'dataset',study:'study',sweep:'sweep'}[kind]),'<form id="saveform"><label class="field">Title<input type="text" id="title" required maxlength="140" value="'+esc(title.slice(0,140))+'"></label><label class="field">Notes<textarea id="notes" maxlength="10000" placeholder="What did you observe?">'+esc(notes)+'</textarea></label>'+(kind==='note'&&!id?'<label class="field">Link a record<select id="related" class="wide"><option value="">None</option>'+records.map(r=>'<option value="'+r.id+'">'+esc(r.title)+'</option>').join('')+'</select></label>':'')+'<button class="primary wide">'+icon(Save)+'Save</button></form>')
  $('saveform').onsubmit=async e=>{
   e.preventDefault();const form=e.target;form.querySelector('button').disabled=true;
   try{
@@ -154,6 +155,7 @@ async function route(){
   await sync();if(version!==v)return
   switch(path){
    case '/tools':directory();break;
+   case '/design':designPage();break;
    case '/sweep':await sweepLab(v);break;
    case '/experiments':historyPage(false);break;
    case '/notebook':historyPage(true);break;
@@ -178,7 +180,7 @@ $('find').onclick=()=>{
  $('quick').oninput();$('quick').focus()
 }
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();$('find').click()}})
-$('guide').onclick=()=>dialog('Using MicroMotion','<p>Change the magnetic drive and geometry in Simulator. Open Parameter sweep to search 1,620 combinations. Save two runs to compare their frequency responses.</p><h3>Working with data</h3><p>Use Datasets for trajectories and Motion lab for fault tests. All tools includes the video tracker and original experiments. Videos are processed locally. Sign in to keep records across devices. Guest records stay in this browser profile, separate from signed-in records. Export them before clearing browser storage or using a shared device. Unsaved controls and tool states reset on reload.</p><h3>Scope</h3><p>Educational models and published data for prototype planning. These tools have no clinical or device validation. Press Ctrl or ⌘ + K to find a tool.</p><div class="actions">'+link('/tools',Layers,'All tools')+link('/notebook',NotebookPen,'Notebook')+'</div>')
+$('guide').onclick=()=>dialog('Using MicroMotion','<p>Change the magnetic drive and geometry in Simulator. Use Parameter sweep to test 1,620 drive combinations and Design search to explore geometry with uncertain field strength, flow and viscosity. Save two runs to compare their frequency responses.</p><h3>Working with data</h3><p>Use Datasets for trajectories and Motion lab for fault tests. All tools includes the video tracker and original experiments. Videos are processed locally. Sign in to keep records across devices. Guest records stay in this browser profile, separate from signed-in records. Export them before clearing browser storage or using a shared device. Unsaved controls and tool states reset on reload.</p><h3>Scope</h3><p>Educational models and published data for prototype planning. These tools have no clinical or device validation. Press Ctrl or ⌘ + K to find a tool.</p><div class="actions">'+link('/tools',Layers,'All tools')+link('/notebook',NotebookPen,'Notebook')+'</div>')
 session=api('session').then(profile=>{
  const signed=profile.signedIn
  $('account').innerHTML='<span>'+(signed?'Personal workspace':'Guest workspace')+'<small>'+(signed?'Saved to your account':'Saved in this browser')+'</small><a class="enter" target="_top" href="'+(signed?'/signout-with-chatgpt':'/signin-with-chatgpt')+'">'+(signed?'Sign out':'Sign in with ChatGPT')+'</a></span>'
@@ -219,11 +221,12 @@ async function sweepLab(v){
 }
 async function showRecord(id){
  const r=await api('records/'+id),p=r.payload
- const restoreRun=['run','sweep','study'].includes(r.kind)||r.kind==='snapshot'&&p.module==='Live'
- let details=r.kind==='note'?(p.linked&&records.find(a=>a.id===p.linked)?btn('linked',BookMarked,'Open linked record'):''):r.kind==='paper'?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">Europe PMC record</a>':r.kind==='dataset'?'<p>'+p.samples.length+' samples · '+fmt(p.samples.at(-1)[0]-p.samples[0][0],2)+' s</p>'+btn('track',Activity,'View trajectory'):'<pre>'+esc(JSON.stringify(r.kind==='run'?{settings:p.settings,metrics:p.metrics}:r.kind==='sweep'?{settings:p.settings,best:p.best}:r.kind==='study'?{settings:p.settings,rates:p.rates}:p,null,2))+'</pre>'
+ const restoreRun=['run','sweep','study','design'].includes(r.kind)||r.kind==='snapshot'&&p.module==='Live'
+ let details=r.kind==='note'?(p.linked&&records.find(a=>a.id===p.linked)?btn('linked',BookMarked,'Open linked record'):''):r.kind==='paper'?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">Europe PMC record</a>':r.kind==='dataset'?'<p>'+p.samples.length+' samples · '+fmt(p.samples.at(-1)[0]-p.samples[0][0],2)+' s</p>'+btn('track',Activity,'View trajectory'):'<pre>'+esc(JSON.stringify(r.kind==='design'?{options:p.options,feasible:p.feasible,proposed:p.suggested}:r.kind==='run'?{settings:p.settings,metrics:p.metrics}:r.kind==='sweep'?{settings:p.settings,best:p.best}:r.kind==='study'?{settings:p.settings,rates:p.rates}:p,null,2))+'</pre>'
  dialog(r.title,'<small>'+esc(r.kind)+' · '+when(r.created)+'</small><p class="long" style="white-space:pre-wrap;margin:12px 0">'+esc(r.notes)+'</p>'+details+'<div class="actions">'+(restoreRun?btn('restore',RotateCcw,'Reopen','primary'):'')+btn('edit',PenLine,'Edit')+btn('json',Download,'Export')+bare('remove',Trash2,'Delete record')+'</div>')
  if($('restore'))$('restore').onclick=()=>{
   if(r.kind==='snapshot'){restore=p.state;go('/tools/Live')}
+  else if(r.kind==='design'){params={...p.settings};designSettings={...p.options};go('/design')}
   else if(r.kind==='study'){testConfig={...p.settings};go('/motion')}
   else{params={...p.settings};go(r.kind==='run'?'/':'/sweep')}
  }
@@ -237,7 +240,7 @@ async function showRecord(id){
  }
 }
 function historyPage(all){
- const subset=records.filter(r=>all||['run','sweep','study','snapshot'].includes(r.kind))
+ const subset=records.filter(r=>all||['run','sweep','study','snapshot','design'].includes(r.kind))
  $page.innerHTML=head(all?'Notebook':'Experiments',all?'Your saved records, observations and linked sources.':'Reopen saved settings or compare model responses.',all?btn('backup',Download,'Export all')+btn('new',Plus,'New note','primary'):link('/compare',Scale,'Compare')+link('/',Plus,'New run','primary'))+
  '<div class="stack"><div class="row"><input id="filter" type="search" placeholder="Search titles and notes"><select aria-label="Record type" id="kind"><option value="">All types</option>'+[...new Set(subset.map(x=>x.kind))].map(k=>'<option>'+k+'</option>').join('')+'</select></div><div id="history"></div></div>'
  if(all){
@@ -380,3 +383,52 @@ window.addEventListener('message',e=>{
  if(['Tracker','Data'].includes(active)&&a.kind==='tracks')transfer('Bench',{...a,video:active==='Tracker'})
  if(active==='Feed'&&a.kind==='paper')save('paper',a.title,{url:a.url})
 })
+let designSettings={...initial}
+function designPage(){
+ let counter=0,delay,result,choice
+ $page.innerHTML=head('Design search','Find a lower-field design that keeps up as conditions vary.',btn('logic',BookOpen,'Method')+btn('log',Save,'Save search','primary'))+
+ '<div class="lab"><div class="stack"><div class="panel pad"><div class="between"><h2 id="decision">Searching geometries…</h2><span class="tag" id="found"></span></div><div id="bounds"></div><div class="actions split">'+btn('apply',Box,'Open in simulator','primary')+btn('savePoint',Save,'Save as run')+'</div></div><div class="panel pad chartcard"><div class="between"><h2>Best speed at each field</h2>'+bare('csv',Download,'Export candidate CSV')+'</div><div class="legend" style="margin-top:10px"><span><i style="background:#345bef"></i>Nominal</span><span><i style="background:#059e83"></i>Worst case</span><span><i style="background:#d88027"></i>Target</span></div><div id="chart"></div><div class="desc" id="explain"></div></div><div class="panel pad"><h2>Baseline conditions</h2><p class="desc">Viscosity '+params.viscosity+' mPa·s · Opposing flow '+params.flow+' µm/s. Edit these in the <a href="/">simulator</a>. Highlighted candidates use the same environment.</p></div></div>'+
+ '<div class="panel params"><div class="between"><h2>Requirements</h2>'+bare('reset',RotateCcw,'Reset requirements')+'</div><div id="limits" class="split"></div><small>Each uncertainty is a symmetric range around the baseline. Worst case combines the lowest field, highest viscosity and strongest opposing flow.</small></div></div><div class="stack" style="margin-top:18px"><h2>Candidate designs</h2><div id="candidates"></div></div>'
+ const buttons=['log','csv','apply','savePoint']
+ function pick(row){
+  choice=row
+  const meets=row&&row.lower>=designSettings.target
+  $('apply').disabled=$('savePoint').disabled=!row
+  $('found').className='tag'+(meets?'':' warn')
+  $('found').textContent=meets?'Meets target':'Target unmet'
+  $('decision').textContent=!row?'No synchronous design':row!==result.suggested?'Selected design':meets?'Lowest feasible field':'Highest worst-case speed'
+  const stat=(a,b)=>'<div><small>'+a+'</small><h2>'+b+'</h2></div>'
+  $('bounds').innerHTML=row?'<div class="split two">'+stat('Worst-case speed',fmt(row.lower,2)+' µm/s')+stat('Nominal speed',fmt(row.nominal,2)+' µm/s')+stat('Drive setting',row.settings.frequency+' Hz · '+row.settings.field+' mT')+stat('Worst-case step-out',fmt(row.worstStepout,2)+' Hz')+'</div><p class="desc">'+row.settings.turns+' turns · '+row.settings.radius+' µm radius · '+row.settings.pitch+' µm pitch · '+row.length+' µm axial length</p>':'<p class="desc">Try a stronger field, lower viscosity or a smaller reserve.</p>'
+  $('bounds').insertAdjacentHTML('beforeend','<p class="desc">'+result.feasible.toLocaleString()+' of '+result.count.toLocaleString()+' settings meet the constraints. The current simulator design reaches '+fmt(result.baseline.speed,2)+' µm/s in the worst case.</p>')
+  for(const b of document.querySelectorAll('[data-pick]'))b.className=result.frontier[b.dataset.pick]===row?'primary':''
+ }
+ function plot(){
+  if(!result||!result.frontier.length){$('chart').replaceChildren();return}
+  const a=result.frontier
+  chart('chart',[{color:'#345bef',data:a.map(p=>[p.settings.field,p.nominal])},{color:'#059e83',data:a.map(p=>[p.settings.field,p.lower])},{color:'#d88027',data:[[a[0].settings.field,result.options.target],[a.at(-1).settings.field,result.options.target]]}],'Nominal field (mT)','Speed (µm/s)')
+  if(a.length===1)$('chart').innerHTML='<p class="desc">Only one field level qualifies. Increase the maximum to compare more levels.</p>'
+ }
+ function refresh(){
+  const k=++counter;clearTimeout(delay)
+  buttons.forEach(b=>$(b).disabled=true);$('candidates').replaceChildren();$('found').textContent='Computing'
+  delay=setTimeout(async()=>{
+   const r=await api('design',{settings:params,options:designSettings})
+   if(k!==counter)return
+   result=r
+   buttons.forEach(b=>$(b).disabled=false)
+   $('candidates').innerHTML=r.frontier.length?table(['Field','Drive','Turns','Pitch','Radius','Worst case',''],r.frontier.map((p,j)=>[p.settings.field+' mT',p.settings.frequency+' Hz',p.settings.turns,p.settings.pitch+' µm',p.settings.radius+' µm',fmt(p.lower,2)+' µm/s','<button data-pick="'+j+'">Inspect</button>'])):empty('No candidates','Relax the search constraints.')
+   document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{pick(r.frontier[b.dataset.pick]);window.scrollTo({top:0,behavior:'smooth'})})
+   $('explain').textContent='The search considers '+r.geometries+' geometries. Each point maximises worst-case speed for its field with a '+r.options.reserve+'% step-out reserve. Results are predictions within the axial model.'
+   pick(r.suggested);plot()
+  },140)
+ }
+ $('limits').replaceChildren(...Object.keys(limits).map(k=>slider(k,designSettings,refresh,limits)))
+ $('apply').onclick=()=>{params={...choice.settings};go('/')}
+ $('savePoint').onclick=()=>save('run','Design · '+choice.settings.field+' mT · '+choice.settings.frequency+' Hz',{settings:choice.settings},'Modelled worst case '+fmt(choice.lower,2)+' µm/s under '+JSON.stringify(result.options))
+ $('log').onclick=()=>save('design','Search · '+designSettings.target+' µm/s target',{settings:params,options:designSettings})
+ $('csv').onclick=()=>download('designs.csv',['field_mT,frequency_hz,turns,pitch_um,radius_um,axial_length_um,nominal_um_s,worst_um_s,worst_stepout_hz',...result.frontier.map(p=>[p.settings.field,p.settings.frequency,p.settings.turns,p.settings.pitch,p.settings.radius,p.length,p.nominal,p.lower,p.worstStepout].join(','))].join('\n'))
+ $('logic').onclick=()=>dialog('How the search works','<p>Search integer field strengths from 1 mT up to the cap and frequencies from 1 to 80 Hz. Use 2–6 turns, pitches of 9–20 µm in 1 µm steps and radii of 1.5–5 µm in 0.5 µm steps. Axial length is turns × pitch plus a 22 µm head.</p><h3>Why one corner is sufficient</h3><p>In this axial model the step-out frequency increases with field strength and decreases with viscosity. Advance per synchronous turn is independent of viscosity. The smallest field and largest viscosity give the lowest step-out limit. The highest opposing flow gives the lowest synchronous speed.</p><h3>Search and ranking</h3><p>At each geometry and field we count the integer drive settings in the feasible interval directly. We keep its fastest synchronous point after the reserve, then choose the lowest nominal field meeting the target. The baseline is for reference and may slip. No sampled setting is a validated hardware operating limit.</p>')
+ $('reset').onclick=()=>{designSettings={...initial};route()}
+ let ro=new ResizeObserver(plot);ro.observe($('chart').parentElement)
+ cleanup=()=>{counter++;clearTimeout(delay);ro.disconnect()};refresh()
+}

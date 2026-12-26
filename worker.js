@@ -1,3 +1,4 @@
+import {design} from './design.js'
 import {solve,sweep,fields} from './model.js'
 import {asset,feed,motion} from './generated.js'
 const json=(v,status=200)=>Response.json(v,{status,headers:{'Cache-Control':'no-store'}});
@@ -30,11 +31,12 @@ function validate(cfg){
  });
  return {settings:{rho,sigma,drift,frames},byfile,rates:cuts.map((cut,i)=>({cut,detection:byfile.reduce((a,r)=>a+r.rates[i].detection,0)/all.length,alerts:byfile.reduce((a,r)=>a+r.rates[i].alerts,0)/all.length}))}
 }
-const types=['run','note','paper','dataset','study','sweep','snapshot']
+const types=['design','run','note','paper','dataset','study','sweep','snapshot']
 function record(d){
  const {kind,title,notes,payload:p}=d;
  requireValue(types.includes(kind)&&p&&typeof p==='object'&&typeof title==='string'&&title.trim()&&title.length<=140&&typeof notes==='string'&&notes.length<=10000,'Enter a title and check the notes length.');
  let payload=p;
+ if(kind==='design')payload=design(settings(p.settings),p.options);
  if(kind==='run')payload=solve(settings(p.settings));
  if(kind==='sweep')payload=sweep(settings(p.settings));
  if(kind==='study')payload=validate(p.settings);
@@ -79,6 +81,7 @@ async function api(req,env,url){
   requireValue(body.length<1300000,'Input is too large.');
   const d=JSON.parse(body);
   if(method==='POST'){
+   if(path==='design')return json(design(settings(d.settings),d.options));
    if(path==='solve')return json(solve(settings(d)));
    if(path==='sweep')return json(sweep(settings(d)));
    if(path==='study')return json(validate(d));

@@ -50,3 +50,33 @@ await call('solve',{...defaults,frequency:-2},'POST',400)
 await call('records',{kind:'dataset',title:'bad',notes:'',payload:{samples:[[1,0,0],[0,0,0]]}},'POST',400)
 await call('records/none',null,'GET',404)
 console.log('Verified endpoints, assets, model checks, numerical study, all record types and invalid inputs.')
+import {initial,design} from './design.js'
+import {coefficients} from './model.js'
+const proposal=await call('design',{settings:defaults,options:initial})
+assert.deepEqual(proposal,design(defaults,initial))
+const chosen=proposal.suggested
+assert(chosen.lower>=initial.target)
+assert(chosen.settings.frequency<=chosen.worstStepout*.9)
+assert.equal(proposal.count,253440)
+for(const point of proposal.frontier){
+ for(const b of [.85,1,1.15])for(const mu of [.7,1,1.3])for(const flow of [-8,0,8]){
+  const s=point.settings,m=solve({...s,field:s.field*b,viscosity:s.viscosity*mu,flow:s.flow+flow}).metrics
+  assert(m.speed>=point.lower-1e-9)
+  assert(m.stepout*.9>=s.frequency-1e-9)
+ }
+}
+const small={...initial,length:50,cap:7,target:1}
+let total=0,passing=0
+for(let field=1;field<=small.cap;field++)for(let pitch=9;pitch<=20;pitch++)for(let radius=1.5;radius<=5;radius+=.5)for(let turns=2;turns<=6;turns++){
+ if(pitch*turns+22>small.length)continue
+ const c=coefficients({...defaults,field:field*.85,viscosity:defaults.viscosity*1.3,pitch,radius,turns})
+ for(let freq=1;freq<=80;freq++){
+  total++
+  if(freq<=.9*c.stepout&&freq*c.advance-20>=small.target)passing++
+ }
+}
+const test=design(defaults,small)
+assert.equal(test.count,total);assert.equal(test.feasible,passing)
+assert.equal(design(defaults,{...small,target:200}).feasible,0)
+console.log('Search matched exhaustive count on restricted grid',passing,total)
+console.log(proposal.feasible,chosen)

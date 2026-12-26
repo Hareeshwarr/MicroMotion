@@ -10,6 +10,7 @@ function connect(){
 }
 export async function guestDB(path,data,method,request){
  const id=path.split('/')[1]
+ if(data&&method==='POST'&&data.kind==='design')data={...data,payload:await request('design',data.payload)}
  if(data&&method==='POST'&&['run','study','sweep'].includes(data.kind)){
   data={...data,payload:await request(data.kind==='run'?'solve':data.kind,data.payload.settings)}
  }
