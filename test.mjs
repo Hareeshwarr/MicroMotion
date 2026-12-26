@@ -4,8 +4,8 @@ import worker from './dist/server/index.js'
 import {solve,defaults} from './model.js'
 import fs from 'node:fs'
 const env={DB:database(':memory:')}
-async function call(path,data,method='POST',code=200){
- const result=await worker.fetch(new Request('https://app.invalid/api/'+path,data?{method,headers:{'Content-Type':'application/json','X-Motion':'1'},body:JSON.stringify(data)}:{}),env)
+async function call(path,data,method='POST',code=200,user='local-A'){
+ const result=await worker.fetch(new Request('https://app.invalid/api/'+path,{method:data?method:'GET',headers:{'Content-Type':'application/json','X-Motion':'1','oai-authenticated-user-id':user},body:data?JSON.stringify(data):undefined}),env)
  const r=await result.json()
  assert.equal(result.status,code,JSON.stringify(r).slice(0,180))
  return r
@@ -33,6 +33,12 @@ assert.ok((await call('library')).topics)
 for(let [kind,payload] of Object.entries({run:{settings:defaults},sweep:{settings:defaults},study:{settings},note:{},snapshot:{},paper:{url:'https://europepmc.org/article/MED/1111'},dataset:{samples:[[0,0,1],[.2,1,2]]}})){
  const {id}=await call('records',{kind,title:'test',notes:'',payload},'POST',201)
  assert.equal((await call('records')).length,1)
+ assert.equal((await call('records',null,'GET',200,'local-B')).length,0)
+ await call('records/'+id,null,'GET',404,'local-B')
+ await call('records/'+id,{title:'unrelated',notes:''},'PATCH',404,'local-B')
+ await call('records/'+id,{},'DELETE',404,'local-B')
+ await call('records',null,'GET',401,'')
+ await call('records',{kind,title:'guest',notes:'',payload},'POST',401,'')
  const record=await call('records/'+id);assert.equal(record.kind,kind)
  if(kind==='run')assert.equal(record.payload.metrics.speed,sim.metrics.speed)
  await call('records/'+id,{title:'changed',notes:'updated'},'PATCH')

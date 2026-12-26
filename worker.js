@@ -58,16 +58,19 @@ async function papers(url){
 }
 async function api(req,env,url){
  const path=url.pathname.slice(5),method=req.method;
+ const owner=req.headers.get('oai-authenticated-user-id')
+ if(path==='session')return json({signedIn:!!owner})
+ if((path==='records'||path.startsWith('records/'))&&!owner)return json({error:'Sign in to access cloud records.'},401)
  if(method==='GET'){
   if(path==='library')return json(feed());
   if(path==='tracks')return json(motion().map(({delta,...rest})=>rest));
   if(path==='papers'){try{return await papers(url)}catch{return json({error:'Europe PMC is unavailable. The bundled collection is still available.'},503)}}
   if(path==='records'){
-   const r=await env.DB.prepare("SELECT id,kind,title,notes,created,json_extract(payload,'$.metrics') AS metrics FROM records ORDER BY created DESC").all();
+   const r=await env.DB.prepare("SELECT id,kind,title,substr(notes,1,350) AS notes,created,json_extract(payload,'$.metrics') AS metrics FROM records WHERE owner=? ORDER BY created DESC").bind(owner).all();
    return json(r.results.map(x=>({...x,metrics:x.metrics?JSON.parse(x.metrics):null})));
   }
   if(path.startsWith('records/')){
-   let r=await env.DB.prepare('SELECT * FROM records WHERE id=?').bind(path.slice(8)).first();
+   let r=await env.DB.prepare('SELECT id,kind,title,notes,created,payload FROM records WHERE owner=? AND id=?').bind(owner,path.slice(8)).first();
    return r?json({...r,payload:JSON.parse(r.payload)}):json({error:'Record unavailable'},404)
   }
  }else{
@@ -81,15 +84,15 @@ async function api(req,env,url){
    if(path==='study')return json(validate(d));
    if(path==='records'){
     let row=record(d);
-    await env.DB.prepare('INSERT INTO records(id,kind,title,notes,created,payload) VALUES (?,?,?,?,?,?)').bind(...row).run();
+    await env.DB.prepare('INSERT INTO records(id,kind,title,notes,created,payload,owner) VALUES (?,?,?,?,?,?,?)').bind(...row,owner).run();
     return json({id:row[0]},201)
    }
   }
   if(path.startsWith('records/')){
-   if(method==='DELETE'){await env.DB.prepare('DELETE FROM records WHERE id=?').bind(path.slice(8)).run();return json({ok:true})}
+   if(method==='DELETE'){const result=await env.DB.prepare('DELETE FROM records WHERE owner=? AND id=?').bind(owner,path.slice(8)).run();return result.meta?.changes===0?json({error:'Record unavailable'},404):json({ok:true})}
    if(method==='PATCH'){
     requireValue(typeof d.title==='string'&&d.title.trim()&&d.title.length<=140&&typeof d.notes==='string'&&d.notes.length<=10000);
-    await env.DB.prepare('UPDATE records SET title=?,notes=? WHERE id=?').bind(d.title.trim(),d.notes,path.slice(8)).run();return json({ok:true})
+    const result=await env.DB.prepare('UPDATE records SET title=?,notes=? WHERE owner=? AND id=?').bind(d.title.trim(),d.notes,owner,path.slice(8)).run();return result.meta?.changes===0?json({error:'Record unavailable'},404):json({ok:true})
    }
   }
  }

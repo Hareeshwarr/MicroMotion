@@ -1,3 +1,4 @@
+import {guestDB} from './guest.js'
 import {PanelLeft,Box,ChartNoAxesCombined,SlidersHorizontal,Scale,FolderOpen,NotebookPen,Database,BookOpen,Grid2X2,Search,CircleHelp,Save,Play,Pause,RotateCcw,Maximize,Minimize,Waves,Plus,Minus,Focus,Activity,Magnet,Gauge,Wind,Axis3d,CircleDot,Download,Trash2,FileText,X,Bookmark,Upload,ScanLine,Network,FlaskConical,Orbit,Layers,Microscope,Settings2,Clock3,Workflow,Component,Video,Landmark,PenLine,ChartSpline,RefreshCw,ArrowDownToLine,Check,Info,Camera,Table2,BookMarked,Expand,ChevronDown,ChartScatter,Waypoints,Cuboid,Library,Book,Move3D} from 'lucide'
 import {viewport} from './view.js'
 import {defaults,fields,solve} from '../model.js'
@@ -35,7 +36,12 @@ function toast(msg){clearTimeout(timer);$('toast').hidden=false;$('toast').textC
 function dialog(title,body){modal.innerHTML='<div class="between"><h2>'+esc(title)+'</h2>'+bare('close',X,'Close')+'</div>'+body+'<div class="err" id="error"></div>';$('close').onclick=()=>modal.close();if(!modal.open)modal.showModal()}
 function fail(e){if(modal.open)$('error').textContent=e.message;else toast(e.message)}
 window.addEventListener('unhandledrejection',e=>fail(e.reason))
+let session
 async function api(path,data,method='POST'){
+ if(path==='records'||path.startsWith('records/')){
+  const identity=await session
+  if(!identity.signedIn)return guestDB(path,data,method,api)
+ }
  const r=await fetch('/api/'+path,data?{method,headers:{'Content-Type':'application/json','X-Motion':'1'},body:JSON.stringify(data)}:{});const res=await r.json()
  if(!r.ok)throw Error(res.error||'Request failed');return res
 }
@@ -49,7 +55,7 @@ function save(kind,title,payload={},notes='',id=null){
   e.preventDefault();const form=e.target;form.querySelector('button').disabled=true;
   try{
    const entry={kind,title:$('title').value,notes:$('notes').value,payload:$('related')?{linked:$('related').value}:payload}
-   const result=await api('records'+(id?'/'+id:''),entry,id?'PATCH':'POST');modal.close();await sync();toast('Saved to your workspace')
+   const result=await api('records'+(id?'/'+id:''),entry,id?'PATCH':'POST');modal.close();await sync();toast((await session).signedIn?'Saved to your account':'Saved in this browser')
    if(['/experiments','/notebook','/datasets'].includes(location.pathname))route()
    if(id)showRecord(id)
   }catch(err){fail(err)}finally{form.querySelector('button').disabled=false}
@@ -172,7 +178,12 @@ $('find').onclick=()=>{
  $('quick').oninput();$('quick').focus()
 }
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();$('find').click()}})
-$('guide').onclick=()=>dialog('Using MicroMotion','<p>Change the magnetic drive and geometry in Simulator. Open Parameter sweep to search 1,620 combinations. Save two runs to compare their frequency responses.</p><h3>Working with data</h3><p>Use Datasets for trajectories and Motion lab for fault tests. All tools includes the video tracker and original experiments. Videos are processed locally. Saved records are stored in the site database. Unsaved controls and tool states reset on reload.</p><h3>Scope</h3><p>Educational models and published data for prototype planning. These tools have no clinical or device validation. Press Ctrl or ⌘ + K to find a tool.</p><div class="actions">'+link('/tools',Layers,'All tools')+link('/notebook',NotebookPen,'Notebook')+'</div>')
+$('guide').onclick=()=>dialog('Using MicroMotion','<p>Change the magnetic drive and geometry in Simulator. Open Parameter sweep to search 1,620 combinations. Save two runs to compare their frequency responses.</p><h3>Working with data</h3><p>Use Datasets for trajectories and Motion lab for fault tests. All tools includes the video tracker and original experiments. Videos are processed locally. Sign in to keep records across devices. Guest records stay in this browser profile, separate from signed-in records. Export them before clearing browser storage or using a shared device. Unsaved controls and tool states reset on reload.</p><h3>Scope</h3><p>Educational models and published data for prototype planning. These tools have no clinical or device validation. Press Ctrl or ⌘ + K to find a tool.</p><div class="actions">'+link('/tools',Layers,'All tools')+link('/notebook',NotebookPen,'Notebook')+'</div>')
+session=api('session').then(profile=>{
+ const signed=profile.signedIn
+ $('account').innerHTML='<span>'+(signed?'Personal workspace':'Guest workspace')+'<small>'+(signed?'Saved to your account':'Saved in this browser')+'</small><a class="enter" target="_top" href="'+(signed?'/signout-with-chatgpt':'/signin-with-chatgpt')+'">'+(signed?'Sign out':'Sign in with ChatGPT')+'</a></span>'
+ return profile
+})
 sync().catch(fail);route()
 async function sweepLab(v){
  const r=await api('sweep',params);if(v!==version)return;
@@ -298,7 +309,7 @@ async function datasets(v){
  table(['File','Samples','Duration','Blocks',''],data.map((d,i)=>[esc(d.name),d.samples.length,fmt((d.samples.length-1)/25,2)+' s',d.blocks,'<button data-track="'+i+'">Inspect</button>']))+'</div>'
  document.querySelectorAll('[data-track]').forEach(b=>b.onclick=()=>{const d=data[b.dataset.track];trackView(d.name,d.samples)})
  $('import').onclick=()=>{
-  dialog('Import an XY trajectory','<p>One track per CSV. Supply seconds and micrometres in three columns with this header. Use increasing timestamps and up to 20,000 rows. Saving stores the numerical data in this workspace.</p><pre>time_s,x_um,y_um\n0,0,0\n0.04,1.2,0.1</pre><label class="field">Choose CSV<input class="wide" type="file" accept=".csv" id="file"></label>'+btn('sample',Download,'Sample CSV'))
+  dialog('Import an XY trajectory','<p>One track per CSV. Supply seconds and micrometres in three columns with this header. Use increasing timestamps and up to 20,000 rows. Guest files stay on this device. Signed-in trajectories are stored in your account.</p><pre>time_s,x_um,y_um\n0,0,0\n0.04,1.2,0.1</pre><label class="field">Choose CSV<input class="wide" type="file" accept=".csv" id="file"></label>'+btn('sample',Download,'Sample CSV'))
   $('sample').onclick=()=>download('example.csv','time_s,x_um,y_um\n0,0,0\n0.04,1.2,0.1\n0.08,2.3,0.5\n0.12,3,1')
   $('file').onchange=async()=>{
    const file=$('file').files[0];if(!file)return
