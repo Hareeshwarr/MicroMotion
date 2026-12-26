@@ -93,10 +93,10 @@ export default {async fetch(req,env){
  const file=asset(path)||(!path.includes('.')&&asset('/index.html'));
  if(!file)return new Response('Missing file',{status:404});
  let [content,type]=file
- const extra={}
+ const extra=type==='font/woff2'?{'Access-Control-Allow-Origin':'*'}:{}
  if(type.startsWith('text/html')){
   extra['Content-Security-Policy-Report-Only']="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://www.ebi.ac.uk https://europepmc.org blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'"
   if(heads[path])content=content.replace(/<head>.*?(?=<link rel="stylesheet")/s,()=>'<head>'+heads[path])
  }
- return new Response(['font/woff2','image/png'].includes(type)?Uint8Array.from(atob(content),c=>c.charCodeAt(0)):content,{headers:{...extra,'Content-Type':type,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cache-Control':'no-cache'}})
+ return new Response(['font/woff2','image/png','image/webp'].includes(type)?Uint8Array.from(atob(content),c=>c.charCodeAt(0)):content,{headers:{...extra,'Content-Type':type,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cache-Control':'no-cache'}})
 }}

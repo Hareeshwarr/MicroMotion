@@ -8,7 +8,7 @@ const sw=await (await get('/sw.js')).text()
 const assets=JSON.parse(sw.match(/files=(\[.*?\])/)[1])
 fs.mkdirSync(join(output,'instruments'),{recursive:true})
 fs.mkdirSync(join(output,'api'),{recursive:true})
-for(const path of [...assets,'/sw.js','/rapier.txt','/three.txt','/lucide.txt','/inter.txt']){
+for(const path of [...assets,'/sw.js','/rapier.txt','/three.txt','/lucide.txt','/inter.txt','/geist.txt']){
  if(path==="/index.html")continue
  const r=await get(path)
  assert.equal(r.status,200)

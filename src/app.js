@@ -1,8 +1,8 @@
 import '../public/bridge.js'
 import {share,readShare} from './trials.js'
-import {home,families,faults} from './home.js'
+import {families,faults} from './home.js'
 import {report} from './report.js'
-import {Sun,Moon,LayoutDashboard,ClipboardCheck,AudioLines} from 'lucide'
+import {UserRound,LogIn,LogOut,Sun,Moon,LayoutDashboard,ClipboardCheck,AudioLines} from 'lucide'
 import {initial,limits} from '../design.js'
 import {guestDB} from './guest.js'
 import {PanelLeft,Box,ChartNoAxesCombined,SlidersHorizontal,Scale,FolderOpen,NotebookPen,Database,BookOpen,Grid2X2,Search,CircleHelp,Save,Play,Pause,RotateCcw,Maximize,Minimize,Waves,Plus,Minus,Focus,Activity,Magnet,Gauge,Wind,Axis3d,CircleDot,Download,Trash2,FileText,X,Bookmark,Upload,ScanLine,Network,FlaskConical,Orbit,Layers,Microscope,Settings2,Clock3,Workflow,Component,Video,Landmark,PenLine,ChartSpline,RefreshCw,ArrowDownToLine,Check,Info,Camera,Table2,BookMarked,Expand,ChevronDown,ChartScatter,Waypoints,Cuboid,Library,Book,Move3D} from 'lucide'
@@ -13,7 +13,7 @@ function icon(i,size=18){return '<svg width="'+size+'" height="'+size+'" viewBox
 const btn=(id,ic,label,cls='')=>'<button class="'+cls+'" id="'+id+'">'+icon(ic,17)+label+'</button>'
 const bare=(id,ic,label)=>'<button id="'+id+'" class="bare" aria-label="'+label+'" title="'+label+'">'+icon(ic)+'</button>'
 const link=(path,ic,label,cls='')=>'<a href="'+path+'" class="button '+cls+'">'+icon(ic,17)+label+'</a>'
-const head=(title,desc='',actions='')=>'<div class="between heading"><div><h1>'+esc(title)+'</h1>'+(desc?'<small>'+esc(desc)+'</small>':'')+'</div><div class="actions">'+actions+'</div></div>'
+const head=(title,desc='',actions='')=>'<div class="between heading"><div><h1>'+esc(title)+'</h1>'+'</div><div class="actions">'+actions+'</div></div>'
 const table=(headers,rows)=>'<div class="wrap panel"><table><thead><tr>'+headers.map(a=>'<th>'+a+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 const empty=(t,d,a='')=>'<div class="empty panel"><h2>'+t+'</h2><p>'+d+'</p>'+a+'</div>'
 const $page=$('page'),modal=$('modal')
@@ -50,9 +50,23 @@ const instruments={
  Research:['Research guide','Explore research groups, open tools and primary sources.',Library],
  Archive:['Navigation archive','Review the original fixed-channel benchmark.',Landmark]
 }
-const nav=[['Workspace'],['/',LayoutDashboard,'Workbench'],['/tools/Workbench',ChartSpline,'Experiment studio'],['/tools/Lab3D',Box,'3D lab'],['/tools/Atlas',Orbit,'Robot atlas'],['/notebook',NotebookPen,'Trial vault'],['Bench'],['/tools/Tracker',ScanLine,'Video tracker'],['/tools/Logger',AudioLines,'Bench logger'],['/tools/Bench',ChartSpline,'Data bench'],['/tools/Design',Table2,'Experiment planner'],['/tools/Challenge',Activity,'Fault injection'],['/tools/Runbook',ClipboardCheck,'Runbook'],['Simulation'],['/simulator',Magnet,'Helical swimmer'],['/sweep',Grid2X2,'Parameter sweep'],['/design',Component,'Design search'],['/experiments',FolderOpen,'Experiments'],['/compare',Scale,'Compare'],['Research'],['/motion',Activity,'Motion lab'],['/datasets',Database,'Datasets'],['/papers',BookOpen,'Literature'],['/tools',Layers,'All tools']]
-$('navigation').innerHTML=nav.map(([url,ic,t])=>ic?'<a href="'+url+'">'+icon(ic,19)+t+'</a>':'<h4>'+url+'</h4>').join('')
-$('find').innerHTML=icon(Search,19);$('guide').innerHTML=icon(CircleHelp,19);$('menu').innerHTML=icon(PanelLeft,19)
+const nav=[['Workspace'],['/',Box,'Workbench'],['/tools/Workbench',ChartSpline,'Experiment studio'],['/tools/Atlas',Orbit,'Robot atlas'],['/notebook',NotebookPen,'Trial vault'],
+ ['Bench'],['/tools/Tracker',ScanLine,'Video tracker'],['/tools/Logger',AudioLines,'Bench logger'],['/tools/Bench',ChartSpline,'Data bench'],['/tools/Actuator',Waves,'Sequencer'],['/tools/Design',Table2,'Experiment planner'],['/tools/Challenge',Activity,'Fault injection'],['/tools/Runbook',ClipboardCheck,'Runbook'],
+ ['Simulation'],['/tools/Lab3D',Box,'3D lab'],['/simulator',Magnet,'Helical swimmer'],['/tools/Capsule',Component,'Capsule dynamics'],['/sweep',Grid2X2,'Parameter sweep'],['/design',Component,'Design search'],['/experiments',FolderOpen,'Experiments'],['/compare',Scale,'Compare'],
+ ['Research'],['/motion',Activity,'Motion lab'],['/datasets',Database,'Datasets'],['/papers',BookOpen,'Literature'],['/tools/Feed',Book,'Monitor'],['/tools/Research',Library,'Research guide'],['/tools',Layers,'All tools']]
+const rowLink=([url,ic,t])=>'<a href="'+url+'">'+icon(ic,17)+t+'</a>'
+const rail=$('navigation')
+for(let [name,ic,t] of nav){
+ if(!ic){
+  const fold=['Simulation','Research'].includes(name)
+  const group=document.createElement(fold?'details':'section')
+  group.innerHTML=fold?'<summary>'+icon(name==='Research'?Library:Component,17)+name+icon(ChevronDown,15)+'</summary>':'<h4>'+name+'</h4>'
+  rail.append(group)
+ }else (name==='/tools'?rail:rail.lastElementChild).insertAdjacentHTML('beforeend',rowLink([name,ic,t]))
+}
+$('find').innerHTML=icon(Search,15)+'<span>Search tools and trials</span><kbd>⌘ K</kbd>'
+$('tourLink').innerHTML=icon(Play,15)+'Guided tour<kbd>F</kbd>'
+$('guide').innerHTML=icon(CircleHelp,17);$('menu').innerHTML=icon(PanelLeft,17)
 $('menu').onclick=()=>document.body.classList.toggle('hide')
 function toast(msg){clearTimeout(timer);$('toast').hidden=false;$('toast').textContent=msg;timer=setTimeout(()=>$('toast').hidden=true,4000)}
 function dialog(title,body){modal.innerHTML='<div class="between"><h2>'+esc(title)+'</h2>'+bare('close',X,'Close')+'</div>'+body+'<div class="err" id="error"></div>';$('close').onclick=()=>modal.close();if(!modal.open)modal.showModal()}
@@ -167,18 +181,20 @@ function curveCSV(sim){return ['frequency_hz,net_speed_um_s,rotation_hz,step_out
 async function route(){
  const v=++version;if(touring&&location.pathname!=='/tools/Workbench'){touring=false;if(demo)present()}cleanup();cleanup=()=>{};modal.close();window.scrollTo(0,0)
  if(location.pathname!=='/'&&location.pathname.endsWith('/'))history.replaceState({},'',location.pathname.replace(/\/+$/,'')+location.search)
- const path=location.pathname,part=path.split('/')[2];active=path.startsWith('/tools/')&&Object.hasOwn(instruments,part)?part:'';
+ const path=location.pathname,part=path.split('/')[2];active=path==='/'?'Lab3D':path.startsWith('/tools/')&&Object.hasOwn(instruments,part)?part:'';
  if(innerWidth<=1023)document.body.classList.remove('hide')
+ document.body.classList.toggle('benchview',active==='Lab3D')
  const highlight=active&&!nav.some(x=>x[0]===path)?'/tools':path
  document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('active',a.pathname===highlight))
- $('where').textContent=active?instruments[active][0]:nav.find(a=>a[0]===highlight)?.[2]||'Simulator'
+ rail.querySelector('a.active')?.closest('details')?.setAttribute('open','')
+ $('where').textContent=path==='/'?'Workbench':active?instruments[active][0]:nav.find(a=>a[0]===highlight)?.[2]||'Simulator'
  document.title=$('where').textContent+' · MicroMotion'
  $page.hidden=!!active;$('tools').hidden=!active
  for(let [k,f] of frames){f.hidden=k!==active;send(k,'active',k===active)}
- $page.innerHTML='<p>Loading workspace…</p>'
+ $page.innerHTML='<div class="shimmer listload" aria-label="Loading"></div>'
  try{
   if(active){await openTool(active);return}
-  if(path==='/'){$page.innerHTML=home({icon,instruments,link,BookOpen,Layers});return}
+
   if(path==='/simulator'){studio();return}
   if(['/experiments','/notebook','/compare','/datasets'].includes(path))await sync();if(version!==v)return
   switch(path){
@@ -197,6 +213,8 @@ async function route(){
 }
 function go(url){history.pushState({},'',url);route()}
 document.addEventListener('click',e=>{
+ const item=e.target.closest('tr:has([data-open]),article.paper')
+ if(item&&!e.target.closest('a,button,input,select')&&!window.getSelection()?.toString()){item.querySelector('[data-open],a')?.click();return}
  const a=e.target.closest('a');if(a&&a.origin===location.origin&&!a.target&&!a.download&&!e.ctrlKey&&!e.metaKey&&a.protocol!=='blob:'){e.preventDefault();go(a.pathname+a.search+a.hash)}
  if(innerWidth<=1023&&(!e.target.closest('aside,#menu')||a))document.body.classList.remove('hide')
 })
@@ -228,19 +246,19 @@ document.addEventListener('keydown',e=>{
  if(free&&active==='Workbench'&&(['F','f'].includes(e.key)||touring&&['Escape','ArrowRight','ArrowLeft'].includes(e.key))){
   e.preventDefault();tourKey(e.key);return
  }
- if(free&&location.pathname==='/'&&e.key.toLowerCase()==='f'){go('/tools/Workbench?view=tour');return}
+ if(free&&!demo&&location.pathname==='/'&&e.key.toLowerCase()==='f'){go('/tools/Workbench?view=tour');return}
  if(!e.repeat&&!modal.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&(e.key.toLowerCase()==='f'||demo&&e.key==='Escape'))present();if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();$('find').click()}})
-$('guide').onclick=()=>dialog('Using MicroMotion','<p>Press F on the hub or in Experiment studio for the 90-second tour. Use the arrow keys to step and Escape to exit. In other instruments F switches presentation mode. Use the sun icon for Daylight Projector mode. Start with a simulated trial in 3D lab. Send virtual measurements to Video tracker, then to Data bench or Fault injection.</p><h3>Simulation</h3><p>Change the magnetic drive and geometry in Simulator. Use Parameter sweep to test 1,620 drive combinations and Design search to explore geometry with uncertain field strength, flow and viscosity. Save two runs to compare their frequency responses.</p><h3>Working with data</h3><p>Use Datasets for trajectories and Motion lab for fault tests. All tools includes the video tracker and original experiments. Videos are processed locally. Sign in to keep records across devices. Guest records stay in this browser profile, separate from signed-in records. Export them before clearing browser storage or using a shared device. Unsaved controls and tool states reset on reload.</p><h3>Scope</h3><p>Educational models and published data for prototype planning. These tools have no clinical or device validation. Press Ctrl or ⌘ + K to find a tool.</p><div class="actions">'+link('/tools',Layers,'All tools')+link('/notebook',NotebookPen,'Trial vault')+'</div>')
+$('guide').onclick=()=>dialog('Using MicroMotion','<p>Press F in the workbench or in Experiment studio for the 90-second tour. Use the arrow keys to step and Escape to exit. In other instruments F switches presentation mode. Use the sun icon for Daylight Paper mode. Start with a simulated trial in 3D lab. Send virtual measurements to Video tracker, then to Data bench or Fault injection.</p><h3>Simulation</h3><p>Change the magnetic drive and geometry in Simulator. Use Parameter sweep to test 1,620 drive combinations and Design search to explore geometry with uncertain field strength, flow and viscosity. Save two runs to compare their frequency responses.</p><h3>Working with data</h3><p>Use Datasets for trajectories and Motion lab for fault tests. All tools includes the video tracker and original experiments. Videos are processed locally. Sign in to keep records across devices. Guest records stay in this browser profile, separate from signed-in records. Export them before clearing browser storage or using a shared device. Unsaved controls and tool states reset on reload.</p><h3>Scope</h3><p>Educational models and published data for prototype planning. These tools have no clinical or device validation. Press Ctrl or ⌘ + K to find a tool.</p><div class="actions">'+link('/tools',Layers,'All tools')+link('/notebook',NotebookPen,'Trial vault')+'</div>')
 function network(){
  const offline=navigator.onLine===false
  $('network').className=offline?'warn':''
- $('network').textContent=offline?'Offline':'Connected'
+ $('network').textContent=offline?'Offline':''
 }
 window.addEventListener('online',network);window.addEventListener('offline',network)
 function style(){
  document.documentElement.dataset.theme=theme
  $('theme').innerHTML=icon(theme==='dark'?Sun:Moon)
- $('theme').title=theme==='dark'?'Daylight projector':'Precision lab dark'
+ $('theme').title=theme==='dark'?'Daylight Paper':'Precision lab dark'
  preferences()
 }
 $('theme').onclick=()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('lab-theme',theme)}catch{}style()}
@@ -255,7 +273,7 @@ style()
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('cache').textContent='Offline assets ready'}).catch(()=>{$('cache').textContent='Local backup recommended'})
 session=api('session').then(profile=>{
  const signed=profile.signedIn
- $('account').innerHTML='<span>'+(signed?'Personal workspace':'Guest workspace')+'<small>'+(signed?'Saved to your account':'Saved in this browser')+'</small><a class="enter" target="_top" href="'+(signed?'/signout-with-chatgpt':'/signin-with-chatgpt')+'">'+(signed?'Sign out':'Sign in with ChatGPT')+'</a></span>'
+ $('account').innerHTML='<a target="_top" title="'+(signed?'Sign out':'Sign in with ChatGPT')+'" href="'+(signed?'/signout-with-chatgpt':'/signin-with-chatgpt')+'">'+icon(UserRound,17)+(signed?'My account':'Sign in')+icon(signed?LogOut:LogIn,16)+'</a>'
  return profile
 })
 async function entry(){
@@ -328,7 +346,9 @@ async function showRecord(id){
  for(let [id,mode] of [['outCSV','csv'],['outMD','md'],['outPDF','pdf']])$(id).onclick=()=>report(r,mode)
  $('json').onclick=()=>download('record-'+id+'.json',JSON.stringify(r,null,2))
  $('remove').onclick=()=>{
-  dialog('Delete this record?','<p>'+esc(r.title)+' will be removed permanently.</p><div class="actions">'+btn('confirm',Trash2,'Delete record','err')+'</div>')
+  $('remove').outerHTML='<div class="actions"><span>Delete permanently?</span>'+btn('confirm',Trash2,'Delete','err')+btn('cancelRemove',X,'Cancel')+'</div>'
+  $('cancelRemove').onclick=()=>showRecord(id)
+  $('cancelRemove').focus()
   $('confirm').onclick=async()=>{await api('records/'+id,{},'DELETE');modal.close();await sync();route()}
  }
 }
@@ -437,7 +457,7 @@ async function papers(v){
  }
 }
 function directory(){
- $page.innerHTML=head('All tools','Twenty-one instruments connected to your trial vault.')+'<div class="grid">'+Object.entries(instruments).map(([k,[name,d,i]])=>'<a href="/tools/'+k+'" class="panel card"><div class="icon">'+icon(i,21)+'</div><h2>'+name+'</h2><p>'+d+'</p></a>').join('')+'</div>'
+ $page.innerHTML=head('All tools')+'<div class="catalog panel">'+Object.entries(instruments).map(([k,[name,d,i]])=>'<a href="/tools/'+k+'" class="catalogItem">'+icon(i,18)+'<strong>'+name+'</strong><span>'+d+'</span></a>').join('')+'</div>'
 }
 let pending=null
 function send(name,action,value){frames.get(name)?.contentWindow?.postMessage({studio:1,action,value},'*')}
@@ -467,7 +487,8 @@ function ready(name){
 }
 async function openTool(name){
  const root=$('tools');
- if(!root.querySelector('#toolhead'))root.innerHTML='<div id="toolhead"></div>'
+ if(!root.querySelector('#toolhead'))root.innerHTML='<div id="toolhead"></div><div id="waitTool" aria-label="Loading instrument" class="shimmer"></div>'
+ $('waitTool').hidden=!!frames.get(name)?.dataset.ready
  $('toolhead').innerHTML=head(instruments[name][0],'',link('/tools',Layers,'All tools')+bare('expand',Maximize,'Expand tool')+btn('capture',Save,'Save snapshot','primary'))
  $('capture').onclick=async()=>{
   if(!frames.get(name)?.dataset.ready)return toast('Loading instrument…')
@@ -480,12 +501,12 @@ async function openTool(name){
  $('expand').onclick=()=>frames.get(name)?.requestFullscreen()
  let frame=frames.get(name)
  if(!frame){
-  const [source,bridge]=await Promise.all(['/instruments/'+name+'.html','/bridge.js'].map(u=>fetch(u).then(r=>r.text())))
+  const [source,bridge]=['Lab3D','Logger','Workbench'].includes(name)?[]:await Promise.all(['/instruments/'+name+'.html','/bridge.js'].map(u=>fetch(u).then(r=>r.text())))
   if(active!==name)return
   frame=document.createElement('iframe');frame.title=instruments[name][0];frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals')
   if(['Lab3D','Logger','Workbench'].includes(name))frame.removeAttribute('sandbox')
   frame.allow='fullscreen'+(name==='Logger'?'; camera':'')+(['Logger','Workbench'].includes(name)&&navigator.serial?'; serial':'')+(name==='Logger'&&navigator.bluetooth?'; bluetooth':'');frame.referrerPolicy='no-referrer'
-  frame.onload=()=>{frame.dataset.ready=1;ready(name)}
+  frame.onload=()=>{frame.dataset.ready=1; if(active===name)$('waitTool').hidden=true;ready(name)}
   frames.set(name,frame);if(['Lab3D','Logger','Workbench'].includes(name))frame.src='/instruments/'+name+'.html';else frame.srcdoc=source.replace(/<script(?=[ >])/i,()=>'<script>window.__MM_MODULE__='+JSON.stringify(name)+';'+bridge+'</script><script');root.append(frame)
  }else ready(name)
 }
@@ -494,6 +515,7 @@ window.addEventListener('message',e=>{
  if(e.data.kind==='labTrace'&&e.source===frames.get('Lab3D')?.contentWindow&&active==='Logger'){frames.get('Logger').contentWindow.postMessage(e.data,'*');return}
  if(!active||e.source!==frames.get(active)?.contentWindow)return
  const a=e.data
+ if(active==='Lab3D'&&e.data.kind==='saveView')return $('capture').click()
  if(active==='Workbench'){
   if(a.kind==='tourState'){
    touring=a.active
@@ -510,7 +532,7 @@ window.addEventListener('message',e=>{
   if(!Array.isArray(rows)||rows.length<3||rows.length>20000||!rows.every((r,i)=>Array.isArray(r)&&r.length===2&&r.every(Number.isFinite)&&(!i||r[0]>rows[i-1][0])))return toast('At least three increasing time samples are required.')
   transfer('Workbench',{kind:'importPositions',label:active+' · '+(a.synthetic?'synthetic':'imported')+' positions',data:{t:rows.map(r=>r[0]-rows[0][0]),x:rows.map(r=>r[1]/1000)}})
  }
- if(a.kind==='pressF')present()
+ if(a.kind==='pressF'){if(location.pathname==='/'&&!demo)go('/tools/Workbench?view=tour');else present()}
  if(a.kind==='palette')$('find').click()
  if(a.kind==='loadFamily'&&Object.hasOwn(families,a.family))loadFamily(a.family)
  if(a.kind==='navigate'&&Object.hasOwn(instruments,a.tool))go('/tools/'+a.tool)

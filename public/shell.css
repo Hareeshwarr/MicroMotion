@@ -1,0 +1,81 @@
+html:root{--header-h:44px;--rail:clamp(202px,15.45vw,254px)}
+html:root body{background:var(--bg);color:var(--g2)}
+body>aside,body .content>header{background:var(--sheen),var(--surface);border-color:var(--border)}
+body>aside{overflow:hidden}
+body a.brand{height:44px;min-height:44px;padding:0 16px;gap:8px;border-bottom:1px solid var(--border);font-size:18px;letter-spacing:-.045em;font-weight:620}
+.brand span,#toolhead h1,main h1{background:var(--metal);background-clip:text;-webkit-text-fill-color:transparent}
+body .content>header{display:grid;grid-template-columns:1fr minmax(240px,34%) 1fr;padding:0 14px 0 8px;gap:10px;flex:0 0 44px;min-height:44px;box-shadow:var(--rim);align-items:center}
+body header .row{gap:3px;min-width:0}
+header #where{font-size:14px;font-weight:500;padding-left:5px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+header .row:last-child{justify-content:end}
+html body header :is(button.bare,#units){background-color:transparent;border:0;color:var(--g3);font-size:13px;padding:0;min-inline-size:34px;min-block-size:32px;height:32px;width:34px;border-radius:6px}
+html body header #units{width:66px;background-position:right 3px center;padding-inline:4px 18px;color:var(--g2)}
+html body header .row :is(button.bare,#units):hover{color:var(--g1);background-color:var(--hover)}
+html body #find{display:flex;align-items:center;gap:10px;justify-content:flex-start;border:1px solid var(--border);background:var(--sunken);border-radius:7px;box-shadow:var(--well);width:100%;min-block-size:30px;height:30px;min-inline-size:30px;padding:0 9px;color:var(--g3);font-weight:450;font-size:13px}
+html body #find:hover{color:var(--g2);border-color:var(--edge)}
+body kbd{font-size:12px;margin-left:auto;color:var(--g3);background:var(--raised);border:1px solid var(--border);box-shadow:var(--rim);border-radius:4px;padding:1px 4px;line-height:1.2}
+#network:not(.warn),#network:before,#cache:empty{display:none}
+#navigation{padding:3px 10px 10px;scrollbar-width:thin;scrollbar-gutter:auto}
+#navigation h4{font:500 11px/1.25 var(--font-ui);letter-spacing:.095em;color:var(--g3);margin:20px 10px 7px}
+body #navigation :is(a,summary),body .tour,body .owner>a{min-width:0;min-height:35px;display:flex;align-items:center;gap:10px;padding:7px 10px;margin:1px 0;border-radius:6px;cursor:pointer;font-size:13px;line-height:1.4;letter-spacing:-.008em;font-weight:470;text-decoration:none;color:var(--g2)}
+html body #navigation a{color:color-mix(in srgb,var(--g1) 76%,transparent)}
+#navigation section+details{margin-top:15px;padding-top:11px;border-top:1px solid var(--border)}
+#navigation summary::-webkit-details-marker{display:none}
+#navigation details a{padding-inline-start:21px}
+#navigation summary svg:last-child,.owner svg:last-child{margin-left:auto}
+#navigation details:not([open]) summary svg:last-child{transform:rotate(-90deg)}
+#navigation svg,.tour svg,.owner svg{flex-shrink:0;color:var(--g3)}
+html body #navigation :is(a,summary):hover,aside .tour:hover,.owner>a:hover{background:var(--hover);color:var(--g1)}
+html body #navigation a.active{background:var(--accent-soft);color:var(--accent);font-weight:550;box-shadow:none}
+#navigation a.active svg{color:inherit}
+body .tour{margin:6px 10px;color:var(--g2)}
+body #account{border:0;border-top:1px solid var(--border);margin:0;background:none;padding:6px 10px;border-radius:0;min-height:50px}
+body #cache{display:none}
+body .content{width:auto;max-width:none}
+body #tools:not([hidden]){position:relative;padding:0!important;margin:0;max-width:none;width:100%;overflow:hidden}
+body #tools iframe{border:0;border-radius:0;width:100%;background:var(--bg)}
+body:has(#tools:not([hidden])) .content{height:100dvh;min-height:0}
+body.benchview #toolhead{display:none}
+body #toolhead .heading{padding:7px 16px;border-bottom:1px solid var(--border);margin:0!important;background:var(--surface)}
+body #toolhead h1{font-size:18px}body #toolhead .actions :is(button,a){font-size:13px;min-height:34px;padding-block:6px}
+.shimmer{flex:1;background:linear-gradient(100deg,transparent 20%,#8881 45%,transparent 64%) 0 0/200% 100%,var(--surface);animation:scan 1.5s infinite}
+@keyframes scan{to{background-position:-200% 0}}
+#waitTool{position:absolute;inset:50px 0 0;z-index:2}
+.benchview #waitTool{inset:0;background:linear-gradient(100deg,transparent 20%,#8881 45%,transparent 64%) 0 0/200% 100%,linear-gradient(var(--surface) 50px,transparent 50px calc(100% - 206px),var(--surface) 0),linear-gradient(to left,var(--surface) clamp(266px,24vw,350px),var(--bg) 0)}
+.listload{height:350px;mask:repeating-linear-gradient(#000 0 42px,transparent 42px 54px)}
+html body :is(dialog,.panel){background:var(--sheen),var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--elevate);color:var(--g2)}
+html body :is(.tabs,.number,.icon,pre){background:var(--raised);color:var(--g2)}
+html body :is(button,.button):not(.primary,.bare):hover,html body .tabs button.chosen{background:var(--hover);color:var(--g1)}
+html body .tag:not(.warn){color:var(--g3);background:none}
+body main{width:100%;padding:24px;max-width:1540px}
+main h1{font-size:23px}main .heading{margin-bottom:18px}
+.catalog{overflow:hidden}
+.catalogItem{display:grid;grid-template-columns:20px 175px 1fr 14px;align-items:center;padding:15px 20px;gap:14px;color:var(--g2);font-size:14px}
+.catalogItem+.catalogItem,#list .paper+.paper,.searchlist button+button{border-top:1px solid var(--border)}
+.catalogItem span,.catalogItem svg{color:var(--g3)}.catalogItem strong{font-weight:520}
+:is(.catalogItem,.searchlist button,#list .paper):after,tr:has([data-open]) td:last-child:after{content:'';display:inline-block;width:6px;height:6px;border-top:1.4px solid var(--g3);border-right:1.4px solid var(--g3);transform:rotate(45deg);margin-left:auto;flex:none}
+tr:has([data-open]) td:last-child:after{margin-left:12px}
+#list{gap:0}
+html #list article.paper{border-radius:0;box-shadow:none;background:var(--surface);cursor:pointer;border-block:0}
+#list .paper:first-child{border-radius:10px 10px 0 0}#list .paper:last-child{border-radius:0 0 10px 10px}
+#list article.paper:hover,html body .catalogItem:hover,body tr:has([data-open]):hover,html body .searchlist button:hover{background:var(--hover);cursor:pointer;text-decoration:none}
+html body .searchlist button{background:none;border-radius:0;color:var(--g2);font-weight:450}
+body .searchlist button:first-child{color:var(--accent)}
+#modal #quick{background:var(--sunken);box-shadow:var(--well);margin:12px 0}
+#history [data-open]{color:var(--g1)}
+body main :is(.sub,small,.desc,th,td){color:var(--g3)}
+@media(max-width:1190px){html:root{--rail:195px}body #navigation :is(a,summary){padding-inline:7px}}
+@media(max-width:830px){body .content>header{display:flex;justify-content:space-between}body header #find{max-width:31%}header #find kbd{display:none}header #find span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:670px){html body header #find{margin-left:auto;width:34px;justify-content:center;border:0;background:transparent;box-shadow:none}#find span,header #guide,#toolhead .actions a{display:none}body .content>header{padding:0 5px;gap:0}html body header #where{font-size:13px}html body header #units{width:55px}body #toolhead .heading{padding:6px 9px}body #toolhead h1{font-size:16px}body main{padding:16px 10px}.catalogItem{grid-template-columns:20px 1fr 10px;gap:10px;padding:14px}.catalogItem span{display:none}}
+@media(max-width:380px){header #units{display:none}body #toolhead #expand{display:none}}
+@media(pointer:coarse){body #navigation :is(a,summary){min-height:44px}}
+body.present .content>header,body.present>aside,body.present #toolhead{display:none!important}
+body.present .content{margin:0!important}
+html[data-theme] body :is(.icon,pre,.number,.tabs){color:var(--g2);background-color:var(--raised)}
+html[data-theme] body .tag:not(.warn){background:none;color:var(--g3)}
+html[data-theme] body main input[type=range]{background:linear-gradient(to right,var(--cu) var(--pc),var(--edge) var(--pc))}
+html[data-theme] body main .primary,html[data-theme] body #toolhead .primary{background:var(--satin);color:var(--cta)}
+html[data-theme] body main .chart text{fill:var(--g3)}
+html[data-theme] body main .chart path[stroke="#e5eaf2"]{stroke:var(--border)}
+html[data-theme] body #navigation a.active{box-shadow:none;background:var(--nav-selected);color:var(--accent)}
+html[data-theme] .catalogItem span{color:var(--g3)}

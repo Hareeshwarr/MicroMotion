@@ -4,7 +4,7 @@
 @media(max-width:1000px){.grid{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:10px}aside label{margin:0}aside>*:not(label){grid-column:1/-1}#scores{flex-wrap:wrap}#scores button{padding:6px}#scores b{font-size:17px}main{padding:10px}article{padding:10px}}
 </style>
 <main>
-<div class=row><div><div class=mark>Live experiment &nbsp; / &nbsp; 2D microchannel</div><h1>Can the controller adapt to a changed channel?</h1></div><div class=tools><button id="new">New trials</button><button id="csv">Results ↓</button><button id="json">Experiment ↓</button></div></div>
+<div class=row><div><div class=mark>Live experiment &nbsp; / &nbsp; 2D microchannel</div><h1>Channel navigation</h1></div><div class=tools><button id="new">New trials</button><button id="csv">Results ↓</button><button id="json">Experiment ↓</button></div></div>
 <div class=grid>
 <article><div class=row><div class=tools><select id=layout aria-label="Channel layout"><option>Shifted pillars</option><option>Original channel</option><option>Slalom</option><option>Narrow gate</option><option disabled>Custom</option></select><button id=add>+ Pillar</button><button id=remove>Remove</button></div><small id=perf></small></div>
 <div class=panel><canvas width=1600 height=680 id=map aria-label="Move circular pillars to change the fluid and replan trajectories"></canvas><div id=busy>Solving pressure field…</div></div>

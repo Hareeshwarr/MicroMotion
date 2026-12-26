@@ -4,7 +4,7 @@
 @media(max-width:840px){.grid{display:block}.chart{height:255px}.card{padding:14px}.stats{gap:15px}.drop{padding:12px}.tools{gap:6px}.top{gap:2px}button,select{font-size:13px;padding:9px}#run{max-width:100%}}
 </style>
 <header><div class="top"><strong>Bench analysis</strong><span>Local analysis · Saving includes position data</span></div></header>
-<main><h1>How repeatable is each setting?</h1><p>Inspect trajectories, compare final displacement and check suspicious readings before drawing conclusions.</p>
+<main><h1>Repeatability</h1><p>Inspect trajectories, compare final displacement and check suspicious readings before drawing conclusions.</p>
 <div class="drop flex" id="drop"><div><strong>Drop one or more trajectory CSVs</strong><br><small>Each import replaces the current dataset. Up to 8 MB total.</small></div><div class="tools"><button id="template">Template ↓</button><button id="example">Load example</button><button id="choose" class="primary">Choose CSV files</button><input type="file" id="files" accept=".csv,text/csv" multiple hidden></div></div>
 <details class="card"><summary>Record positions manually</summary>
 <p>Enter a reading, then press Enter to timestamp it locally. The first reading starts a new trial at zero seconds. Change the setting or trial ID to start another trace. This separate log stays in memory until you clear it or close the page.</p>

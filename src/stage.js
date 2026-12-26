@@ -14,9 +14,9 @@ function ring(g,x,r,w,m){let o=part(g,new T.TorusGeometry(r,w,8,56),m,x);o.rotat
 function tube(g,curve,r,m,steps=100){return part(g,new T.TubeGeometry(new T.CatmullRomCurve3(curve),steps,r,10),m)}
 function ball(g,x,y,z,r,m){return part(g,new T.SphereGeometry(r,40,24),m,x,y,z)}
 function sky(scene){
- scene.background=new T.Color(0x071426)
- scene.add(new T.HemisphereLight(0xdbedff,0x385f8e,1.55))
- for(const [x,y,z,c,i] of [[4,15,14,0xe2f7ff,3.5],[-6,6,-9,0x58bcff,4],[6,-8,3,0x6ad7de,1.8]]){let l=new T.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l)}
+ scene.background=new T.Color(0x0c0d0f)
+ scene.add(new T.HemisphereLight(0xf6f4f0,0x646166,1.55))
+ for(const [x,y,z,c,i] of [[4,15,14,0xe2f7ff,3.5],[-6,6,-9,0xfff1dc,4],[6,-8,3,0xffad80,1.8]]){let l=new T.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l)}
 }
 export async function setup(){
  const root=$('view'),canvas=document.createElement('canvas');root.prepend(canvas)
@@ -59,8 +59,8 @@ export async function setup(){
   span=({capsule:48,soft:31,magnetic:94,gripper:18,acoustic:40,light:26,biohybrid:32,janus:18,electric:27})[f]
   step=span>29?5:2
   $('scale').textContent='Grid '+step+(zone(f)===1?' mm':' µm')
-  guide=new T.GridHelper(step*40,40,0x396781,0x1a374e);guide.position.y=-span*.225;model.add(guide)
-  const steel=mat(0xb7d2eb,.63,.22),light=mat(0xe7f1ff,.45,.21),navy=mat(0x18324d,.54),glow=mat(0x20ebce,.15,.3,{emissive:0x1ac7ac}),gold=mat(0xe59648,.47,.23)
+  guide=new T.GridHelper(step*40,40,0x5d5d60,0x262729);guide.position.y=-span*.225;model.add(guide)
+  const steel=mat(0xb7d2eb,.63,.22),light=mat(0xe7f1ff,.45,.21),navy=mat(0x292a2e,.54),glow=mat(0xdf793a,.15,.3,{emissive:0xb65a25}),gold=mat(0xe59648,.47,.23)
   const glass=mat(0x69e5eb,.1,.24,{transparent:true,opacity:.23,depthWrite:false,side:T.DoubleSide})
   if(f==='capsule'){
    const g=new T.ClippingGroup();body.add(g);sleeve=g
@@ -73,8 +73,8 @@ export async function setup(){
    for(let i=0;i<16;i++)ring(body,-5+i*.35,3.78,.17,gold)
    slider=new T.Group();body.add(slider);cylinder(slider,2.1,3.8,2.6,light);ring(slider,3.2,2.58,.15,glow)
    ball(body,0,5.42,0,.58,glow)
-   const tissue=mat(0x4eb4c4,.07,.4,{transparent:true,opacity:.165,depthWrite:false,side:T.DoubleSide})
-   const rim=mat(0x3eaabb,.15,.34,{transparent:true,opacity:.43,depthWrite:false})
+   const tissue=mat(0xb6b5b3,.07,.4,{transparent:true,opacity:.165,depthWrite:false,side:T.DoubleSide})
+   const rim=mat(0xb0a295,.15,.34,{transparent:true,opacity:.43,depthWrite:false})
    for(let j=0;j<8;j++){
     const w=new T.Group();w.position.x=j*10-35
     const arc=part(w,new T.CylinderGeometry(1,1,9.85,48,1,true,1.1,4.2),tissue)
@@ -113,7 +113,7 @@ export async function setup(){
   }
   field=new T.Group();model.add(field)
   for(let i=-3;i<=3;i++)for(let j=-2;j<=2;j++){
-   let v=new T.ArrowHelper(new V(1,0,0),new V(i*span/5,j*span/7,-span*.16),span*.08,0x4bdcbf,span*.028,span*.015);field.add(v)
+   let v=new T.ArrowHelper(new V(1,0,0),new V(i*span/5,j*span/7,-span*.16),span*.08,0xd69168,span*.028,span*.015);field.add(v)
   }
   // TSL compiles the wave displacement to WGSL or GLSL on supported devices.
   const wave=new T.MeshBasicNodeMaterial({color:0x48d9f7,transparent:true,opacity:.45})
@@ -169,6 +169,7 @@ export async function setup(){
    }
    cloud.instanceMatrix.needsUpdate=true
   }
+  scene.background.set(document.documentElement.dataset.theme==='light'?0xf4f2ec:0x0c0d0f)
   if(ctx)ctx.clearRect(0,0,w*(split?2:1),h)
   else{controls.update();renderer.setScissorTest(true)}
   for(const [i,s] of [frame.a,frame.b].entries()){
@@ -201,10 +202,10 @@ function flat(c,w,h,i,s,p,opts,span,k,cloud){
  c.save();c.beginPath();c.rect(w*i,0,w,h);c.clip();c.translate(w*(i+.5),h*.52)
  let u=Math.min(w/span,h/span*1.65)
  c.scale(u,u)
- c.lineWidth=.65/u;c.strokeStyle='#204361'
+ c.lineWidth=.65/u;c.strokeStyle='#363436'
  if(opts.grid)for(let j=-25;j<=25;j++){const a=j*(span>29?5:2);c.beginPath();c.moveTo(a,-span);c.lineTo(a,span);c.moveTo(-span,a);c.lineTo(span,a);c.stroke()}
  const x=Math.min(span*.24,Math.max(-span*.24,s.x*k));if(p.family==='capsule')for(let j=0;j<8;j++){
-  let r=s.radii[j];c.fillStyle='#35d5c134';c.fillRect(-40+j*10,r,9.8,3);c.fillRect(-40+j*10,-r-3,9.8,3)
+  let r=s.radii[j];c.fillStyle='#afaaa334';c.fillRect(-40+j*10,r,9.8,3);c.fillRect(-40+j*10,-r-3,9.8,3)
  }
  if(opts.cloud){
    c.fillStyle='#76caf777';for(let j=0;j<280;j++){c.fillRect(cloud[j*16+12],cloud[j*16+13],1.5/u,1.5/u)}
@@ -233,6 +234,6 @@ function flat(c,w,h,i,s,p,opts,span,k,cloud){
  c.translate(x,0);let r=p.family==='capsule'?5.5:span*.08,l=p.family==='capsule'?26:span*.32
  const g=c.createLinearGradient(0,-r,0,r);['#547bb4','#e5f6ff','#768ca3','#132939','#92acc4'].forEach((v,j)=>g.addColorStop(j/4,v))
  c.fillStyle=g;c.beginPath();c.roundRect(-l/2,-r,l,r*2,r);c.fill()
- if(opts.cut){c.fillStyle='#132f3f';c.fillRect(-l*.3,-r*.74,.6*l,1.48*r);c.fillStyle='#ea995c';for(let j=0;j<13;j++)c.fillRect(-l*.22+j*l*.017,-r*.6,l*.014,r*1.2);c.fillStyle='#3af5df';c.fillRect(l*.09+s.stroke,-r*.49,l*.08,r*.98)}
+ if(opts.cut){c.fillStyle='#242427';c.fillRect(-l*.3,-r*.74,.6*l,1.48*r);c.fillStyle='#ea995c';for(let j=0;j<13;j++)c.fillRect(-l*.22+j*l*.017,-r*.6,l*.014,r*1.2);c.fillStyle='#d97742';c.fillRect(l*.09+s.stroke,-r*.49,l*.08,r*.98)}
  c.restore()
 }

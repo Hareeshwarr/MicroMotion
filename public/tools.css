@@ -1,0 +1,34 @@
+/* Cross-instrument surfaces. The colours drawn in camera pixels and data maps
+   belong to their respective measurement methods and stay independent. */
+html:root[data-theme] body{background:var(--bg);color:var(--g2);font-family:var(--font-ui)}
+html:root[data-theme] :is(.panel,.box,.pane,.block,.card,.sheet,dialog,fieldset.set,details.box,.tile,.plot,.wb-view>.panel){
+ background:var(--sheen),var(--surface);box-shadow:var(--elevate);color:var(--g2);border-color:var(--border);border-radius:9px
+}
+html[data-theme] body :is(header,.top,.head,.stats,.kpis,.metrics,th,.well,.controls,.tabbar,.wb-tabs,.tabs,pre){background:var(--surface);border-color:var(--border);color:var(--g2)}
+html[data-theme] body:not(.wb) :is(h1,h2,h3,strong,b,summary){color:var(--g1);font-weight:590;letter-spacing:-.018em}
+html[data-theme] body:not(.wb) h1{font-size:18px;line-height:1.3;margin-block:5px}
+html[data-theme] body:not(.wb) h2{font-size:16px}
+html[data-theme] body:not(.wb) h1+p:not([id]){display:none}
+html[data-theme] body:not(.wb) :is(p,li,label,td,dt,dd){color:var(--g2)}
+html[data-theme] body:not(.wb) :is(.sub,small,.minor,.muted,.meta,.description,.label,th,.tag){color:var(--g3);background:none}
+html[data-theme] body:not(.wb) :is(a,output){color:var(--accent)}
+html:root[data-theme] body :is(.stats div,.kpis div,.metrics div,#scores button,.notice,.note,.hint,aside,.wb-note,.callout){border-inline-start:0;box-shadow:none}
+html:root[data-theme] body :is(.stats div,.kpis div,.metrics div){background:none;border-radius:0;color:var(--g3);padding:8px 10px}
+html:root[data-theme] body :is(.stats div,.kpis div,.metrics div) :is(b,strong){font:500 16px var(--font-mono);color:var(--g1)}
+html:root[data-theme] body :is(.notice,.note,.hint,aside){background:var(--accent-soft);color:var(--g2);border-radius:6px}
+html:root[data-theme] body :is(.error,.amber,.warn,.danger){color:var(--alert)}
+html:root[data-theme] body :is(button:not(.primary),select,input:not([type=range],[type=checkbox],[type=radio]),textarea){
+ font-family:var(--font-ui);font-size:14px;background-color:var(--raised);color:var(--g2);border-color:var(--edge);border-radius:6px
+}
+html:root[data-theme] body :is(button,select):not(.primary):hover{background-color:var(--hover);color:var(--g1)}
+html:root[data-theme] body :is(button.on,button.active,button[aria-selected=true],button[aria-pressed=true]){background:var(--accent-soft);border-color:var(--edge);color:var(--accent);box-shadow:none}
+html:root[data-theme] body :is(button.primary,.btn.primary){background:var(--satin);color:var(--cta);border-color:transparent;box-shadow:inset 0 1px 0 #ffffff47}
+html:root[data-theme] body :is(input[type=number],#seed,pre,code,output,.mono,.num,td:not(:first-child)){font-family:var(--font-mono)}
+html[data-theme] body :is(th,td,hr,header,section,.row,label,details){border-color:var(--border)}
+html[data-theme] body :is(button,select){min-height:34px}
+html[data-theme] body:not(.wb) header:has(.top):not(:has(button,a,input)){display:none}
+html[data-theme] .wb-tabs{padding:4px}
+html[data-theme] .wb-tabs [role=tab]{box-shadow:none;font-size:13px}
+html[data-theme] .wb-cmdk-form input{box-shadow:var(--well)}
+html[data-theme] body :is(img,canvas,video){max-width:100%}
+@media(pointer:coarse){html[data-theme] body :is(button,select){min-height:44px}}
