@@ -79,3 +79,6 @@ html[data-theme] body main .chart text{fill:var(--g3)}
 html[data-theme] body main .chart path[stroke="#e5eaf2"]{stroke:var(--border)}
 html[data-theme] body #navigation a.active{box-shadow:none;background:var(--nav-selected);color:var(--accent)}
 html[data-theme] .catalogItem span{color:var(--g3)}
+body #account>a{width:100%}
+body #navigation a:hover{box-shadow:none}
+html[data-theme] body #find kbd,.tour kbd{color:color-mix(in srgb,var(--g4) 75%,var(--g1))}

@@ -38,7 +38,7 @@ function sizePlate(){
  const w=$('view').clientWidth,h=$('view').clientHeight,key=w+'/'+h
  if(!w||!h||key===lastSize)return
  lastSize=key
- const width=Math.min(w*(w<=540?.75:.66),Math.max(75,(h-92)*1.46),1220)
+ const width=Math.min(w*(w<=540 ? .75 : .66),Math.max(75,(h-92)*1.46),1220)
  const plate=$('plate').style
  plate.setProperty('--size',width+'px')
  plate.setProperty('--scale',width/26.1+'px')
@@ -147,7 +147,9 @@ function display(){
  const f=frames[index];if(!f||!stage)return
  const a=f.a,micro=span[p.family]===2||span[p.family]===4&&p.family==='magnetic',k=micro?1000:1,unit=micro?'µm':'mm'
  $('state').textContent=archive?'Replay':paused?'Simulation · Paused':'Simulation · Running'
- $('slug').style.setProperty('--travel',Math.min(1.3,Math.max(-1.3,a.stroke*.55))*100/26.1+'%')
+ const travel=Math.min(1.3,Math.max(-1.3,a.stroke*.55))/26.1
+ $('slug').style.setProperty('--travel',travel*100+'%')
+ $('leaders').style.setProperty('--offset',String(travel))
  $('distance').textContent=fmt(a.x*k,2)+' '+unit
  $('velocity').textContent=fmt(a.v*k,2)+' '+unit+'/s'
  $('clock').textContent=f.t.toFixed(2)+' / '+frames.at(-1).t.toFixed(2)+' s'
@@ -213,7 +215,7 @@ for(const k of ['stage','editor','triggers'])$(k).onclick=()=>{
  document.body.classList.toggle('config',k!=='stage')
  for(let x of ['stage','editor','triggers'])$(x).classList.toggle('on',k===x)
  if(k==='triggers')$('faultBox').querySelector('details').open=true
- $('inspector').scrollTop=k==='triggers'?$('faultBox').offsetTop-52:0
+ $('parameters').scrollTop=k==='triggers'?$('faultBox').offsetTop:0
 }
 $('mesh').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;e.target.value=''
@@ -282,7 +284,7 @@ addEventListener('message',e=>{
  if(a?.kind==='requestLab')post({kind:'labTrace',samples:frames.map(({t,a})=>({t,x:a.x,acc:a.acc,force:a.force}))})
  if(a?.kind==='demo'){document.body.classList.toggle('demo',a.value);$('stage').click()}
 })
-new MutationObserver(()=>dirty=true).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
+new MutationObserver(()=>{dirty=true}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
 ui();cam=new Camera($('camera'));requestAnimationFrame(tick)
 async function boot(){
  try{
