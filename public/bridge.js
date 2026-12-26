@@ -19,4 +19,18 @@
  if(action==='read'){try{const s=typeof window.snapshot==='function'?window.snapshot():collect();parent.postMessage({kind:'record',value:JSON.parse(JSON.stringify(s))},'*')}catch{parent.postMessage({kind:'record',value:collect()},'*')}}
  if(action==='restore'&&typeof window.restore==='function')window.restore(value)
  })
+})();(()=>{
+ const standalone=parent===window
+ const style=document.createElement('style')
+ style.textContent='html[data-theme=dark] body.legacy-light{background:#0f1c2c;color:#e2efff}html[data-theme=dark] .legacy-light :is(.card,.panel,details,.block,.pane,.wrap,section.box){background-color:#142336;border-color:#34475a;color:#e3effb}html[data-theme=dark] .legacy-light :is(p,small,.hint,.muted,.sub,.note,.legend,.cap,.tag,.desc,th){color:#aac5dc}html[data-theme=dark] .legacy-light :is(th,.note,.tag){background-color:#1d3045}html[data-theme=dark] .legacy-light :is(input:not([type=range]),textarea,select,button:not(.primary,.on,.sel,.active)){background-color:#21364d;color:#eaf2ff;border-color:#405571}html[data-theme=dark] .legacy-light a{color:#62e3cd}'
+ document.head.append(style)
+ if(!document.querySelector('#inspector')&&!['Atlas','Stiffness','Actuator','Runbook','Logger','Lab3D'].some(t=>location.pathname.endsWith('/'+t+'.html'))){
+  const prior=getComputedStyle(document.body||document.documentElement).backgroundColor.match(/\d+/g)
+  if(document.body&&prior&&+prior[0]>196&&!document.querySelector('[data-own-theme]'))document.body.classList.add('legacy-light')
+ }
+ addEventListener('message',e=>{if(e.source===parent&&e.data?.studio===1&&e.data.action==='theme')document.documentElement.dataset.theme=e.data.value==='light'?'light':'dark'})
+ if(!standalone)addEventListener('keydown',e=>{
+ if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();parent.postMessage({kind:'palette'},'*')}
+ if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.key.toLowerCase()==='f')parent.postMessage({kind:'pressF'},'*')
+ })
 })()

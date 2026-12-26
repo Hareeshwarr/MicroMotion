@@ -1,1 +1,82 @@
-[["Challenge", "Fault validation and injection"], ["Study", "Injected fault study"], ["Tracker", "Video tracker"], ["Jig", "Parametric calibration exercise"], ["Live", "Interactive flow model"], ["Design", "Proposed experiment"], ["Bench", "Bench analysis"], ["Swarm", "Simulated collective motion"], ["Nano", "Simulated Brownian paths"], ["Capsule", "Simulation or synthetic example"], ["Archive", "Earlier simulation suite"], ["Feed", "Literature digest"], ["Data", "Data collection"], ["Research", "Research guide"]]
+[
+ [
+  "Challenge",
+  "Fault validation and injection"
+ ],
+ [
+  "Study",
+  "Injected fault study"
+ ],
+ [
+  "Tracker",
+  "Video tracker"
+ ],
+ [
+  "Jig",
+  "Parametric calibration exercise"
+ ],
+ [
+  "Live",
+  "Interactive flow model"
+ ],
+ [
+  "Design",
+  "Proposed experiment"
+ ],
+ [
+  "Bench",
+  "Bench analysis"
+ ],
+ [
+  "Swarm",
+  "Simulated collective motion"
+ ],
+ [
+  "Nano",
+  "Simulated Brownian paths"
+ ],
+ [
+  "Capsule",
+  "Simulation or synthetic example"
+ ],
+ [
+  "Archive",
+  "Earlier simulation suite"
+ ],
+ [
+  "Feed",
+  "Literature digest"
+ ],
+ [
+  "Data",
+  "Data collection"
+ ],
+ [
+  "Research",
+  "Research guide"
+ ],
+ [
+  "Atlas",
+  "Atlas \u00b7 teaching tool"
+ ],
+ [
+  "Logger",
+  "Logger \u00b7 teaching tool"
+ ],
+ [
+  "Stiffness",
+  "Stiffness \u00b7 teaching tool"
+ ],
+ [
+  "Actuator",
+  "Actuator \u00b7 teaching tool"
+ ],
+ [
+  "Lab3D",
+  "Lab3D \u00b7 teaching tool"
+ ],
+ [
+  "Runbook",
+  "Runbook \u00b7 teaching tool"
+ ]
+]

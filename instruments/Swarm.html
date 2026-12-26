@@ -58,7 +58,7 @@
 <p>The batch uses the displayed seed and the next 29 integers. A percentage point difference is the average hit rate for B minus that for A. The export contains one row per paired trial, including the active settings. Changing a setting clears earlier batch results.</p>
 <p>A pulse adds +8 units per second of lateral current for one second, beginning at the displayed time. Activating it after 8 seconds restarts at 5 seconds. This is a paired intervention. It recomputes the trial while preserving the seed and the motion before the pulse. The same pulse applies to all trials until removed.</p>
 <p>The sweep compares gain 0 to 3 in steps of 0.5 and delay 0 to 2 seconds in steps of 0.25. Each cell reports the mean of 30 paired differences in percentage points. The approximate 95% interval is mean ± 2.045 times the sample standard deviation of those differences divided by √30. The sweep is exploratory. These intervals do not adjust for searching multiple settings and cannot account for model error. The highest mean wins, with ties resolved by lower delay then lower gain. A separate set of 30 consecutive seeds tests only that choice. Reusing these seeds after tuning can bias the check.</p>
-<p>This conceptual 2D control exercise assumes a shared lateral velocity command and perfect group tracking apart from delay. It omits hydrodynamic interactions, magnetic fields, particle collisions and biological tissue. It cannot predict physical microrobot behaviour. An AI assistant generated this demonstration for interview preparation.</p>
+<p>This conceptual 2D control exercise assumes a shared lateral velocity command and perfect group tracking apart from delay. It omits hydrodynamic interactions, magnetic fields, particle collisions and biological tissue. It cannot predict physical microrobot behaviour. This AI-assisted model uses arbitrary units.</p>
 </details></main>
 <script>
 const $=s=>document.getElementById(s),ids=['n','drift','noise','gain','lag'],dt=.05;
@@ -179,4 +179,13 @@ $('mapSave').onclick=()=>{
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='swarm-sweep-'+seed+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
 };
 refresh();window.addEventListener('resize',render);requestAnimationFrame(tick)
+
+window.snapshot=()=>({source:'Paired point-agent simulations with shared steering',settings:{...p,seed,pulse,frame:Math.floor(frame),batch:rows.length===30,sweep:!!verification,cell:selected?[selected.g,selected.l]:null},results:{pairedRuns:structuredClone(rows),verification:structuredClone(verification),selected:structuredClone(selected)},scope:'A completed sweep is rerun on restore. Incomplete sweeps restart from settings.'});
+window.restore=async r=>{
+ const s=r?.settings;if(!s||!Number.isSafeInteger(s.seed)||![s.pulse,s.frame,...ids.map(k=>s[k])].every(Number.isFinite))return;
+ playing=false;seed=s.seed;pulse=Math.max(-1,Math.min(160,Math.floor(s.pulse)));
+ for(let k of ids)$(k).value=s[k];clearMap();refresh();frame=Math.max(0,Math.min(250,Math.round(s.frame)));render();
+ if(s.batch)$('run').click();
+ if(s.sweep){await $('mapGo').onclick();const match=cells.find(d=>d.g===s.cell?.[0]&&d.l===s.cell?.[1]);if(match)inspect(match)}
+};
 </script></body></html>

@@ -15,6 +15,7 @@
 <label class="flex">Trial ID<input value="1" maxlength="24" id="id"></label>
 <div id="msg" role="status" class="hint"></div>
 <button class="primary" id="run">Track marker</button>
+<button id="stream" hidden>Track virtual camera</button>
 <p><small>First 30 seconds only. Use a fixed camera, a plain surface, a ruler and a bright sticker. Keep the ruler in the plane of motion.</small></p>
 </div></div>
 <div class="card"><div class="flex"><h2>Tracking results</h2><div class="flex"><button id="audit">Audit CSV ↓</button><button id="csv">Bench CSV ↓</button><button id="inject" hidden>Test a freeze →</button><button id="send" class="primary">Send to Bench →</button></div></div>
@@ -24,9 +25,10 @@
 <p>On the first frame, click two ruler marks in the positive direction of travel. Enter their physical separation. Then click the centre of a distinctive solid marker. Keep the marker visible from the start. Recalibrate to fix a misplaced click.</p>
 <p>The tracker finds connected regions of pixels close to the chosen RGB colour. It follows the region nearest the last accepted point. The threshold is Euclidean RGB distance. The centroid projected along the ruler gives position. Offset is perpendicular distance signed in image coordinates. Video frames are downscaled to at most 800 × 520 pixels. Times are requested sample times, so short frame intervals or variable-rate videos can repeat frames.</p>
 <p>Missing regions, similar competing regions, sudden changes in area and large jumps are excluded from the Bench CSV. The audit export keeps these sample times and candidate measurements. The tracker never fills in a missing measurement. Missing endpoints can bias net travel. Perspective, motion blur, lighting changes and camera movement may create errors even without flags. Validate against manual readings.</p>
-<p>The generated practice run moves 80 mm over five seconds and briefly hides its marker. It is an algorithm check only. Video files remain local. Only processed positions are passed to Bench when requested.</p></details></main>
+<p>The generated practice run moves 80 mm over five seconds and briefly hides its marker. It is an algorithm check only. Video files stay local. Saving a snapshot stores measured positions and calibration values. Positions can also be sent to Bench and Challenge.</p></details></main>
 <script>
 const $=id=>document.getElementById(id),cv=$('view'),c=cv.getContext('2d'),base=document.createElement('canvas'),g=base.getContext('2d',{willReadFrequently:true}),video=document.createElement('video');video.style.cssText='width:1px;height:1px;position:fixed;opacity:0;pointer-events:none';document.body.append(video);video.muted=true;video.playsInline=true;
+let virtual=false,restored=false;
 let synthetic=true,url='',points=[],rgb=[],logs=[],busy=false,T=5,ready=false;
 $('send').hidden=window.parent===window;
 function message(s,error=false){$('msg').textContent=s;$('msg').classList.toggle('error',error)}
@@ -57,7 +59,8 @@ function first(){
  if(points.length<3)message('Click two ruler marks and then the marker. Set the distance between A and B.');
  paint(0);lock(false);report()
 }
-function reset(){synthetic=true;ready=true;T=5;points=[[100,300],[700,300],[160,176]];rgb=[255,128,65];logs=[];create(800,400);$('length').value=100;$('tol').value=65;$('fps').value=5;$('origin').textContent='Synthetic practice · calibrated';message('Ready to track. The marker travels 80 mm and briefly disappears.');first()}
+function fresh(){$('stream').hidden=true;virtual=restored=false;for(let id of ['length','tol','fps','clear'])$(id).disabled=false}
+function reset(){fresh();synthetic=true;ready=true;T=5;points=[[100,300],[700,300],[160,176]];rgb=[255,128,65];logs=[];create(800,400);$('length').value=100;$('tol').value=65;$('fps').value=5;$('origin').textContent='Synthetic practice · calibrated';message('Ready to track. The marker travels 80 mm and briefly disappears.');first()}
 function seek(t){
  if(synthetic){practice(t);return Promise.resolve()}t=Math.max(.001,t)
  return new Promise((resolve,reject)=>{
@@ -69,9 +72,9 @@ function seek(t){
 $('load').onclick=()=>$('file').click();
 $('file').onchange=()=>{
  const f=$('file').files[0];if(!f)return;$('file').value='';if(url)URL.revokeObjectURL(url);
- synthetic=false;ready=false;points=[];logs=[];report();c.clearRect(0,0,cv.width,cv.height);$('origin').textContent='Local video';$('time').textContent='';$('guide').textContent='';lock(false);$('clear').disabled=true;message('Loading first frame…');
+ fresh();synthetic=false;ready=false;points=[];logs=[];report();c.clearRect(0,0,cv.width,cv.height);$('origin').textContent='Local video';$('time').textContent='';$('guide').textContent='';lock(false);$('clear').disabled=true;message('Loading first frame…');
  video.onerror=()=>{if(!synthetic)message('Cannot decode this file. Try a browser-compatible MP4 or WebM.',true)};
- video.onloadeddata=()=>{if(synthetic)return;if(!Number.isFinite(video.duration)||video.duration<.1)return message('Use a saved video with known duration.',true);T=Math.min(30,video.duration);let k=Math.min(1,800/video.videoWidth,520/video.videoHeight);create(Math.round(k*video.videoWidth),Math.round(k*video.videoHeight));seek(.001).then(()=>{ready=true;first()}).catch(()=>message('Try a different video.',true))};
+ video.onloadeddata=()=>{if(synthetic)return;if(!Number.isFinite(video.duration)||video.duration<.1)return message('Use a saved video with known duration.',true);T=Math.min(30,video.duration);let k=Math.min(1,800/video.videoWidth,520/video.videoHeight);create(Math.round(k*video.videoWidth),Math.round(k*video.videoHeight));seek(.001).then(()=>{if(!restored){ready=true;first()}}).catch(()=>message('Try a different video.',true))};
  video.src=url=URL.createObjectURL(f);
 };
 $('demo').onclick=reset;
@@ -122,19 +125,120 @@ function report(){
  $('stats').innerHTML=[['Sampled',logs.length],['Accepted',good.length],['Flagged',n],['Net travel',net==null?'—':num(net)+' mm']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('');
  $('quality').textContent=n?'Flagged samples are excluded. Check the video before interpreting gaps.':logs.length?'Check the marker visually even if no flags appear.':'Track to calculate displacement.';
  $('rows').innerHTML=logs.map(r=>'<tr><td>'+num(r.t)+'</td><td>'+num(r.pos)+'</td><td>'+num(r.off)+'</td><td>'+(r.area||'—')+'</td><td>'+(r.flag||'Accepted')+'</td></tr>').join('');
- $('inject').disabled=busy||logs.length<3||good.length<2;$('csv').disabled=$('send').disabled=busy||good.length<2;$('audit').disabled=busy||!logs.length
+ $('inject').disabled=busy||logs.length>10000||logs.length<3||good.length<2;$('csv').disabled=$('send').disabled=busy||good.length<2;$('audit').disabled=busy||!logs.length
 }
 for(let id of ['length','tol','fps'])$(id).oninput=()=>{if(logs.length){logs=[];report();message('Settings changed. Track again to update results.')}};
 function save(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 function send(upload){
  const id=$('id').value.trim();if(!/^[A-Za-z0-9][A-Za-z0-9_-]{0,23}$/.test(id))return message('Use a short alphanumeric trial ID.',true);
- const csv=['setting,trial,second,position_mm',...accepted().map(r=>[synthetic?'SyntheticVideo':'LocalVideo',id,r.t,r.pos.toFixed(6)].join(','))].join('\n');
+ const csv=['setting,trial,second,position_mm',...accepted().map(r=>[virtual?'Lab3D':synthetic?'SyntheticVideo':'LocalVideo',id,r.t,r.pos.toFixed(6)].join(','))].join('\n');
  if(upload)window.parent.postMessage({kind:'tracks',csv},'*');else save('trajectory-'+id,csv)
 }
 $('inject').hidden=parent===window;
-$('inject').onclick=()=>parent.postMessage({kind:'replay',synthetic,trace:logs.map(r=>({t:r.t,p:r.flag?null:r.pos}))},'*');
+$('inject').onclick=()=>parent.postMessage({kind:'replay',synthetic,virtual,trace:logs.map(r=>({t:r.t,p:r.flag?null:r.pos}))},'*');
 $('send').onclick=()=>send(true);$('csv').onclick=()=>send(false);
-$('audit').onclick=()=>save('tracking-audit',['source,second,position_mm,offset_mm,area_px,status',...logs.map(r=>[synthetic?'SyntheticVideo':'LocalVideo',r.t,r.pos,r.off,r.area,r.flag||'Accepted'].join(','))].join('\n'));
-window.snapshot=()=>({source:$('origin').textContent,settings:{axis:points,marker:rgb,distance_mm:$('length').value,samples_s:$('fps').value,tolerance:$('tol').value,trial:$('id').value},results:$('stats').innerText+' '+$('quality').innerText});
+$('audit').onclick=()=>save('tracking-audit',['source,second,position_mm,offset_mm,area_px,status',...logs.map(r=>[virtual?'Lab3D':synthetic?'SyntheticVideo':'LocalVideo',r.t,r.pos,r.off,r.area,r.flag||'Accepted'].join(','))].join('\n'));
+
+// Store measurements and calibration only, never pixels from the clip.
+const captureMeta=()=>({axis:points,marker:rgb,distance_mm:$('length').value,samples_s:$('fps').value,tolerance:$('tol').value});
+let savedMeta=null;
+window.snapshot=()=>({
+ source:virtual?'Lab3D virtual positions':synthetic?'Synthetic marker exercise':'Local video positions',
+ settings:{...(virtual?{units:'s, mm'}:restored?savedMeta:captureMeta()),trial:$('id').value,synthetic,virtual},
+ samples:logs.map(r=>[r.t,r.pos??null,r.off??null,r.area??null,r.flag]),
+ results:$('stats').innerText+' '+$('quality').innerText,
+ scope:'Position record only. No image data. Choose a video or practice run to track again.'
+});
+function displayTrace(){
+ create(800,400);
+ c.fillStyle='#102e43';c.fillRect(0,0,800,400);
+ c.fillStyle='#cfebf4';c.font='16px Arial';
+ c.fillText('Position (mm)',20,29);c.fillText('Time (s)',680,387);
+ const good=accepted();
+ if(!good.length){c.fillText('No accepted positions in this record.',60,100);return}
+ const t0=logs[0].t,t1=logs.at(-1).t,v=good.map(r=>r.pos),lo=Math.min(...v),hi=Math.max(...v);
+ const X=t=>82+665*(t-t0)/(t1-t0||1),Y=p=>328-260*(p-lo)/(hi-lo||1);
+ c.lineWidth=1;c.strokeStyle='#285165';c.textAlign='right';
+ for(let i=0;i<5;i++){
+  const pos=lo+(hi-lo||1)*i/4,t=t0+(t1-t0)*i/4;
+  c.fillStyle='#a9c7d4';c.fillText(num(pos),73,Y(pos)+5,72);
+  if(t1>t0||!i)c.fillText(num(t),X(t)+17,355);
+  c.beginPath();c.moveTo(82,Y(pos));c.lineTo(747,Y(pos));c.stroke()
+ }
+ c.textAlign='start';c.beginPath();let gap=true;
+ for(const r of logs){if(r.flag){gap=true;continue}if(gap)c.moveTo(X(r.t),Y(r.pos));else c.lineTo(X(r.t),Y(r.pos));gap=false}
+ c.lineWidth=2.4;c.strokeStyle='#61efd1';c.stroke();
+ for(const r of logs){c.fillStyle=r.flag?'#ffb766':'#65f0d3';c.beginPath();c.arc(X(r.t),r.flag?45:Y(r.pos),logs.length>250?1.4:3,0,7);c.fill()}
+}
+let streaming=null
+function finishStream(reason){
+ if(!streaming)return
+ streaming.postMessage('stop');streaming.close();streaming=null
+ lock(false);ready=false;$('run').disabled=true
+ for(const k of ['length','tol','fps','clear'])$(k).disabled=true
+ $('stream').textContent='Track virtual camera';report()
+ message(reason||'Pixel tracking finished. Compare held positions with the model before inferring a stall.')
+}
+$('stream').onclick=()=>{
+ if(streaming)return finishStream('Stopped. Review the partial trace.')
+ const channel=new MessageChannel()
+ streaming=channel.port1
+ const port=streaming
+ let prev=[160,84],area=0
+ ready=false;lock(true);logs=[];rgb=[251,104,41];$('tol').value=65
+ $('stream').textContent='Stop camera';$('origin').textContent='Lab3D · synthetic pixels'
+ $('guide').textContent='50 samples per simulated second · red marker centroid'
+ create(320,170);report();message('Tracking from the first frame. Recorded frames play first, then the simulation continues.')
+ port.onmessage=({data:d})=>{
+  if(port!==streaming)return
+  if(d.done)return finishStream(d.reason)
+  g.putImageData(new ImageData(new Uint8ClampedArray(d.buffer),320,170),0,0)
+  c.drawImage(base,0,0)
+  const [p]=blobs(prev),t=d.t
+  const flag=!p?'Marker missing':p.dist>70?'Large jump':area&&(p.area<area*.45||p.area>area*2.2)?'Area change':''
+  logs.push(p?{t,flag,area:p.area,pos:(p.x+.5-160)*d.width/288,off:(p.y+.5-84)*d.width/288}:{t,flag})
+  if(p&&!flag){
+   prev=[p.x,p.y];area=area||p.area
+   c.strokeStyle='#72ffbb';c.beginPath();c.arc(p.x,p.y,12,0,2*Math.PI);c.stroke()
+  }
+  $('time').textContent=num(t)+' s'
+  if(logs.length%10===1)report()
+ }
+ parent.postMessage({kind:'cameraLink'},'*',[channel.port2])
+}
+addEventListener('message',e=>{
+ if(e.source===parent&&e.data?.studio&&e.data.action==='active'&&!e.data.value)finishStream('Camera stopped on leaving Tracker.')
+})
+function reopen(s){
+ finishStream()
+ const cfg=s?.settings,a=s?.samples;
+ if(!cfg||!Array.isArray(a)){message('Earlier snapshot has no saved trace. Current data unchanged.',true);return}
+ const flags=['','Marker missing','Check first marker','Large jump','Area change','Ambiguous','Missing position'];
+ if(a.length>10000||!a.every((r,i)=>Array.isArray(r)&&r.length===5&&Number.isFinite(r[0])&&r[0]>=0&&r[0]<=1e10&&(!i||r[0]>a[i-1][0])&&r.slice(1,4).every(x=>x===null||Number.isFinite(x)&&Math.abs(x)<=1e10)&&flags.includes(r[4])&&(r[4]||r[1]!==null))){
+ message('Trace rejected. Use finite positions or flagged gaps and strictly increasing times.',true);return}
+ if(busy){stop=true;setTimeout(()=>reopen(s),80);return}if(url){URL.revokeObjectURL(url);url=''}
+ video.onloadeddata=video.onerror=null;video.removeAttribute('src');video.load();
+ virtual=cfg.virtual===true;synthetic=virtual||cfg.synthetic!==false;ready=false;restored=true;
+ points=[];rgb=[];savedMeta={axis:cfg.axis||[],marker:cfg.marker||[],distance_mm:cfg.distance_mm,samples_s:cfg.samples_s,tolerance:cfg.tolerance};
+ logs=a.map(([t,pos,off,area,flag])=>({t,pos,off,area,flag}));
+ $('id').value=String(cfg.trial||1).slice(0,24);
+ $('length').value=cfg.distance_mm??'';$('tol').value=cfg.tolerance??'';$('fps').value=cfg.samples_s??'';
+ lock(false);for(const k of ['length','tol','fps','clear'])$(k).disabled=true;
+ $('origin').textContent=virtual?'Lab3D · synthetic trajectory':synthetic?'Synthetic practice · saved trace':'Local video · saved trace';
+ $('time').textContent=logs.length?num(logs[0].t)+' – '+num(logs.at(-1).t)+' s':'';
+ $('guide').textContent='Position trace · orange dots mark missing or rejected samples.';
+ $('stream').hidden=true
+ message(virtual?'Virtual positions in mm. Only the trace is stored. No physical calibration.':'Saved positions only. The video is not stored. Reopen the original clip to track again.');
+ displayTrace();report();
+ $('quality').textContent=virtual?'Synthetic positions only. Bench CSV omits missing samples. The audit preserves gaps.':$('quality').textContent
+}
+window.restore=reopen;
+addEventListener('message',e=>{
+ const a=e.data;
+ if(e.source!==parent||a?.kind!=='virtualTrack'||a.synthetic!==true||!Array.isArray(a.trace)||a.trace.length<2||a.trace.length>10000)return;
+ reopen({settings:{virtual:true,synthetic:true,trial:'1'},samples:a.trace.map(r=>[r?.t,r?.p,null,null,r?.p===null?'Missing position':''])})
+ $('stream').hidden=false
+ message('Imported marker positions. Choose Track virtual camera to independently measure the same trial from its synthetic pixels.')
+});
 reset()
 </script></html>

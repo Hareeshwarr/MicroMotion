@@ -95,4 +95,12 @@ function save(full){
  if(full===null)return rows.join(String.fromCharCode(10));let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([rows.join(String.fromCharCode(10))],{type:'text/csv'}));link.download=full?'microswimmers_full.csv':'microswimmers_x.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}
 if(window!==parent){$('transfer').hidden=false;$('transfer').onclick=()=>parent.postMessage({kind:'tracks',csv:save(null)},'*')}
 $('simple').onclick=()=>save(false);$('raw').onclick=()=>save(true);select(tracks[7])
+
+const motionRecord=window.snapshot;
+window.snapshot=()=>{const r=motionRecord();Object.assign(r.settings,{frame:+$('time').value,smoothing:$('window').value,rate:$('rate').value});return r};
+window.restore=r=>{
+ const s=r?.settings,target=tracks.find(t=>t.name===s?.track);if(!target)return;
+ for(const [id,v] of [['window',s.smoothing],['fraction',s.observed],['rate',s.rate]])if([...$(id).options].some(o=>o.value===String(v)))$(id).value=v;
+ select(target);if(Number.isFinite(s.frame))$('time').value=s.frame;draw()
+};
 </script></html>

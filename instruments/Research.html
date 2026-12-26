@@ -19,7 +19,7 @@ nav{justify-content:flex-start;gap:8px;margin:20px 0 0}button{border:1px solid #
 <header><div><small>Capsule Lab &nbsp; / &nbsp; Research field guide</small><span>Selected studies and platforms · December 2026</span></div>
 <div style="margin-top:26px"><h1>How do you know a small robot worked?</h1><p>Different robots need different tests. Start with Exeter’s prototypes, then explore how other teams measure motion, sensing and delivery.</p></div></header>
 <main>
-<section class="pitch"><div><small>Interview proposal · future work</small><h2>Test two frequencies separately</h2><p>The demo varies how quickly the <strong>capsule’s internal mass</strong> vibrates. Exeter’s artificial colon can vary how often <strong>the surrounding wall</strong> contracts. A change in either could affect travel.</p><p>The current simulation has a fixed surface. It cannot predict how a moving wall would affect a capsule.</p></div>
+<section class="pitch"><div><small>Proposed study · future work</small><h2>Test two frequencies separately</h2><p>The demo varies how quickly the <strong>capsule’s internal mass</strong> vibrates. Exeter’s artificial colon can vary how often <strong>the surrounding wall</strong> contracts. A change in either could affect travel.</p><p>The current simulation has a fixed surface. It cannot predict how a moving wall would affect a capsule.</p></div>
 <aside><small>A question for the panel</small><p>“I read that capsules could move or become trapped in the programmable colon. How do you separate the effect of wall contractions from the capsule’s own motion?”</p>
 <p style="font-size:15px"><strong>Follow-up idea.</strong> With supervision, start with a stationary wall as a reference, then compare matched runs with wall motion. Keep the timing logs and independent video. Compare net travel, time stalled and run-to-run variation.</p></aside></section>
 <section><div class="heading"><h2>What the evidence supports</h2><span id="count" aria-live="polite"></span></div>
@@ -38,7 +38,7 @@ nav{justify-content:flex-start;gap:8px;margin:20px 0 0}button{border:1px solid #
 <aside><small>Where this could go next · proposal</small><h2 style="margin-top:8px">Let a real measurement challenge the simulation</h2>
 <p>Start with an approved dataset of timestamped test runs. Calibrate the model on one group of runs. Reserve a second group the model has never seen. Compare predicted travel against measurements, report the largest errors and flag conditions that need investigation. Keep a human responsible for approving any new physical tests.</p>
 <p style="font-size:15px">The demo uses synthetic data and has no live connection to a prototype. Calling it a validated digital twin would overstate the evidence.</p></aside>
-<footer>Selective research guide for interview preparation. Published findings, project goals and proposed experiments have different evidence levels. The guide works offline. Source links require internet access.</footer>
+<footer>Selected research examples. Published findings, project goals and proposed experiments have different evidence levels. The guide works offline. Source links require internet access.</footer>
 </main>
 <script>
 const rows=[
@@ -59,4 +59,7 @@ for(const [tags,place,stage,title,desc,q,label,url,label2,url2] of rows){
 const buttons=document.querySelectorAll('button');
 buttons.forEach(b=>b.onclick=()=>{buttons.forEach(t=>t.setAttribute('aria-pressed',String(t===b)));let n=0;for(const a of list.children){a.hidden=b.dataset.filter!=='all'&&!a.dataset.tags.split(' ').includes(b.dataset.filter);if(!a.hidden)n++}document.querySelector('#count').textContent=n+' of '+rows.length+' studies'});
 buttons[0].click();
+
+window.snapshot=()=>({source:'Selected publications and proposals. Check the evidence level on each entry.',settings:{topic:[...buttons].find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.filter||'all'},results:[...list.children].filter(r=>!r.hidden).map(r=>({title:r.querySelector('h3').textContent,source:r.querySelector('a').href}))});
+window.restore=r=>[...buttons].find(b=>b.dataset.filter===r?.settings?.topic)?.click();
 </script></body></html>

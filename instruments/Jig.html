@@ -6,19 +6,19 @@ button,input{font:inherit;background:#142b43;color:inherit;border:1px solid #395
 ol{margin:12px 0;padding-left:22px;color:#d1e1ee}li{margin:7px 0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair .panel{margin-top:0}#dims{font-size:14px}details{margin-top:15px}summary{cursor:pointer}#page{background:white;margin-top:13px;border-radius:8px;overflow:hidden}.pair h2{margin-bottom:6px}
 @media(max-width:830px){.grid,.pair{grid-template-columns:1fr}main{padding-top:10px}.panel{padding:13px}.tools button{font-size:13px}#cad{min-height:150px;display:grid;align-items:center}}
 </style></head><body><main>
-<div class="row"><div class="tag">Physical prototyping · Concept drawing</div><div class="tools"><button class="on" id="pdf">Print sheet · PDF ↓</button><button id="scad">OpenSCAD ↓</button></div></div>
+<div class="row"><div class="tag">Physical prototyping · Concept drawing</div><div class="tools"><button class="on" id="pdf">Print sheet · PDF ↓</button><button id="scad">OpenSCAD ↓</button><button id="mesh">Frame STL ↓</button><button id="dxf">2D DXF ↓</button></div></div>
 <h1>Can the camera measure a known distance?</h1>
 <p>Build a simple sliding guide, record a marked card from above and check the measurement against a ruler. Use the paper version alone or add a rigid frame.</p>
 <div class="grid"><div class="panel stack">
 <div class="row"><h2>Guide and tracking target</h2><div class="tools"><button id="iso" class="on">Oblique</button><button id="top">Top</button></div></div>
 <div id="cad"></div><div class="row" id="dims"></div>
 <label><span class="row">Move the target <output id="position"></output></span><input id="slide" type="range" value="45" min="0" max="100"></label>
-<small>The orange dot marks the centre of a separate paper card. The grey rails and base form a single printable part. The paper scale sits on the flat ledge beside the lane.</small>
+<small>The orange preview represents the black printed dot. Add a distinctive coloured sticker for automatic tracking. The dot marks the centre of a separate paper card. The grey rails and base form a single printable part. The paper scale sits on the flat ledge beside the lane.</small>
 </div>
 <div class="panel stack"><div class="row"><h2>Dimensions</h2><button id="reset">Reset</button></div>
 <div id="settings" class="stack"></div>
 <div class="note" id="fit"></div>
-<small>Nominal dimensions only. Check printer bed size, shrinkage, rail clearance and flatness before use. The card and scale are on the PDF.</small>
+<small>CAD exports use millimetres. The STL contains the frame only. The DXF shows the footprint and rail edges on separate layers. Print the PDF for the scale and the moving card. Nominal dimensions only. Check printer bed size, shrinkage, rail clearance and flatness before use. The card and scale are on the PDF.</small>
 </div></div>
 <div class="pair">
 <div class="panel"><h2>Try it with paper and a phone</h2><ol>
@@ -54,7 +54,7 @@ function render(){
  block(0,1,B,X,18,.05,'#e0ede8','#a0babf');
  for(let i=0;i<=L;i++){let a=project(i+14,19,B+.05),b=project(i+14,i%10===0?11:i%5===0?13:15,B+.05);out+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="#152f40" stroke-width=".22"/>';if(i%10===0){let [x,y]=project(i+14,8,B+.05);out+='<text text-anchor="middle" fill="#15303b" x="'+x+'" y="'+y+'" font-size="3.2">'+i+'</text>'}}
  block(0,20,B,X,4,H,'#b7cad4','#587383');block(7+q,24+C,B,14,W,.05,'#172e41','#193c55');
- let [x,y]=project(14+q,24+gap/2,B+.1);out+='<ellipse cx="'+x+'" cy="'+y+'" rx="2.8" ry="'+(oblique?2:2.8)+'" fill="#ffad52"/>';
+ let [x,y]=project(14+q,24+gap/2,B+.1);out+='<ellipse cx="'+x+'" cy="'+y+'" rx="2.3" ry="'+(oblique?1.63:2.3)+'" fill="#ffad52"/>';
  block(0,24+gap,B,X,4,H,'#b7cad4','#587383');$('cad').innerHTML=out+'</svg>';layout();check()
 }
 function layout(){
@@ -69,10 +69,10 @@ function layout(){
  for(let x of [zero,zero+L])line(x,90,x,90+gap,.18);
  text(zero+4,91+gap/2,'Travel '+L+' mm',3);
  box(19,147,14,W);
- for(let k=-23;k<=23;k++){let dx=.1*k,d=Math.sqrt(2.3**2-dx**2+.000001);line(26+dx,147+W/2-d,26+dx,147+W/2+d,.11)}
+ for(let k=-23;k<=23;k++){let dx=.1*k,d=Math.sqrt(Math.max(0,2.3**2-dx**2));line(26+dx,147+W/2-d,26+dx,147+W/2+d,.11)}
  text(40,151,'Cut out the card. Track the dot centre.');text(40,158,'Card 14 x '+W+' mm');text(40,165,'Side gap '+C+' mm each');
  text(156,153,'Independent print check   /   100 mm',4);line(156,163,256,163,.35);for(let x of [156,256])line(x,159,x,167,.35);
- text(156,175,'Measure between tick centres with a separate ruler.');text(156,181,'If the length is wrong, reprint without page scaling.');
+ text(156,175,'Check tick spacing with a separate ruler.');text(156,181,'If the length is wrong, reprint without page scaling.');
  text(18,199,'Prototype concept only   /   Rail height '+H+' mm   /   Base thickness '+B+' mm   /   No manufacturing tolerances included');
  $('page').innerHTML='<svg viewBox="0 0 297 210">'+ops.map(([k,x,y,a,b,w])=>k==='l'?'<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="#111" stroke-width="'+w+'"/>':'<text x="'+x+'" y="'+y+'" font-size="'+b+'">'+a+'</text>').join('')+'</svg>'
 }
@@ -84,6 +84,40 @@ function makePDF(){
  objs.forEach((obj,i)=>{pos.push(out.length);out+=(i+1)+' 0 obj\n'+obj+'\nendobj\n'});let ptr=out.length;
  return out+'xref\n0 6\n0000000000 65535 f \n'+pos.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Root 1 0 R /Size 6 >>\nstartxref\n'+ptr+'\n%%EOF\n'
 }
+
+// Share boundary vertices across the two rail faces and the base. Omit internal surfaces.
+function makeSTL(){
+ const y=[0,20,24,24+gap,Y],z=[0,B,B+H],out=['solid calibration_frame'];
+ const full=(i,j)=>i>=0&&i<4&&(j===0||j===1&&(i===1||i===3));
+ function face(n,a,b,c,d){
+  for(const tri of [[a,b,c],[a,c,d]])out.push('facet normal '+n.join(' '),'outer loop',...tri.map(v=>'vertex '+v.join(' ')),'endloop','endfacet')
+ }
+ for(let i=0;i<4;i++)for(let j=0;j<2;j++)if(full(i,j)){
+  const a=y[i],b=y[i+1],c=z[j],d=z[j+1];
+  face([-1,0,0],[0,a,c],[0,a,d],[0,b,d],[0,b,c]);
+  face([1,0,0],[X,a,c],[X,b,c],[X,b,d],[X,a,d]);
+  if(!full(i-1,j))face([0,-1,0],[0,a,c],[X,a,c],[X,a,d],[0,a,d]);
+  if(!full(i+1,j))face([0,1,0],[0,b,c],[0,b,d],[X,b,d],[X,b,c]);
+  if(!full(i,j-1))face([0,0,-1],[0,a,c],[0,b,c],[X,b,c],[X,a,c]);
+  if(!full(i,j+1))face([0,0,1],[0,a,d],[X,a,d],[X,b,d],[0,b,d]);
+ }
+ return [...out,'endsolid calibration_frame'].join('\n')
+}
+function makeDXF(){
+ const rows=['0','SECTION','2','HEADER','9','$INSUNITS','70','4','0','ENDSEC','0','SECTION','2','ENTITIES'];
+ function line(layer,x,y,u,v){rows.push('0','LINE','8',layer,'10',x,'20',y,'30',0,'11',u,'21',v,'31',0)}
+ line('OUTLINE',0,0,X,0);line('OUTLINE',X,0,X,Y);line('OUTLINE',X,Y,0,Y);line('OUTLINE',0,Y,0,0);
+ for(const y of [20,24,24+gap])line('RAIL_EDGES',0,y,X,y);
+ return [...rows,'0','ENDSEC','0','EOF',''].join('\r\n')
+}
+$('mesh').onclick=()=>save('stl',makeSTL());
+$('dxf').onclick=()=>save('dxf',makeDXF());
+window.snapshot=()=>({source:'Unbuilt tabletop calibration concept · dimensions in mm',settings:{...Object.fromEntries([...dims.map(a=>a[0]),'slide','ref','pixels','test'].map(k=>[k,$(k).value])),oblique},results:{length_mm:X,width_mm:Y,height_mm:B+H,lane_mm:gap,volume_mm3:X*(Y*B+8*H),calibration:$('answer').textContent}});
+window.restore=s=>{
+ const v=s?.settings;if(!v)return;
+ for(let k of [...dims.map(a=>a[0]),'slide','ref','pixels','test'])if(v[k]===''||Number.isFinite(+v[k]))$(k).value=v[k];
+ mode(!!v.oblique)
+};
 function makeCAD(){return `// MicroMotion overhead tracking guide. Units in mm.
 // One solid base and two rails. Print the paper scale and separate card from the matching PDF.
 travel = ${L};

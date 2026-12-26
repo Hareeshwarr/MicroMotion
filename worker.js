@@ -1,3 +1,4 @@
+import {validate} from './study.js'
 import {design} from './design.js'
 import {solve,sweep,fields} from './model.js'
 import {asset,feed,motion} from './generated.js'
@@ -11,26 +12,6 @@ function settings(s){
  }
  return data
 }
-function validate(cfg){
- let {rho,sigma,drift,frames}=cfg;
- requireValue([rho,sigma,drift,frames].every(Number.isFinite)&&rho>=0&&rho<=.99&&sigma>=.1&&sigma<=10&&Math.abs(drift)<=30&&[7,13,25].includes(frames));
- // Exact endpoint variance for a stationary AR(1) error. Draw only final difference noise.
- let v=0;for(let i=0;i<3;i++)for(let j=0;j<3;j++)v+=2*sigma*sigma/9*(rho**Math.abs(i-j)-rho**(frames-3+j-i));
- let seed=2808388;
- function uniform(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return (seed+.5)/4294967296}
- const all=motion();
- const cuts=[sigma*Math.sqrt(-4*Math.log(.05)/3),Math.sqrt(-2*v*Math.log(.05))];
- const byfile=all.map(rec=>{
-  const rates=cuts.map(c=>({cut:c,hits:0,false:0}));let n=0;
-  for(let [x,y] of rec.delta[frames])for(let k=0;k<32;k++){
-    const m=Math.sqrt(-2*v*Math.log(uniform())),t=2*Math.PI*uniform();
-    const a=m*Math.cos(t)+drift*(frames-3)/25,b=m*Math.sin(t);
-    for(const r of rates){if(a*a+b*b>r.cut**2)r.false++;if((a+x)**2+(b+y)**2>r.cut**2)r.hits++}n++
-  }
-  return {name:rec.name,n,rates:rates.map(r=>({detection:r.hits/n,alerts:r.false/n}))}
- });
- return {settings:{rho,sigma,drift,frames},byfile,rates:cuts.map((cut,i)=>({cut,detection:byfile.reduce((a,r)=>a+r.rates[i].detection,0)/all.length,alerts:byfile.reduce((a,r)=>a+r.rates[i].alerts,0)/all.length}))}
-}
 const types=['design','run','note','paper','dataset','study','sweep','snapshot']
 function record(d){
  const {kind,title,notes,payload:p}=d;
@@ -39,7 +20,7 @@ function record(d){
  if(kind==='design')payload=design(settings(p.settings),p.options);
  if(kind==='run')payload=solve(settings(p.settings));
  if(kind==='sweep')payload=sweep(settings(p.settings));
- if(kind==='study')payload=validate(p.settings);
+ if(kind==='study')payload=validate(p.settings,motion);
  if(kind==='dataset'){
   const samples=p.samples;
   requireValue(Array.isArray(samples)&&samples.length>=2&&samples.length<=20000&&samples.every((r,i)=>Array.isArray(r)&&r.length===3&&r.every(x=>Number.isFinite(x)&&Math.abs(x)<1e12)&&(!i||r[0]>samples[i-1][0])),'Expected increasing time and finite x and y coordinates.');
@@ -84,7 +65,7 @@ async function api(req,env,url){
    if(path==='design')return json(design(settings(d.settings),d.options));
    if(path==='solve')return json(solve(settings(d)));
    if(path==='sweep')return json(sweep(settings(d)));
-   if(path==='study')return json(validate(d));
+   if(path==='study')return json(validate(d,motion));
    if(path==='records'){
     let row=record(d);
     await env.DB.prepare('INSERT INTO records(id,kind,title,notes,created,payload,owner) VALUES (?,?,?,?,?,?,?)').bind(...row,owner).run();
@@ -103,6 +84,8 @@ async function api(req,env,url){
 }
 export default {async fetch(req,env){
  const url=new URL(req.url),path=url.pathname;
+ if(path==='/tools/')return Response.redirect(new URL('/tools',req.url).href,308)
+ if(path==='/favicon.ico')return new Response(asset('/brand.svg')[0],{headers:{'Content-Type':'image/svg+xml'}})
  if(path.startsWith('/api/')){
   try{return await api(req,env,url)}catch(e){return json({error:e.message.includes('D1_')?'Database unavailable':e.message},400)}
  }

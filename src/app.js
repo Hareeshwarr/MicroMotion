@@ -1,3 +1,6 @@
+import {home,families,faults} from './home.js'
+import {report} from './report.js'
+import {Sun,Moon,LayoutDashboard,ClipboardCheck,AudioLines} from 'lucide'
 import {initial,limits} from '../design.js'
 import {guestDB} from './guest.js'
 import {PanelLeft,Box,ChartNoAxesCombined,SlidersHorizontal,Scale,FolderOpen,NotebookPen,Database,BookOpen,Grid2X2,Search,CircleHelp,Save,Play,Pause,RotateCcw,Maximize,Minimize,Waves,Plus,Minus,Focus,Activity,Magnet,Gauge,Wind,Axis3d,CircleDot,Download,Trash2,FileText,X,Bookmark,Upload,ScanLine,Network,FlaskConical,Orbit,Layers,Microscope,Settings2,Clock3,Workflow,Component,Video,Landmark,PenLine,ChartSpline,RefreshCw,ArrowDownToLine,Check,Info,Camera,Table2,BookMarked,Expand,ChevronDown,ChartScatter,Waypoints,Cuboid,Library,Book,Move3D} from 'lucide'
@@ -14,6 +17,12 @@ const empty=(t,d,a='')=>'<div class="empty panel"><h2>'+t+'</h2><p>'+d+'</p>'+a+
 const $page=$('page'),modal=$('modal')
 let timer,version=0,cleanup=()=>{},records=[],params={...defaults},sim=solve(params),active='',restore=null,autoCompare=[],savedTopic='',searchTerm='',files=[],currentPaper='',frames=new Map();
 const instruments={
+ Lab3D:['3D lab','Compare motion, replay contact and inject sensor faults.',Box],
+ Atlas:['Robot atlas','Choose one of nine robot families and load its settings.',Orbit],
+ Logger:['Bench logger','Record sensor streams or replay a simulated signal.',AudioLines],
+ Runbook:['Runbook','Check the setup, log calibration and troubleshoot a run.',ClipboardCheck],
+ Actuator:['Actuator sequencer','Design a travelling pressure wave for eight virtual chambers.',Waves],
+ Stiffness:['Stiffness lab','Compare three estimators on synthetic vibration signals.',ChartNoAxesCombined],
  Live:['Flow navigation','Move obstacles, recompute the flow field and compare controllers.',Waypoints],
  Capsule:['Capsule dynamics','Test vibration, friction and contact in a simplified capsule.',Component],
  Swarm:['Swarm control','Compare collective motion under disturbances.',Network],
@@ -29,7 +38,7 @@ const instruments={
  Research:['Research guide','Explore research groups, open tools and primary sources.',Library],
  Archive:['Navigation archive','Review the original fixed-channel benchmark.',Landmark]
 }
-const nav=[['Workspace'],['/',Box,'Simulator'],['/sweep',Grid2X2,'Parameter sweep'],['/design',Component,'Design search'],['/experiments',FolderOpen,'Experiments'],['/compare',Scale,'Compare'],['Research'],['/motion',Activity,'Motion lab'],['/datasets',Database,'Datasets'],['/papers',BookOpen,'Literature'],['/notebook',NotebookPen,'Notebook'],['Toolkit'],['/tools/Tracker',ScanLine,'Video tracker'],['/tools',Layers,'All tools']]
+const nav=[['Workspace'],['/',LayoutDashboard,'Workbench'],['/tools/Lab3D',Box,'3D lab'],['/tools/Atlas',Orbit,'Robot atlas'],['/notebook',NotebookPen,'Trial vault'],['Bench'],['/tools/Tracker',ScanLine,'Video tracker'],['/tools/Logger',AudioLines,'Bench logger'],['/tools/Bench',ChartSpline,'Data bench'],['/tools/Design',Table2,'Experiment planner'],['/tools/Challenge',Activity,'Fault injection'],['/tools/Runbook',ClipboardCheck,'Runbook'],['Simulation'],['/simulator',Magnet,'Helical swimmer'],['/sweep',Grid2X2,'Parameter sweep'],['/design',Component,'Design search'],['/experiments',FolderOpen,'Experiments'],['/compare',Scale,'Compare'],['Research'],['/motion',Activity,'Motion lab'],['/datasets',Database,'Datasets'],['/papers',BookOpen,'Literature'],['/tools',Layers,'All tools']]
 $('navigation').innerHTML=nav.map(([url,ic,t])=>ic?'<a href="'+url+'">'+icon(ic,19)+t+'</a>':'<h4>'+url+'</h4>').join('')
 $('find').innerHTML=icon(Search,19);$('guide').innerHTML=icon(CircleHelp,19);$('menu').innerHTML=icon(PanelLeft,19)
 $('menu').onclick=()=>document.body.classList.toggle('hide')
@@ -37,17 +46,22 @@ function toast(msg){clearTimeout(timer);$('toast').hidden=false;$('toast').textC
 function dialog(title,body){modal.innerHTML='<div class="between"><h2>'+esc(title)+'</h2>'+bare('close',X,'Close')+'</div>'+body+'<div class="err" id="error"></div>';$('close').onclick=()=>modal.close();if(!modal.open)modal.showModal()}
 function fail(e){if(modal.open)$('error').textContent=e.message;else toast(e.message)}
 window.addEventListener('unhandledrejection',e=>fail(e.reason))
-let session
+let session,theme='dark',demo=false,contextFamily='capsule',contextVersion=0
+try{theme=localStorage.getItem('lab-theme')==='light'?'light':'dark'}catch{}
 async function api(path,data,method='POST'){
  if(path==='records'||path.startsWith('records/')){
   const identity=await session
   if(!identity.signedIn)return guestDB(path,data,method,api)
  }
- const r=await fetch('/api/'+path,data?{method,headers:{'Content-Type':'application/json','X-Motion':'1'},body:JSON.stringify(data)}:{});const res=await r.json()
+ if(['solve','sweep','design','study'].includes(path)&&!navigator.onLine&&navigator.onLine!==undefined)return (await import('/offline.js')).compute(path,data)
+ const r=await fetch('/api/'+path,data?{method,headers:{'Content-Type':'application/json','X-Motion':'1'},body:JSON.stringify(data)}:{}).catch(async e=>{
+ if(path==='session')return Response.json({signedIn:false,offline:true})
+ if(['solve','sweep','design','study'].includes(path))return Response.json((await import('/offline.js')).compute(path,data))
+ throw e});const res=await r.json()
  if(!r.ok)throw Error(res.error||'Request failed');return res
 }
 async function sync(){
- try{records=await api('records');$('network').className='';$('network').textContent='Connected'}catch(e){$('network').className='warn';$('network').textContent='Offline';throw e}
+ try{records=await api('records');network()}catch(e){$('network').className='warn';$('network').textContent='Offline';throw e}
 }
 function download(name,str){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([str],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function save(kind,title,payload={},notes='',id=null){
@@ -97,7 +111,7 @@ function slider(k,s,f,labels=fields){
 }
 const runTitle=()=>params.frequency+' Hz · '+params.field+' mT · '+params.viscosity+' mPa·s'
 function guide(){
- dialog('Helical swimmer model','<p>A rotating magnetic field drives a helix through a viscous fluid. Change the drive frequency and look for the speed peak. Above the step-out frequency the swimmer slips behind the field.</p><h3>Model and units</h3><p>Low-Reynolds-number resistive force theory with axial force balance and an overdamped magnetic phase model. The steady rotation rate is f below step-out and f − √(f² − fᶜ²) above. Net speed equals rotation rate × advance per turn, minus opposing flow.</p><h3>Fixed assumptions</h3><p>Transverse moment 4 × 10⁻¹³ A m², wire radius 0.62 µm and sphere-equivalent head radius 4.8 µm. Local parallel drag is 2πμ / [ln(2p/a) − 0.5] and normal drag is 4πμ / [ln(2p/a) + 0.5]. The pitch is p and wire radius is a.</p><h3>Limits</h3><p>Unbounded Newtonian fluid with no walls, collisions, inertia or Brownian forcing. The camera follows the body. Tracers illustrate motion and the head is schematic. Distance integrates steady speed since the last input change. This is an exploratory model without hardware validation.</p><div class="actions"><a href="https://doi.org/10.1146/annurev.fluid.40.111406.102134" target="_blank" rel="noopener">Background on swimming at low Reynolds number</a></div>')
+ dialog('Helical swimmer model','<p>A rotating magnetic field drives a helix through a viscous fluid. Change the drive frequency and look for the speed peak. Above the step-out frequency the swimmer slips behind the field.</p><h3>Model and units</h3><p>Low-Reynolds-number resistive force theory with axial force balance and an overdamped magnetic phase model. The steady rotation rate is f below step-out and f − √(f² − fᶜ²) above. Net speed equals rotation rate × advance per turn, minus opposing flow.</p><h3>Fixed assumptions</h3><p>Transverse moment 4 × 10⁻¹³ A m², wire radius 0.62 µm and sphere-equivalent head radius 4.8 µm. Local parallel drag is 2πμ / [ln(2p/a) − 0.5] and normal drag is 4πμ / [ln(2p/a) + 0.5]. The pitch is p and wire radius is a.</p><h3>Limits</h3><p>Unbounded Newtonian fluid with no walls, collisions, inertia or Brownian forcing. The camera follows the body. Tracers illustrate motion and the head is schematic. Distance integrates steady speed since the last input change. This is an exploratory model without hardware validation.</p><div class="actions"><a href="/tools/Research">Explore research sources</a></div>')
 }
 function studio(){
  $page.innerHTML=head('Helical microswimmer','Magnetic propulsion in a viscous fluid',btn('model',BookOpen,'Model guide')+btn('save',Save,'Save run','primary'))+
@@ -140,19 +154,21 @@ function studio(){
 function curveCSV(sim){return ['frequency_hz,net_speed_um_s,rotation_hz,step_out_hz,torque_aN_m',...sim.curve.map(d=>[d.frequency,d.speed,d.rate,d.stepout,d.torque].join(','))].join('\n')}
 async function route(){
  const v=++version;cleanup();cleanup=()=>{};modal.close();window.scrollTo(0,0)
+ if(location.pathname!=='/'&&location.pathname.endsWith('/'))history.replaceState({},'',location.pathname.replace(/\/+$/,'')+location.search)
  const path=location.pathname,part=path.split('/')[2];active=path.startsWith('/tools/')&&Object.hasOwn(instruments,part)?part:'';
  if(innerWidth<=1000)document.body.classList.remove('hide')
- const highlight=active&&active!=='Tracker'?'/tools':path
+ const highlight=active&&!nav.some(x=>x[0]===path)?'/tools':path
  document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('active',a.pathname===highlight))
- $('where').textContent=nav.find(a=>a[0]===highlight)?.[2]||'Simulator'
+ $('where').textContent=active?instruments[active][0]:nav.find(a=>a[0]===highlight)?.[2]||'Simulator'
  document.title=$('where').textContent+' · MicroMotion'
  $page.hidden=!!active;$('tools').hidden=!active
  for(let [k,f] of frames){f.hidden=k!==active;send(k,'active',k===active)}
  $page.innerHTML='<p>Loading workspace…</p>'
  try{
   if(active){await openTool(active);return}
-  if(path==='/'){studio();return}
-  await sync();if(version!==v)return
+  if(path==='/'){$page.innerHTML=home({icon,instruments,link,BookOpen,Layers});return}
+  if(path==='/simulator'){studio();return}
+  if(['/experiments','/notebook','/compare','/datasets'].includes(path))await sync();if(version!==v)return
   switch(path){
    case '/tools':directory();break;
    case '/design':designPage();break;
@@ -163,9 +179,9 @@ async function route(){
    case '/datasets':await datasets(v);break;
    case '/motion':motion();break;
    case '/papers':await papers(v);break;
-   default:$page.innerHTML=empty('Page unavailable','Check this address or return to the simulator.',link('/',Box,'Simulator'))
+   default:$page.innerHTML=empty('Page unavailable','Check this address or return to the simulator.',link('/simulator',Box,'Simulator'))
   }
- }catch(e){if(v===version)$page.innerHTML=empty('Could not load this view',esc(e.message),link('/',Box,'Simulator'));console.error(e)}
+ }catch(e){if(v===version)$page.innerHTML=empty('Could not load this view',esc(e.message),link('/simulator',Box,'Simulator'));console.error(e)}
 }
 function go(url){history.pushState({},'',url);route()}
 document.addEventListener('click',e=>{
@@ -174,13 +190,41 @@ document.addEventListener('click',e=>{
 })
 window.onpopstate=route
 $('find').onclick=()=>{
- dialog('Find a tool','<input id="quick" type="search" placeholder="Search tools and pages" aria-label="Search tools"><div class="searchlist" id="matches"></div>')
- const options=[...nav.filter(a=>a[1]),...Object.entries(instruments).map(([k,[name,desc,i]])=>['/tools/'+k,i,name,desc])]
- $('quick').oninput=()=>{$('matches').innerHTML=options.filter(a=>(a[2]+' '+(a[3]||'')).toLowerCase().includes($('quick').value.toLowerCase())).map(([u,i,n])=>'<a href="'+u+'">'+icon(i)+n+'</a>').join('')||'<p>No matches</p>'}
+ dialog('Find tools and trials','<input id="quick" type="search" placeholder="Search tools, families, faults and saved trials" aria-label="Search the workbench"><div class="searchlist" id="matches"></div>')
+ const entries=[...nav.filter(a=>a[1]).map(([url,i,n])=>[i,n,()=>go(url)]),...Object.entries(instruments).filter(([k])=>!nav.some(t=>t[0]==='/tools/'+k)).map(([k,[n,d,i]])=>[i,n,()=>go('/tools/'+k)]),...Object.entries(families).map(([k,n])=>[Orbit,'Robot · '+n,()=>loadFamily(k)]),...Object.entries(faults).map(([k,n])=>[Activity,'Fault · '+n,()=>{if(['friction','spasm'].includes(k))setFamily('capsule');transfer('Lab3D',{kind:'fault',key:k})}]),...records.map(r=>[BookMarked,'Trial · '+r.title,()=>showRecord(r.id)])]
+ $('quick').oninput=()=>{
+  $('matches').replaceChildren()
+  for(let [i,n,action] of entries.filter(a=>a[1].toLowerCase().includes($('quick').value.toLowerCase()))){
+   let b=document.createElement('button');b.innerHTML=icon(i)+esc(n);b.onclick=()=>{modal.close();action()};$('matches').append(b)
+  }
+  if(!$('matches').children.length)$('matches').textContent='No matches'
+ }
+ $('quick').onkeydown=e=>{if(e.key==='Enter')$('matches').firstElementChild?.click()}
  $('quick').oninput();$('quick').focus()
 }
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();$('find').click()}})
-$('guide').onclick=()=>dialog('Using MicroMotion','<p>Change the magnetic drive and geometry in Simulator. Use Parameter sweep to test 1,620 drive combinations and Design search to explore geometry with uncertain field strength, flow and viscosity. Save two runs to compare their frequency responses.</p><h3>Working with data</h3><p>Use Datasets for trajectories and Motion lab for fault tests. All tools includes the video tracker and original experiments. Videos are processed locally. Sign in to keep records across devices. Guest records stay in this browser profile, separate from signed-in records. Export them before clearing browser storage or using a shared device. Unsaved controls and tool states reset on reload.</p><h3>Scope</h3><p>Educational models and published data for prototype planning. These tools have no clinical or device validation. Press Ctrl or ⌘ + K to find a tool.</p><div class="actions">'+link('/tools',Layers,'All tools')+link('/notebook',NotebookPen,'Notebook')+'</div>')
+document.addEventListener('keydown',e=>{if(!e.repeat&&!modal.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&(e.key.toLowerCase()==='f'||demo&&e.key==='Escape'))present();if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();$('find').click()}})
+$('guide').onclick=()=>dialog('Using MicroMotion','<p>Press F to enter or leave presentation mode. Use the sun icon for Daylight Projector mode. Start with a simulated trial in 3D lab. Send virtual measurements to Video tracker, then to Data bench or Fault injection.</p><h3>Simulation</h3><p>Change the magnetic drive and geometry in Simulator. Use Parameter sweep to test 1,620 drive combinations and Design search to explore geometry with uncertain field strength, flow and viscosity. Save two runs to compare their frequency responses.</p><h3>Working with data</h3><p>Use Datasets for trajectories and Motion lab for fault tests. All tools includes the video tracker and original experiments. Videos are processed locally. Sign in to keep records across devices. Guest records stay in this browser profile, separate from signed-in records. Export them before clearing browser storage or using a shared device. Unsaved controls and tool states reset on reload.</p><h3>Scope</h3><p>Educational models and published data for prototype planning. These tools have no clinical or device validation. Press Ctrl or ⌘ + K to find a tool.</p><div class="actions">'+link('/tools',Layers,'All tools')+link('/notebook',NotebookPen,'Trial vault')+'</div>')
+function network(){
+ const offline=navigator.onLine===false
+ $('network').className=offline?'warn':''
+ $('network').textContent=offline?'Offline':'Connected'
+}
+window.addEventListener('online',network);window.addEventListener('offline',network)
+function style(){
+ document.documentElement.dataset.theme=theme
+ $('theme').innerHTML=icon(theme==='dark'?Sun:Moon)
+ $('theme').title=theme==='dark'?'Daylight projector':'Precision lab dark'
+ for(let key of frames.keys())send(key,'theme',theme)
+}
+$('theme').onclick=()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('lab-theme',theme)}catch{}style()}
+function present(){
+ demo=!demo
+ document.body.classList.toggle('present',demo)
+ if(active)frames.get(active)?.contentWindow.postMessage({kind:'demo',value:demo},'*')
+}
+$('present').innerHTML=icon(Expand);$('present').onclick=$('leave').onclick=present
+style()
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('cache').textContent='Offline assets ready'}).catch(()=>{$('cache').textContent='Local backup recommended'})
 session=api('session').then(profile=>{
  const signed=profile.signedIn
  $('account').innerHTML='<span>'+(signed?'Personal workspace':'Guest workspace')+'<small>'+(signed?'Saved to your account':'Saved in this browser')+'</small><a class="enter" target="_top" href="'+(signed?'/signout-with-chatgpt':'/signin-with-chatgpt')+'">'+(signed?'Sign out':'Sign in with ChatGPT')+'</a></span>'
@@ -214,25 +258,26 @@ async function sweepLab(v){
  function tune(){$('tune').className='split';$('tune').replaceChildren(...['frequency','field'].map(k=>slider(k,point,draw,{frequency:fields.frequency,field:['Magnetic field',1,20,1,'mT']})));draw()}
  c.onclick=e=>{point.frequency=Math.max(0,Math.min(80,Math.floor((e.offsetX-42)*81/(c.clientWidth-59))));point.field=Math.max(1,Math.min(20,20-Math.floor((e.offsetY-23)*20/(c.clientHeight-63))));tune()}
  $('opt').onclick=()=>{point={frequency:r.best.frequency,field:r.best.field};tune()}
- $('use').onclick=()=>{params={...params,...point};go('/')}
+ $('use').onclick=()=>{params={...params,...point};go('/simulator')}
  $('log').onclick=()=>save('sweep','Sweep · '+params.viscosity+' mPa·s',{settings:params},'Selected '+point.frequency+' Hz at '+point.field+' mT.')
  $('export').onclick=()=>download('sweep.csv',['field_mT,frequency_hz,speed_um_s',...r.cells.flatMap((row,y)=>row.map((speed,f)=>[y+1,f,speed].join(',')))].join('\n'))
  const ro=new ResizeObserver(draw);ro.observe(c);cleanup=()=>ro.disconnect();tune()
 }
 async function showRecord(id){
  const r=await api('records/'+id),p=r.payload
- const restoreRun=['run','sweep','study','design'].includes(r.kind)||r.kind==='snapshot'&&p.module==='Live'
- let details=r.kind==='note'?(p.linked&&records.find(a=>a.id===p.linked)?btn('linked',BookMarked,'Open linked record'):''):r.kind==='paper'?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">Europe PMC record</a>':r.kind==='dataset'?'<p>'+p.samples.length+' samples · '+fmt(p.samples.at(-1)[0]-p.samples[0][0],2)+' s</p>'+btn('track',Activity,'View trajectory'):'<pre>'+esc(JSON.stringify(r.kind==='design'?{options:p.options,feasible:p.feasible,proposed:p.suggested}:r.kind==='run'?{settings:p.settings,metrics:p.metrics}:r.kind==='sweep'?{settings:p.settings,best:p.best}:r.kind==='study'?{settings:p.settings,rates:p.rates}:p,null,2))+'</pre>'
- dialog(r.title,'<small>'+esc(r.kind)+' · '+when(r.created)+'</small><p class="long" style="white-space:pre-wrap;margin:12px 0">'+esc(r.notes)+'</p>'+details+'<div class="actions">'+(restoreRun?btn('restore',RotateCcw,'Reopen','primary'):'')+btn('edit',PenLine,'Edit')+btn('json',Download,'Export')+bare('remove',Trash2,'Delete record')+'</div>')
+ const restoreRun=['run','sweep','study','design'].includes(r.kind)||r.kind==='snapshot'&&Object.hasOwn(instruments,p.module)
+ let details=r.kind==='note'?(p.linked&&records.find(a=>a.id===p.linked)?btn('linked',BookMarked,'Open linked record'):''):r.kind==='paper'?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">Europe PMC record</a>':r.kind==='dataset'?'<p>'+p.samples.length+' samples · '+fmt(p.samples.at(-1)[0]-p.samples[0][0],2)+' s</p>'+btn('track',Activity,'View trajectory'):'<pre>'+esc(JSON.stringify(r.kind==='snapshot'?{instrument:p.module,source:p.state?.source,scope:p.state?.scope,settings:p.state?.settings,results:p.state?.results}:r.kind==='design'?{options:p.options,feasible:p.feasible,proposed:p.suggested}:r.kind==='run'?{settings:p.settings,metrics:p.metrics}:r.kind==='sweep'?{settings:p.settings,best:p.best}:r.kind==='study'?{settings:p.settings,rates:p.rates}:p,null,2))+'</pre>'
+ dialog(r.title,'<small>'+esc(r.kind)+' · '+when(r.created)+'</small><p class="long" style="white-space:pre-wrap;margin:12px 0">'+esc(r.notes)+'</p>'+details+'<div class="actions">'+(restoreRun?btn('restore',RotateCcw,'Reopen','primary'):'')+btn('edit',PenLine,'Edit')+btn('json',Download,'JSON')+btn('outCSV',Table2,'CSV')+btn('outMD',FileText,'Markdown')+btn('outPDF',FileText,'Print / PDF')+bare('remove',Trash2,'Delete record')+'</div>')
  if($('restore'))$('restore').onclick=()=>{
-  if(r.kind==='snapshot'){restore=p.state;go('/tools/Live')}
+  if(r.kind==='snapshot'){restore={module:p.module,state:p.state};go('/tools/'+p.module)}
   else if(r.kind==='design'){params={...p.settings};designSettings={...p.options};go('/design')}
   else if(r.kind==='study'){testConfig={...p.settings};go('/motion')}
-  else{params={...p.settings};go(r.kind==='run'?'/':'/sweep')}
+  else{params={...p.settings};go(r.kind==='run'?'/simulator':'/sweep')}
  }
  if($('linked'))$('linked').onclick=()=>showRecord(p.linked)
  if($('track'))$('track').onclick=()=>trackView(r.title,p.samples)
  $('edit').onclick=()=>save(r.kind,r.title,p,r.notes,r.id)
+ for(let [id,mode] of [['outCSV','csv'],['outMD','md'],['outPDF','pdf']])$(id).onclick=()=>report(r,mode)
  $('json').onclick=()=>download('record-'+id+'.json',JSON.stringify(r,null,2))
  $('remove').onclick=()=>{
   dialog('Delete this record?','<p>'+esc(r.title)+' will be removed permanently.</p><div class="actions">'+btn('confirm',Trash2,'Delete record','err')+'</div>')
@@ -241,7 +286,7 @@ async function showRecord(id){
 }
 function historyPage(all){
  const subset=records.filter(r=>all||['run','sweep','study','snapshot','design'].includes(r.kind))
- $page.innerHTML=head(all?'Notebook':'Experiments',all?'Your saved records, observations and linked sources.':'Reopen saved settings or compare model responses.',all?btn('backup',Download,'Export all')+btn('new',Plus,'New note','primary'):link('/compare',Scale,'Compare')+link('/',Plus,'New run','primary'))+
+ $page.innerHTML=head(all?'Trial vault':'Experiments',all?'Your saved records, observations and linked sources.':'Reopen saved settings or compare model responses.',all?btn('backup',Download,'Export all')+btn('new',Plus,'New note','primary'):link('/compare',Scale,'Compare')+link('/simulator',Plus,'New run','primary'))+
  '<div class="stack"><div class="row"><input id="filter" type="search" placeholder="Search titles and notes"><select aria-label="Record type" id="kind"><option value="">All types</option>'+[...new Set(subset.map(x=>x.kind))].map(k=>'<option>'+k+'</option>').join('')+'</select></div><div id="history"></div></div>'
  if(all){
   $('new').onclick=()=>save('note','')
@@ -249,15 +294,15 @@ function historyPage(all){
  }
  function refresh(){
   const a=subset.filter(r=>(!$('kind').value||r.kind===$('kind').value)&&(r.title+' '+r.notes).toLowerCase().includes($('filter').value.toLowerCase()))
-  $('history').innerHTML=a.length?table(['Title','Type','Speed','Saved'],a.map(r=>['<button class="bare blue long" data-open="'+r.id+'">'+esc(r.title)+'</button>','<span class="tag info">'+r.kind+'</span>',r.metrics?fmt(r.metrics.speed)+' µm/s':'—',when(r.created)])):empty(subset.length?'No matching records':'No records yet',subset.length?'Try a different search.':'Save a simulation or a tool snapshot to keep it here.',link('/',Box,'Open simulator'))
+  $('history').innerHTML=a.length?table(['Title','Type','Speed','Saved'],a.map(r=>['<button class="bare blue long" data-open="'+r.id+'">'+esc(r.title)+'</button>','<span class="tag info">'+r.kind+'</span>',r.metrics?fmt(r.metrics.speed)+' µm/s':'—',when(r.created)])):empty(subset.length?'No matching records':'No records yet',subset.length?'Try a different search.':'Save a simulation or a tool snapshot to keep it here.',link('/simulator',Box,'Open simulator'))
  }
  $('filter').oninput=$('kind').onchange=refresh;refresh()
 }
 document.addEventListener('click',e=>{const id=e.target.closest('[data-open]')?.dataset.open;if(id)showRecord(id)})
 async function compare(v){
  const runs=records.filter(r=>r.kind==='run')
- $page.innerHTML=head('Compare runs','Inspect two saved responses under their original conditions.',link('/',Plus,'New run','primary'))
- if(runs.length<2){$page.insertAdjacentHTML('beforeend',empty('Save two simulation runs','Change the magnetic field or viscosity before saving the second run.',link('/',Box,'Open simulator')));return}
+ $page.innerHTML=head('Compare runs','Inspect two saved responses under their original conditions.',link('/simulator',Plus,'New run','primary'))
+ if(runs.length<2){$page.insertAdjacentHTML('beforeend',empty('Save two simulation runs','Change the magnetic field or viscosity before saving the second run.',link('/simulator',Box,'Open simulator')));return}
  $page.insertAdjacentHTML('beforeend','<div class="stack"><div class="two">'+[0,1].map((n)=>'<select aria-label="Run '+(n+1)+'" id="sel'+n+'">'+runs.map((x,i)=>'<option value="'+x.id+'" '+(i===n?'selected':'')+'>'+esc(x.title)+' · '+x.id.slice(0,5)+'</option>').join('')+'</select>').join('')+'</div><div class="panel pad"><div class="legend" id="legend"></div><div id="chart"></div></div><div id="diff"></div></div>')
  let count=0
  async function render(){
@@ -344,50 +389,80 @@ async function papers(v){
  }
 }
 function directory(){
- $page.innerHTML=head('All tools','Fourteen specialist tools connected to your notebook.')+'<div class="grid">'+Object.entries(instruments).map(([k,[name,d,i]])=>'<a href="/tools/'+k+'" class="panel card"><div class="icon">'+icon(i,21)+'</div><h2>'+name+'</h2><p>'+d+'</p></a>').join('')+'</div>'
+ $page.innerHTML=head('All tools','Twenty instruments connected to your trial vault.')+'<div class="grid">'+Object.entries(instruments).map(([k,[name,d,i]])=>'<a href="/tools/'+k+'" class="panel card"><div class="icon">'+icon(i,21)+'</div><h2>'+name+'</h2><p>'+d+'</p></a>').join('')+'</div>'
 }
 let pending=null,snapshot=false
 function send(name,action,value){frames.get(name)?.contentWindow?.postMessage({studio:1,action,value},'*')}
 function transfer(name,data){pending={name,data};go('/tools/'+name)}
+function setFamily(key){
+ if(!Object.hasOwn(families,key))return
+ contextFamily=key;contextVersion++
+ for(let k of ['Lab3D','Runbook','Design','Challenge','Stiffness'])if(frames.get(k)?.dataset.ready)configure(k)
+}
+function configure(k){
+ const f=frames.get(k);if(contextVersion&&f.dataset.family!==String(contextVersion)&&['Lab3D','Runbook','Design','Challenge','Stiffness'].includes(k)){
+  f.dataset.family=contextVersion;f.contentWindow.postMessage({kind:'family',family:contextFamily},'*')
+ }
+}
+function loadFamily(key){setFamily(key);go('/tools/Lab3D');toast(families[key]+' loaded · Planner, runbook and fault test linked')}
 function ready(name){
  const f=frames.get(name)
  if(!f?.dataset.ready)return
- send(name,'active',name===active)
+ send(name,'active',name===active);send(name,'theme',theme);configure(name);f.contentWindow.postMessage({kind:'demo',value:demo},'*')
  if(pending?.name===name){f.contentWindow.postMessage(pending.data,'*');pending=null}
- if(restore&&name==='Live'){send(name,'restore',restore);restore=null}
+ if(restore?.module===name){send(name,'restore',restore.state);restore=null}
 }
 async function openTool(name){
  const root=$('tools');snapshot=false;
  if(!root.querySelector('#toolhead'))root.innerHTML='<div id="toolhead"></div>'
  $('toolhead').innerHTML=head(instruments[name][0],'',link('/tools',Layers,'All tools')+bare('expand',Maximize,'Expand tool')+btn('capture',Save,'Save snapshot','primary'))
- $('capture').onclick=()=>{snapshot=true;send(name,'read')}
+ $('capture').onclick=()=>{if(!frames.get(name)?.dataset.ready)return toast('Loading instrument…');snapshot=true;send(name,'read')}
  $('expand').onclick=()=>frames.get(name)?.requestFullscreen()
  let frame=frames.get(name)
  if(!frame){
   const [source,bridge]=await Promise.all(['/instruments/'+name+'.html','/bridge.js'].map(u=>fetch(u).then(r=>r.text())))
   if(active!==name)return
   frame=document.createElement('iframe');frame.title=instruments[name][0];frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals')
-  frame.allow='fullscreen';frame.referrerPolicy='no-referrer'
+  if(['Lab3D','Logger'].includes(name))frame.removeAttribute('sandbox')
+  frame.allow=name==='Logger'?'fullscreen; camera; serial; bluetooth':'fullscreen';frame.referrerPolicy='no-referrer'
   frame.onload=()=>{frame.dataset.ready=1;ready(name)}
-  frames.set(name,frame);frame.srcdoc=source.replace(/<script(?=[ >])/i,()=>'<script>'+bridge+'</script><script');root.append(frame)
+  frames.set(name,frame);if(['Lab3D','Logger'].includes(name))frame.src='/instruments/'+name+'.html';else frame.srcdoc=source.replace(/<script(?=[ >])/i,()=>'<script>'+bridge+'</script><script');root.append(frame)
  }else ready(name)
 }
 window.addEventListener('message',e=>{
- if(!active||e.source!==frames.get(active)?.contentWindow||!e.data)return
+ if(!e.data)return
+ if(e.data.kind==='labTrace'&&e.source===frames.get('Lab3D')?.contentWindow&&active==='Logger'){frames.get('Logger').contentWindow.postMessage(e.data,'*');return}
+ if(!active||e.source!==frames.get(active)?.contentWindow)return
  const a=e.data
+ if(a.kind==='pressF')present()
+ if(a.kind==='palette')$('find').click()
+ if(a.kind==='loadFamily'&&Object.hasOwn(families,a.family))loadFamily(a.family)
+ if(a.kind==='navigate'&&Object.hasOwn(instruments,a.tool))go('/tools/'+a.tool)
+ if(active==='Actuator'&&a.kind==='schedule'){setFamily('capsule');transfer('Lab3D',a)}
+ if(active==='Lab3D'&&a.kind==='virtualTrack')transfer('Tracker',a)
+ if(active==='Logger'&&a.kind==='requestLab'){
+  if(frames.get('Lab3D'))frames.get('Lab3D').contentWindow.postMessage(a,'*')
+  else frames.get('Logger').contentWindow.postMessage({kind:'labTrace',samples:[]},'*')
+ }
  if(snapshot&&a.kind==='record'&&a.value?.settings){
+  if(active==='Lab3D'&&!a.value?.frames?.length){snapshot=false;toast('Wait for the first simulation frame.');return}
   snapshot=false;save('snapshot',instruments[active][0],{module:active,state:a.value});return
  }
  if(active==='Challenge'&&a.kind==='openTracker')go('/tools/Tracker')
+ if(active==='Tracker'&&a.kind==='cameraLink'&&e.ports.length){
+  const port=e.ports[0],lab=frames.get('Lab3D')
+  if(lab?.dataset.ready)lab.contentWindow.postMessage({kind:'cameraLink'},'*',[port])
+  else port.postMessage({done:true,reason:'Open a trial in the 3D lab first.'})
+ }
  if(active==='Tracker'&&a.kind==='replay')transfer('Challenge',a)
- if(['Tracker','Data'].includes(active)&&a.kind==='tracks')transfer('Bench',{...a,video:active==='Tracker'})
+ if(['Tracker','Data','Logger'].includes(active)&&a.kind==='tracks')transfer('Bench',{...a,video:active==='Tracker',custom:active==='Logger'})
  if(active==='Feed'&&a.kind==='paper')save('paper',a.title,{url:a.url})
 })
 let designSettings={...initial}
 function designPage(){
  let counter=0,delay,result,choice
  $page.innerHTML=head('Design search','Find a lower-field design that keeps up as conditions vary.',btn('logic',BookOpen,'Method')+btn('log',Save,'Save search','primary'))+
- '<div class="lab"><div class="stack"><div class="panel pad"><div class="between"><h2 id="decision">Searching geometries…</h2><span class="tag" id="found"></span></div><div id="bounds"></div><div class="actions split">'+btn('apply',Box,'Open in simulator','primary')+btn('savePoint',Save,'Save as run')+'</div></div><div class="panel pad chartcard"><div class="between"><h2>Best speed at each field</h2>'+bare('csv',Download,'Export candidate CSV')+'</div><div class="legend" style="margin-top:10px"><span><i style="background:#345bef"></i>Nominal</span><span><i style="background:#059e83"></i>Worst case</span><span><i style="background:#d88027"></i>Target</span></div><div id="chart"></div><div class="desc" id="explain"></div></div><div class="panel pad"><h2>Baseline conditions</h2><p class="desc">Viscosity '+params.viscosity+' mPa·s · Opposing flow '+params.flow+' µm/s. Edit these in the <a href="/">simulator</a>. Highlighted candidates use the same environment.</p></div></div>'+
+ '<div class="lab"><div class="stack"><div class="panel pad"><div class="between"><h2 id="decision">Searching geometries…</h2><span class="tag" id="found"></span></div><div id="bounds"></div><div class="actions split">'+btn('apply',Box,'Open in simulator','primary')+btn('savePoint',Save,'Save as run')+'</div></div><div class="panel pad chartcard"><div class="between"><h2>Best speed at each field</h2>'+bare('csv',Download,'Export candidate CSV')+'</div><div class="legend" style="margin-top:10px"><span><i style="background:#345bef"></i>Nominal</span><span><i style="background:#059e83"></i>Worst case</span><span><i style="background:#d88027"></i>Target</span></div><div id="chart"></div><div class="desc" id="explain"></div></div><div class="panel pad"><h2>Baseline conditions</h2><p class="desc">Viscosity '+params.viscosity+' mPa·s · Opposing flow '+params.flow+' µm/s. Edit these in the <a href="/simulator">simulator</a>. Highlighted candidates use the same environment.</p></div></div>'+
  '<div class="panel params"><div class="between"><h2>Requirements</h2>'+bare('reset',RotateCcw,'Reset requirements')+'</div><div id="limits" class="split"></div><small>Each uncertainty is a symmetric range around the baseline. Worst case combines the lowest field, highest viscosity and strongest opposing flow.</small></div></div><div class="stack" style="margin-top:18px"><h2>Candidate designs</h2><div id="candidates"></div></div>'
  const buttons=['log','csv','apply','savePoint']
  function pick(row){
@@ -423,7 +498,7 @@ function designPage(){
   },140)
  }
  $('limits').replaceChildren(...Object.keys(limits).map(k=>slider(k,designSettings,refresh,limits)))
- $('apply').onclick=()=>{params={...choice.settings};go('/')}
+ $('apply').onclick=()=>{params={...choice.settings};go('/simulator')}
  $('savePoint').onclick=()=>save('run','Design · '+choice.settings.field+' mT · '+choice.settings.frequency+' Hz',{settings:choice.settings},'Modelled worst case '+fmt(choice.lower,2)+' µm/s under '+JSON.stringify(result.options))
  $('log').onclick=()=>save('design','Search · '+designSettings.target+' µm/s target',{settings:params,options:designSettings})
  $('csv').onclick=()=>download('designs.csv',['field_mT,frequency_hz,turns,pitch_um,radius_um,axial_length_um,nominal_um_s,worst_um_s,worst_stepout_hz',...result.frontier.map(p=>[p.settings.field,p.settings.frequency,p.settings.turns,p.settings.pitch,p.settings.radius,p.length,p.nominal,p.lower,p.worstStepout].join(','))].join('\n'))

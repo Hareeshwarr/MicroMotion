@@ -54,4 +54,14 @@ for(let id of ['span','noise','k','index'])$(id).onchange=update;
 $('time').oninput=draw;
 $('csv').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[Object.keys(summary[0]),...summary.map(x=>Object.values(x))].join('\n')]));a.download='fault-study.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 window.snapshot=()=>({settings:{segment:+$('index').value+1,seconds:dur(),noise_um:noise(),frames:frames()},results:lookup(),source:'Published tracks with simulated stops, freezes and reference camera'});update()
+
+const studyState=window.snapshot;
+window.snapshot=()=>{const v=studyState();Object.assign(v.settings,{reveal,time:+$('time').value});return v};
+window.restore=r=>{
+ const s=r?.settings;if(!s||!windows[s.segment-1])return;
+ for(const [id,n] of [['span',s.seconds],['noise',s.noise_um],['k',s.frames]]){
+ const opt=[...$(id).options].find(o=>+o.value===+n);if(opt)$(id).value=opt.value
+ }
+ $('index').value=s.segment-1;reveal=!!s.reveal;update();if(Number.isFinite(s.time))$('time').value=s.time;draw()
+};
 </script></html>

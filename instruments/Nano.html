@@ -96,4 +96,10 @@ $('export').onclick=()=>{
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='paired-endpoints.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 };
 generate();if(!running)frame=M;update();requestAnimationFrame(tick);window.onresize=render;
+
+window.snapshot=()=>({source:'Paired simulations of ideal spheres with prescribed drift',settings:{radius_nm:radius,speed_um_s:v,seed,frame:Math.round(frame)},results:{diffusion_um2_s:D,rms_5s_um:Math.sqrt(20*D),travel_5s_um:5*v,ratio_5s:5*v/Math.sqrt(20*D)}});
+window.restore=r=>{
+ const s=r?.settings;if(!s||![10,100,1000].includes(s.radius_nm)||!Number.isSafeInteger(s.seed)||![s.speed_um_s,s.frame].every(Number.isFinite))return;
+ running=false;radius=s.radius_nm;seed=s.seed;frame=Math.max(0,Math.min(M,Math.round(s.frame)));$('velocity').value=s.speed_um_s;generate();update()
+};
 </script></html>

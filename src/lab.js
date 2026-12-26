@@ -1,0 +1,214 @@
+import {setup} from './stage.js'
+import {Camera,compact,csv,graph,fmt} from './telemetry.ts'
+import {families,faults} from './home.js'
+const $=id=>document.getElementById(id),post=data=>{if(window!==parent)parent.postMessage(data,'*')}
+const options=(id,obj)=>$(id).replaceChildren(...Object.entries(obj).map(([k,v])=>new Option(v,k)))
+const spec={
+ frequency:['Drive frequency',0,100,.1,'Hz'],amplitude:['Drive multiplier',0,2,.05,'×'],friction:['Friction',0,1,.01,''],stiffness:['Elastic modulus',1,100,1,'kPa'],damping:['Damping ratio',0,1,.01,''],pressure:['Pressure',0,20,.1,'kPa'],wave:['Wave frequency',0,3,.05,'Hz'],phase:['Phase lag',0,180,1,'°'],duty:['Duty cycle',0,1,.01,''],viscosity:['Viscosity',.5,20,.1,'mPa·s'],field:['Field strength',0,20,.1,'mT'],flow:['Opposing flow',-100,150,1,'µm/s']
+}
+const keys=f=>f==='capsule'?['frequency','amplitude','friction','stiffness','damping','pressure','wave','phase','duty']:f==='gripper'?['frequency','amplitude','friction']:f==='soft'?['frequency','amplitude','viscosity','stiffness','damping']:f==='magnetic'?['frequency','field','viscosity','flow']:['frequency','amplitude','viscosity','flow']
+const span={capsule:540,magnetic:4,soft:25,acoustic:2,light:2,biohybrid:2,janus:2,electric:2,gripper:4}
+const methods={capsule:'Rapier rigid shell with an axial internal mass, compliant end stop, velocity-dependent friction and eight radial XPBD chamber constraints. This is a reduced model of a test channel.',soft:'Single bending mode under a periodic drive, with viscous damping.',gripper:'Two constrained opposing jaws closing around a rigid sphere.',magnetic:'Magnetic torque against viscous drag with an overdamped phase and thermal diffusion.',acoustic:'Standing-wave radiation force with a sinusoidal spatial gradient.',light:'Prescribed photothermal drift and Brownian diffusion.',electric:'Electrokinetic drift and a nonuniform-field gradient.',biohybrid:'Abstract swimming with decaying propulsion and rotational diffusion.',janus:'Propulsion decays with available fuel in a Brownian particle model.'}
+function defaults(family){return {family,seed:8388,frequency:family==='capsule'?22:family==='magnetic'?18:1.5,amplitude:1,friction:.23,stiffness:24,damping:.45,pressure:10,wave:.65,phase:60,duty:.55,viscosity:2.5,field:6,flow:12}}
+let p=defaults('capsule'),variant='friction',alternate=.52,ab=false,opts={grid:true,cut:true,arrows:false,cloud:false,coupling:3}
+let frames=[],events=[],index=0,stage,ready=false,paused=false,active=true,archive=false,dirty=true,awaited=false,cam,armed=null
+let worker=null,resetPending=0,elapsed=0,last=0,prev=0,rate=0,restorePending=null
+function controls(k,s,change){
+ const [name,min,max,step,unit]=spec[k]
+ const label=document.createElement('label');label.className='slider'
+ label.innerHTML='<span class="between">'+name+'<output></output></span><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+s+'">'
+ const input=label.querySelector('input'),output=label.querySelector('output')
+ const update=()=>output.textContent=input.value+' '+unit
+ update();input.oninput=update;input.onchange=()=>change(+input.value)
+ return label
+}
+function alternative(){
+ $('variant').hidden=!ab;$('compare').value=variant
+ $('alternative').replaceChildren(controls(variant,alternate,v=>{alternate=v;reset()}))
+}
+function ui(){
+ $('familyName').textContent=families[p.family];$('method').textContent=methods[p.family]
+ $('seed').value=p.seed;$('family').value=p.family;$('ab').checked=ab;$('cloud').checked=opts.cloud
+ $('coupling').value=opts.coupling??3;$('gainValue').textContent=$('coupling').value;$('collective').hidden=!opts.cloud
+ $('inputs').replaceChildren(...keys(p.family).map(k=>controls(k,p[k],v=>{p[k]=v;reset()})))
+ if(['soft','magnetic'].includes(p.family)){
+  const m=document.createElement('select');m.setAttribute('aria-label','Motion type')
+  const o=p.family==='magnetic'?[['Helical',''],['Rolling','rolling']]:[['Tethered',''],['Free','free']]
+  m.replaceChildren(...o.map(pair=>new Option(...pair)));m.value=p.mode||'';m.onchange=()=>{p.mode=m.value;reset()};$('inputs').prepend(m)
+ }
+ options('compare',Object.fromEntries(keys(p.family).map(k=>[k,'B · '+spec[k][0]])))
+ alternative()
+ for(let k of ['cut','arrows','grid'])$(k).classList.toggle('on',opts[k])
+ for(let b of $('faults').children)b.disabled=(b.dataset.key==='spasm'&&p.family!=='capsule')||(b.dataset.key==='friction'&&!['capsule','gripper'].includes(p.family))
+ document.body.classList.toggle('split',ab)
+}
+function family(f,params={}){
+ p={...defaults(Object.hasOwn(families,f)?f:'capsule'),...params};ab=false;variant=p.family==='capsule'?'friction':'frequency';alternate=variant==='friction'?.52:p.frequency*1.5
+ ui();reset()
+}
+function reset(){
+ archive=false;paused=false;frames=[];events=[];index=0;elapsed=0;dirty=true;cam=new Camera($('camera'));$('event').textContent='';$('track').disabled=true
+ stage?.build(p);if(!ready)return
+ resetPending++;awaited=true
+ worker.postMessage({type:'reset',a:p,b:ab?{...p,[variant]:alternate}:null})
+}
+function emitFault(key){
+ if(!Object.hasOwn(faults,key))return
+ if(!ready||!frames.length){armed=key;return}
+ if(archive||frames.at(-1).t>=12){armed=key;reset();return}
+ if($('faults').querySelector('[data-key="'+key+'"]')?.disabled){$('event').textContent='Choose a compatible family first.';return}
+ events.push({key,t:frames.at(-1).t+(awaited?.02:0)})
+ worker.postMessage({type:'fault',key,side:'both',duration:1.5});paused=false;index=frames.length-1;dirty=true
+}
+function handle({data:d}){
+ if(d.type==='ready'){ready=true;if(!archive)reset();return}
+ if(d.type==='error'){$('event').textContent=d.message;paused=true;return}
+ if(d.t===0)resetPending=Math.max(0,resetPending-1)
+ if(resetPending>0||archive)return
+ awaited=false
+ if(d.t>12.001)return
+ cam.sample(d,span[p.family]);frames.push(d)
+ if(!paused||frames.length===1)index=frames.length-1
+ if(d.t>=12){paused=true;index=frames.length-1}
+ else if(!paused&&active&&elapsed>=20&&d.t>0){elapsed-=20;awaited=true;worker.postMessage({type:'step',n:100})}
+ if(armed){let key=armed;armed=null;emitFault(key)}
+ dirty=true
+}
+function display(){
+ const f=frames[index];if(!f||!stage)return
+ const a=f.a,micro=span[p.family]===2||span[p.family]===4&&p.family==='magnetic',k=micro?1000:1,unit=micro?'µm':'mm'
+ $('state').textContent=archive?'Replay':paused?'Paused':'Simulated'
+ $('distance').textContent='A  '+fmt(a.x*k)+' '+unit
+ $('velocity').textContent=fmt(a.v*k)+' '+unit+'/s'
+ $('clock').textContent=fmt(f.t,2)+' / '+fmt(frames.at(-1).t,2)+' s'
+ $('play').textContent=paused?(index===frames.length-1&&(archive||f.t>=12)?'Replay':'Play'):'Pause'
+ $('seek').max=frames.length-1;$('seek').value=index;$('track').disabled=index<1
+ const base=frames[index-5]
+ const stale=base&&f.measurement!=null&&base.measurement===f.measurement&&Math.abs(a.x-base.a.x)>span[p.family]/288
+ $('event').textContent=[...a.faults.map(x=>faults[x]),stale?'Check held marker against model':f.measurement==null?'No marker detected':''].filter(Boolean).join(' · ')
+ if(f.b)$('bLabel').textContent='B  '+fmt(f.b.x*k)+' '+unit
+ if(paused||index!==frames.length-1||archive)cam.sample(f,span[p.family],true)
+ $('diag').replaceChildren(...[['Re',a.re],['Pe',a.pe],['Mason',a.mason],['Substeps',a.hz,' Hz'],['Residual',a.residual,' mm'],['Work',a.energy,' µJ'],['Contact force',a.force,' mN'],['FPS',rate]].map(([name,val,unit=''])=>{let box=document.createElement('div');box.textContent=name;const b=document.createElement('b');b.textContent=fmt(val,4)+unit;box.append(b);return box}))
+ $('engine').textContent=a.engine+' · Simulated'
+ graph($('scope'),frames,index,$('channel').value,events)
+}
+function tick(ms){
+ requestAnimationFrame(tick)
+ if(!active||!stage||!frames.length){last=ms;return}
+ const dt=Math.min(100,ms-last);last=ms
+ if(!paused){
+  elapsed=Math.min(80,elapsed+dt*+$('speed').value)
+  if(elapsed>=20){
+   if(index<frames.length-1){index++;elapsed-=20;dirty=true}
+   else if(archive||frames.at(-1).t>=12){paused=true;dirty=true}
+   else if(!awaited){awaited=true;elapsed-=20;worker.postMessage({type:'step',n:100})}
+  }
+ }
+ if(dirty){display();dirty=false}
+ stage.draw(frames[index],opts)
+ counter++;if(ms-prev>=1000){rate=Math.round(counter*1000/(ms-prev));$('fps').textContent=rate+' fps';prev=ms;counter=0}
+}
+let counter=0
+function scrub(n){paused=true;index=Math.max(0,Math.min(n,frames.length-1));dirty=true}
+options('family',families)
+$('speed').value='1'
+options('quickFault',{'':'Inject fault',...faults})
+$('quickFault').onchange=e=>{if(e.target.value)emitFault(e.target.value);e.target.value=''}
+$('family').onchange=e=>family(e.target.value)
+$('default').onclick=()=>family(p.family)
+$('seed').onchange=e=>{p.seed=Math.max(1,Math.min(2147483646,Math.trunc(+e.target.value||8388)));ui();reset()}
+$('ab').onchange=e=>{ab=e.target.checked;ui();reset()}
+$('compare').onchange=e=>{variant=e.target.value;const [,min,max]=spec[variant];alternate=+(min+.68*(max-min)).toFixed(2);alternative();reset()}
+$('restart').onclick=reset
+$('play').onclick=()=>{if(paused&&index===frames.length-1&&(archive||frames[index]?.t>=12))index=0;paused=!paused;dirty=true}
+$('seek').oninput=e=>scrub(+e.target.value);$('latest').onclick=()=>scrub(frames.length-1)
+$('channel').onchange=()=>dirty=true
+$('home').onclick=()=>stage?.reset()
+for(let k of ['cut','grid','arrows'])$(k).onclick=()=>{$(k).classList.toggle('on',opts[k]=!opts[k])}
+$('cloud').onchange=e=>{$('collective').hidden=!(opts.cloud=e.target.checked)}
+$('coupling').oninput=e=>$('gainValue').textContent=e.target.value
+$('coupling').onchange=e=>{opts.coupling=+e.target.value}
+for(let [key,title] of Object.entries(faults)){
+ let b=document.createElement('button');b.textContent=title;b.dataset.key=key;b.onclick=()=>{emitFault(key);$('stage').click()};$('faults').append(b)
+}
+for(const k of ['stage','editor','triggers'])$(k).onclick=()=>{
+ document.body.classList.toggle('config',k!=='stage')
+ for(let x of ['stage','editor','triggers'])$(x).classList.toggle('on',k===x)
+ $('inspector').scrollTop=k==='triggers'?$('faultBox').offsetTop-$('inspector').offsetTop:0
+}
+$('mesh').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;e.target.value=''
+ try{await stage.loadMesh(file);$('notes').textContent=file.name+' · display only, reload separately on reopen.';$('clear').hidden=false}
+ catch(err){$('notes').textContent=err.message}
+}
+$('clear').onclick=()=>{stage?.loadMesh(null);$('clear').hidden=true;$('notes').textContent='Overlay removed.'}
+for(const id of ['vertical','horizontal']){
+ let bar=$(id);bar.onpointerdown=e=>bar.setPointerCapture(e.pointerId)
+ bar.onpointermove=e=>{if(!bar.hasPointerCapture(e.pointerId))return
+ const vert=id==='vertical';document.documentElement.style.setProperty(vert?'--right':'--bottom',(vert?Math.max(250,Math.min(innerWidth*.55,innerWidth-e.clientX)):Math.max(155,Math.min(innerHeight*.65,innerHeight-e.clientY)))+'px');dirty=true}
+}
+window.onresize=()=>dirty=true
+$('track').onclick=()=>{paused=true;dirty=true;post({kind:'virtualTrack',synthetic:true,trace:frames.slice(0,index+1).map(d=>({t:d.t,p:d.measurement??null}))})}
+$('export').onclick=()=>{const a=document.createElement('a');a.download=p.family+'-trial.csv';a.href=URL.createObjectURL(new Blob([csv(frames)],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+window.snapshot=()=>{
+ let image=null;try{if(frames[index])stage?.draw(frames[index],opts);image=stage?.shot()}catch{}
+ const f=frames[index]
+ return {source:'Simulated · 50 Hz replay',settings:{params:p,ab,variant,alternate,opts,index,channel:$('channel').value},results:{time_s:f?.t,position_mm:f?.a.x,work_uJ:f?.a.energy,engine:f?.a.engine,ensemble_R:opts.cloud?stage?.order():undefined},events,frames:compact(frames),image}
+}
+window.restore=s=>{
+ if(!s?.frames?.length||!s.settings?.params||!Object.hasOwn(families,s.settings.params.family))return
+ archive=true;paused=true;awaited=false
+ ;({params:p,ab,variant,alternate,opts,index}=s.settings)
+ frames=s.frames;events=s.events||[];index=Math.max(0,Math.min(index||0,frames.length-1))
+ $('channel').value=s.settings.channel||'x';ui();stage?.build(p);dirty=true
+}
+// A dedicated message port carries transferable RGBA pixels only on request.
+// Replay already recorded frames, then continue stepping an unfinished trial.
+let endStream=()=>{}
+function streamCamera(port){
+ endStream()
+ const cv=document.createElement('canvas');cv.width=320;cv.height=170
+ const sampler=new Camera(cv),context=cv.getContext('2d',{willReadFrequently:true})
+ const source=frames,width=span[p.family]
+ let cursor=0,timer,closed=false
+ endStream=reason=>{
+  if(closed)return
+  closed=true;clearTimeout(timer);port.postMessage({done:true,reason});port.close()
+ }
+ function next(){
+  if(closed)return
+  if(active||frames!==source||!frames.length)return endStream('Trial changed.')
+  const f=source[cursor]
+  if(f){
+   sampler.sample(f,width,true)
+   const buffer=context.getImageData(0,0,320,170).data.slice().buffer
+   port.postMessage({buffer,t:f.t,width},[buffer])
+   if(f.t>=12||archive&&cursor>=source.length-1)return endStream()
+   cursor++
+  }else if(archive)return endStream()
+  if(cursor>=source.length&&!archive&&!awaited){awaited=true;worker.postMessage({type:'step',n:100})}
+  timer=setTimeout(next,f?20:8)
+ }
+ port.onmessage=()=>endStream()
+ next()
+}
+addEventListener('message',e=>{
+ if(e.source!==parent)return
+ const a=e.data
+ if(a?.studio&&a.action==='active'){active=a.value;dirty=true;if(active)endStream()}
+ if(a?.kind==='cameraLink'&&e.ports.length)streamCamera(e.ports[0])
+ if(a?.kind==='family')family(a.family)
+ if(a?.kind==='schedule'){const s=a.settings;family('capsule',{wave:s.frequency,phase:s.phase,pressure:s.pressure,duty:s.duty})}
+ if(a?.kind==='fault')emitFault(a.key)
+ if(a?.kind==='requestLab')post({kind:'labTrace',samples:frames.map(({t,a})=>({t,x:a.x,acc:a.acc,force:a.force}))})
+ if(a?.kind==='demo'){document.body.classList.toggle('demo',a.value);$('stage').click()}
+})
+ui();cam=new Camera($('camera'));requestAnimationFrame(tick)
+async function boot(){
+ try{
+  worker=new Worker('/physics.js')
+  worker.onmessage=handle;worker.onerror=e=>$('event').textContent='Solver unavailable. Reload the page.'
+  stage=await setup();stage.build(p);dirty=true
+ }catch(e){$('event').textContent=e.message}
+}
+boot()

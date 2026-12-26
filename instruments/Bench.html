@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{margin:0;background:#eef4f5;color:#112e3d;font:15px/1.5 Arial,sans-serif;font-variant-numeric:tabular-nums}main,.top{max-width:1450px;margin:auto;padding:0 4vw}header{background:#0d2b3c;color:white}.top,.flex,.tools,.keys{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.top,.flex{justify-content:space-between}.top{padding-block:15px}.top strong{font-size:20px;letter-spacing:-.6px}.top span,.tag{font-weight:bold;font-size:11px;letter-spacing:1.4px;text-transform:uppercase}.top span{color:#8eecdb}h1,h2,p{margin:0}h1{font-size:clamp(26px,2.65vw,40px);line-height:1.15;letter-spacing:-1px;margin:24px 0 8px}h2{font-size:18px;letter-spacing:-.35px}p,small{color:#4b6574}small{font-size:13px}button,select,input{font:600 14px Arial;padding:10px;border:1px solid #ccdadd;border-radius:7px;background:white;color:#14384c;max-width:100%}button,select{cursor:pointer}button:hover{background:#e0f1ed}.primary{background:#00786a;color:white;border-color:#00786a}.primary:hover{background:#005f56}.drop{border:1.5px dashed #87a7b3;padding:14px 18px;border-radius:12px;background:#f9fbfc;margin:18px 0}.drop.over{background:#d4efe9}.card{padding:19px;background:white;border:1px solid #d8e3e6;border-radius:15px;margin-bottom:16px;min-width:0}.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(305px,1fr);gap:16px}.stats{display:flex;gap:23px;align-items:center;flex-wrap:wrap}.stats b{font-size:20px;margin-right:5px}#source{color:#006e63;font-weight:bold;max-width:100%;overflow-wrap:anywhere}.strip{padding:2px 0 14px}.keys{font-size:13px;color:#455d69;gap:18px;margin-top:10px}.keys span{overflow-wrap:anywhere}.keys i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.chart{position:relative;margin-top:14px;height:278px}canvas{width:100%;height:100%;display:block}#tooltip{position:absolute;display:none;pointer-events:none;background:#0c2c3e;color:white;padding:5px 8px;font-size:12px;border-radius:4px}#inspect{font-size:30px;font-weight:bold;letter-spacing:-.8px;color:#00796b;margin:12px 0 4px}.notice{border-left:3px solid #00786a;padding:11px 14px;background:#e9f7f3;margin:14px 0;color:#124e47;overflow-wrap:anywhere}.warn{background:#fff2df;color:#844512;border-color:#d57425}#error{display:none}.flag{color:#91440e;font-weight:bold}input[type=number]{width:76px}.scroll{overflow:auto;max-height:320px}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap}td,th{border-bottom:1px solid #dfebed;padding:10px 8px}th{position:sticky;top:0;background:white;color:#546c79;font-weight:500}td:first-child,th:first-child{text-align:left}tr:last-child td{border:0}td button{border:0;padding:3px;color:#006a60}.active td{background:#f1f9f7}.tiny{font-size:13px}#details{margin-bottom:7px}summary{font-weight:bold;cursor:pointer}details p{margin:9px 0;max-width:92ch}#run{max-width:57%}.split{border-top:1px solid #dae5e9;margin-top:14px;padding-top:13px}#comparison{margin:8px 0 4px}code{overflow-wrap:anywhere}#normal{accent-color:#00786a}label{font-size:14px}#loaded{overflow-wrap:anywhere}
 @media(max-width:840px){.grid{display:block}.chart{height:255px}.card{padding:14px}.stats{gap:15px}.drop{padding:12px}.tools{gap:6px}.top{gap:2px}button,select{font-size:13px;padding:9px}#run{max-width:100%}}
 </style>
-<header><div class="top"><strong>Bench analysis</strong><span>Local processing · No uploads</span></div></header>
+<header><div class="top"><strong>Bench analysis</strong><span>Local analysis · Saving includes position data</span></div></header>
 <main><h1>How repeatable is each setting?</h1><p>Inspect trajectories, compare final displacement and check suspicious readings before drawing conclusions.</p>
 <div class="drop flex" id="drop"><div><strong>Drop one or more trajectory CSVs</strong><br><small>Each import replaces the current dataset. Up to 8 MB total.</small></div><div class="tools"><button id="template">Template ↓</button><button id="example">Load example</button><button id="choose" class="primary">Choose CSV files</button><input type="file" id="files" accept=".csv,text/csv" multiple hidden></div></div>
 <details class="card"><summary>Record positions manually</summary>
@@ -31,7 +31,7 @@
 <p>Capsule Lab trajectory exports use <code>trial,hz,amplitude_mN,mu,bumper_N_m,time_s,position_mm</code> plus optional columns. The setting groups frequency, force, bumper and nominal friction recovered from trial 1. These are parameter variations. Their spread describes a sensitivity study. Confidence intervals are suppressed for model groups.</p>
 <p>Files must use UTF-8 comma-separated fields and a decimal point. Quoted single-line fields are supported. Missing or nonnumeric required values, decreasing or repeated timestamps and fewer than two samples per trajectory cause rejection. Time gaps over 1.5 times the median step, flat triples, unequal durations and unusually distant endpoints prompt review. A distant endpoint lies more than three scaled median absolute deviations from the group median, with at least five trials. When median absolute deviation is zero, the endpoint check is skipped.</p>
 <p>Net displacement equals final minus initial position. Relative timestamps align the traces. The standard deviation uses n − 1. The two-sided 95% interval is mean ± t × SD / √n, with n − 1 degrees of freedom. Critical values are rounded and conservative above 30 degrees of freedom. Missing intervals are shown as dashes. No correction is made for repeated comparisons. Synthetic readings illustrate the calculation only.</p>
-<p>Up to 100,000 samples, 250 runs and 16 settings are supported. The plot may reduce points for display. Statistics always use all valid rows. Results are for exploratory analysis only. No files leave your browser.</p></details>
+<p>Up to 100,000 samples, 250 runs and 16 settings are supported. The plot may reduce points for display. Statistics always use all valid rows. Results are for exploratory analysis only. Saving a snapshot includes timestamps and positions when the record fits, plus a summary. Keep your source CSV. Extra columns and video are excluded.</p></details>
 </main>
 <script>
 const $=id=>document.getElementById(id),example="setting,trial,second,position_mm\nA,1,0,0\nA,1,1,2\nA,1,2,4\nA,1,3,6\nA,1,4,8\nA,1,5,10\nA,2,0,0\nA,2,1,2\nA,2,2,4\nA,2,3,7\nA,2,4,9\nA,2,5,11\nA,3,0,0\nA,3,1,2\nA,3,2,5\nA,3,3,6\nA,3,4,8\nA,3,5,10\nA,4,0,0\nA,4,1,1\nA,4,2,3\nA,4,3,6\nA,4,4,7\nA,4,5,9\nA,5,0,0\nA,5,1,2\nA,5,2,3\nA,5,3,5\nA,5,4,8\nA,5,5,10\nB,1,0,0\nB,1,1,2\nB,1,2,5\nB,1,3,7\nB,1,4,10\nB,1,5,12\nB,2,0,0\nB,2,1,3\nB,2,2,6\nB,2,3,8\nB,2,4,11\nB,2,5,13\nB,3,0,0\nB,3,1,2\nB,3,2,4\nB,3,3,4\nB,3,4,4\nB,3,5,4\nB,4,0,0\nB,4,1,3\nB,4,2,5\nB,4,3,8\nB,4,4,10\nB,4,5,12\nB,5,0,0\nB,5,1,3\nB,5,2,6\nB,5,3,9\nB,5,4,12\nB,5,5,14",colors=['#008273','#5461bc','#bf5b19','#843889','#4b7640','#a3334e','#246aa3','#7a5429'];
@@ -67,6 +67,7 @@ function parse(files){
  const key=setting+'|'+trial;
  if(!bag.has(key))bag.set(key,{setting,trial,fi,mu,model,pts:[]});
  const r=bag.get(key);
+ if(r.mu!==mu)fail('Friction must remain constant within each trajectory.');
  if(r.fi!==fi)fail('Duplicate trial across files. Rename repeated trial IDs.');
  if(r.pts.length&&t<=r.pts.at(-1).t)fail('Time must strictly increase in each trial.');
  r.pts.push({t,y});
@@ -79,7 +80,7 @@ function parse(files){
  for(let r of result){
  if(r.pts.length<2)throw Error('Each trial needs two or more samples.');
  r.start=r.pts[0].y;r.net=r.pts.at(-1).y-r.start;r.duration=r.pts.at(-1).t-r.pts[0].t;
- const origin=r.pts[0].t;r.pts.forEach(p=>p.t-=origin);
+ const origin=r.origin=r.pts[0].t;r.pts.forEach(p=>p.t-=origin);
  let steps=r.pts.slice(1).map((p,i)=>p.t-r.pts[i].t),step=med(steps);r.gap=steps.some(x=>x>1.5*step)
  }
  return result
@@ -155,12 +156,35 @@ $('example').onclick=()=>{sequence++;load([example])};
 $('log').onclick=e=>{if(e.target.dataset.index!=null){idx=+e.target.dataset.index;inspect();$('plot').scrollIntoView({block:'center'})}};
 $('run').onchange=()=>{idx=+$('run').value;inspect()};$('normal').onchange=plot;$('eps').oninput=()=>{analyse();inspect()};
 window.addEventListener('message',e=>{if(e.source!==parent||e.data?.kind!=='tracks'||typeof e.data.csv!=='string')return;
- try{sequence++;load([e.data.csv],e.data.custom?'Inspect the uploaded trajectory':e.data.video?'Check video calibration, confidence and timestamps':'Signed horizontal displacement only · compare tracks over matching durations');$('source').textContent=e.data.custom?'Workspace trajectory · X displacement':e.data.video?'Tracker export · user video or test fixture':'Sontakke · published microswimmer tracks · CC0'}
+ try{sequence++;load([e.data.csv],e.data.custom?'Inspect the uploaded trajectory':e.data.video?'Check video calibration, confidence and timestamps':'Signed horizontal displacement only · compare tracks over matching durations');$('source').textContent=e.data.custom?'Workspace trajectory · X displacement':e.data.video?(runs[0].setting==='Lab3D'?'Lab3D · synthetic trajectory':runs[0].setting==='SyntheticVideo'?'Synthetic tracker fixture':'Tracker · local video trace'):'Sontakke · published microswimmer tracks · CC0'}
  catch(err){$('error').textContent=err.message;$('error').style.display='block'}})
 function save(name,text){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 $('template').onclick=()=>save('synthetic-template',example);
 $('download').onclick=()=>save('setting-summary',['setting,n,mean_mm,median_mm,sd_mm,range_mm,ci95_lower_mm,ci95_upper_mm,review_count',...summary.map(a=>a.join(','))].join('\n'));
 $('logs').onclick=()=>save('trial-review',['setting,trial,mu,samples,duration_s,net_mm,status',...records.map(a=>a.join(','))].join('\n'));
+
+window.snapshot=()=>{
+ const inputs=runs.map(r=>({setting:r.setting,trial:r.trial,mu:r.mu,model:r.model,start:r.origin,times:r.pts.map(z=>z.t),positions:r.pts.map(z=>z.y)}));
+ const data=new TextEncoder().encode(JSON.stringify(inputs)).length<740000?inputs:null;
+ return {source:$('source').textContent,settings:{zero:$('normal').checked,tolerance:+$('eps').value,trial:idx},results:{columns:['setting','n','mean_mm','median_mm','sd_mm','range_mm','lower_mm','upper_mm','flagged'],groups:summary,selected:records[idx]},
+ data,scope:data?'Analysis snapshot includes timestamped positions only. Unsaved manual edits and other CSV columns are excluded.':'Summary only. Reimport the original CSV for this large record.'}
+};
+window.restore=record=>{
+ const a=record?.data,s=record?.settings;
+ const reject=msg=>{$('error').style.display='block';$('error').textContent=msg+' Current analysis unchanged.'};
+ if(!s||!Array.isArray(a)||!a.length||a.length>250)return reject('Snapshot has no complete position data. Reimport the CSV.');
+ let count=0;const id=x=>typeof x==='string'&&/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,47}$/.test(x);
+ if(!a.every(r=>r&&id(r.trial)&&(r.model===true?typeof r.setting==='string'&&r.setting.length<160&&/^[0-9e+.-]+ Hz \/ [0-9e+.-]+ mN \/ [0-9e+.-]+ N\/m \/ μ [0-9e+.-]+$/.test(r.setting)&&Number.isFinite(r.mu):id(r.setting))&&Number.isFinite(r.start)&&r.start>=0&&Array.isArray(r.times)&&r.times.length>=2&&(count+=r.times.length)<=100000&&Array.isArray(r.positions)&&r.positions.length===r.times.length&&r.times.every((t,i)=>Number.isFinite(t)&&t<=1e12&&(i?t>r.times[i-1]:t===0)&&Number.isFinite(r.positions[i])&&Math.abs(r.positions[i])<=1e12))||new Set(a.map(r=>r.setting+'|'+r.trial)).size!==a.length||new Set(a.map(r=>r.setting)).size>16)return reject('Invalid position record.');
+ runs=a.map(r=>{
+ const pts=r.times.map((t,i)=>({t,y:r.positions[i]})),steps=pts.slice(1).map((z,i)=>z.t-pts[i].t),mid=med(steps);
+ return {setting:r.setting,trial:r.trial,model:r.model===true,mu:r.model?r.mu:null,origin:r.start,pts,start:pts[0].y,net:pts.at(-1).y-pts[0].y,duration:pts.at(-1).t,gap:steps.some(d=>d>1.5*mid)}
+ });
+ sequence++;timeMax=Math.max(...runs.map(r=>r.duration));idx=Number.isInteger(s.trial)&&runs[s.trial]?s.trial:0;
+ $('run').replaceChildren(...runs.map((r,i)=>new Option(r.setting+' / '+r.trial,i)));
+ $('normal').checked=s.zero!==false;$('eps').value=Number.isFinite(s.tolerance)?s.tolerance:0;
+ $('error').style.display='none';$('source').textContent=String(record.source||'Saved trace').slice(0,150);$('loaded').textContent='Restored position series · original files excluded';
+ analyse();inspect()
+};
 let readings=[];
 function rawLog(){return ['setting,trial,second,position_mm',...readings.map(r=>[r.s,r.id,r.t,r.y].join(','))].join('\n')}
 function latest(){let r=readings.at(-1);$('last').textContent=r?readings.length+' readings · Latest '+r.s+' / '+r.id+' at '+r.t+' s · '+r.y+' mm':'No readings yet.'}

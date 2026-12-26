@@ -2,6 +2,14 @@
 
 Research app for simulation, measurement and testing. Hosted visitor identity comes from Sites. Guest records use IndexedDB on one browser profile. Signed-in records use the per-site identity and database. Guest records are separate and do not transfer when signing in. For local development the loopback adapter uses a single local user. Keep it private to your machine. Do not expose that adapter directly on a network. Add load tests and usage monitoring before a large rollout.
 
+## Workbench edition
+
+See WALKTHROUGH.md for a short bench demonstration. Start at / for the workbench or /tools for all 20 instruments. The original helix simulator is at /simulator. Use Ctrl+K or Cmd+K to search and F to present. The sun and moon control switches the theme.
+
+The browser runs Three.js with a WebGPU or WebGL 2 backend and a schematic Canvas fallback. The worker targets 5,000 numerical steps per simulated second. Rapier supplies rigid-body integration where available. A CPU fallback is labelled. There are nine reduced model families. The GI model uses axial contact and eight radial XPBD chamber constraints. The virtual marker is a synthetic projection. It is independent of imported geometry, which is a local visual overlay. The separate 10,000-oscillator model uses mean-field phase coupling and deterministic replay. Playback speed and FPS depend on the device. These are educational tools without hardware, biological or clinical validation.
+
+Use npm run offline after building to generate outputs/offline. Extract the complete offline distribution and run python Start.py with Python 3. It serves local files on 127.0.0.1 port 8765. External articles, online refreshes and cloud accounts require connectivity. Browser permissions and compatible devices are needed for hardware acquisition. The hosted service worker preloads only public resources where browser policy permits. Export records before clearing browser storage.
+
 ## Run locally
 
 Use Node 24 and npm. Run `npm ci`, `npm run build`, `npm test` and `npm run dev`. The development adapter uses SQLite in data.sqlite and listens on 127.0.0.1 port 3000. Restart after rebuilding. A hosted Worker uses a separate D1 database. The schema is in drizzle. No paid AI, remote compute or GPU service is required.
@@ -11,8 +19,8 @@ Use Node 24 and npm. Run `npm ci`, `npm run build`, `npm test` and `npm run dev`
 - model.js computes the force-free, axial helix model used for immediate input feedback and server recomputation. The head drag and magnetic moment are approximations. The 3D body and particle streams are schematic. The frame follows the swimmer. Low frame rates or fast playback can alias rotation.
 - worker.js handles persistent records, sweeps, trajectory access, fault simulations and Europe PMC queries. Model outputs are recomputed on save. Metadata, records and analysis are JSON. Signed-in records belong to the corresponding hosted user. Saved runs include the response curve. Saved notes can point to other records. Notebook exports supply a JSON backup. Videos stay in the browser. Import XY CSV only if authorised to store its coordinates on the site.
 - The 20 source tracks are from S. Sontakke’s CC0 deposits 10.6084/m9.figshare.33424420.v2 and 10.6084/m9.figshare.33389575.v1. The other eight are available in the trajectory explorer. The extension samples differences of three-frame means directly using the exact stationary Gaussian covariance and paired noise draws. The seed is 2808388. The camera drift term is the elapsed time between the two means times the drift rate. See instruments/Findings.md for the earlier full-sequence study.
-- The specialty modules in instruments run as isolated documents loaded on demand. Their browser controls are session state. A snapshot preserves reported results and settings. Only the navigation tool supports restoring an embedded snapshot. Browser measurements and study results have different units and error models.
-- The worker packs assets into a single ES module with esbuild. The project uses Three.js, Inter and Lucide. Their licences are in public. Other attributions are included with the corresponding instruments.
+- The specialty modules in instruments run as isolated documents loaded on demand. Their browser controls are session state. A snapshot preserves reported results and settings. All 20 instruments support reopening current snapshots. Earlier generic summaries may lack the data to reconstruct a trial. Local videos and meshes are excluded. Long datasets may have record limits. The 3D lab retains 50 Hz replay frames and offers 500 Hz channels in the direct CSV before restoration. Browser measurements and study results have different units and error models.
+- The worker packs assets into a single ES module with esbuild. The project uses Three.js, Rapier, Inter and Lucide. Their licences are in public. Other attributions are included with the corresponding instruments.
 
 ## Robust design search
 
