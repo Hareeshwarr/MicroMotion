@@ -217,10 +217,9 @@ async function route(){
   const query=new URLSearchParams(location.search)
   if(active==='Lab3D'&&Object.hasOwn(families,query.get('family'))){
    const family=query.get('family')
-   setFamily(family)
    const settings={family,mode:query.get('mode')}
    for(const [key,value] of query)if(['field','frequency','viscosity','pitch','radius','flow','amplitude'].includes(key)&&Number.isFinite(+value))settings[key]=+value
-   pending={name:'Lab3D',data:{kind:'sharedControls',settings}}
+   setFamily(family,settings)
   }
   if(active){await openTool(active);return}
 
@@ -326,7 +325,7 @@ async function entry(){
  route()
 }
 window.onhashchange=entry;window.onpopstate=entry
-sync().catch(fail);entry()
+
 async function sweepLab(v){
  const r=await api('sweep',params);if(v!==version)return;
  $page.innerHTML=head('Parameter sweep','1,620 combinations of field strength and frequency',btn('export',Download,'CSV')+btn('log',Save,'Save sweep','primary'))+
@@ -500,14 +499,15 @@ function directory(){
 let pending=null
 function send(name,action,value){frames.get(name)?.contentWindow?.postMessage({studio:1,action,value},'*')}
 function transfer(name,data){pending={name,data};go('/tools/'+name)}
-function setFamily(key){
+let labPreset=null
+function setFamily(key,preset=null){
  if(!Object.hasOwn(families,key))return
- contextFamily=key;contextVersion++
+ contextFamily=key;labPreset=preset;contextVersion++
  for(let k of ['Lab3D','Runbook','Design','Challenge','Stiffness'])if(frames.get(k)?.dataset.ready)configure(k)
 }
 function configure(k){
  const f=frames.get(k);if(contextVersion&&f.dataset.family!==String(contextVersion)&&['Lab3D','Runbook','Design','Challenge','Stiffness'].includes(k)){
-  f.dataset.family=contextVersion;f.contentWindow.postMessage({kind:'family',family:contextFamily},'*')
+  f.dataset.family=contextVersion;f.contentWindow.postMessage(k==='Lab3D'&&labPreset?{kind:'sharedControls',settings:labPreset}:{kind:'family',family:contextFamily},'*')
  }
 }
 function loadFamily(key){setFamily(key);go('/tools/Lab3D');toast(families[key]+' loaded · Planner, runbook and fault test linked')}
@@ -640,3 +640,6 @@ function designPage(){
  let ro=new ResizeObserver(plot);ro.observe($('chart').parentElement)
  cleanup=()=>{counter++;clearTimeout(delay);ro.disconnect()};refresh()
 }
+
+// Initialise after the frame handoff state exists, including on deep links.
+sync().catch(fail);entry()

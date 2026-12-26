@@ -57,6 +57,8 @@ export async function setup(){
   clear(model);sleeve=slider=field=fluid=cloud=overlay=packed=null;walls=[];jaws=[];bend=[]
   body=new T.Group();model.add(body)
   span=({capsule:48,soft:31,magnetic:94,gripper:18,acoustic:40,light:26,biohybrid:32,janus:18,electric:27})[f]
+  if(f==='magnetic')span=s.mode==='rolling'?22:((s.pitch||13)*4+22)*1.16
+  if(f==='acoustic'||f==='light'||f==='janus'||f==='electric')span*=.72
   step=span>29?5:2
   $('scale').textContent='Grid '+step+(zone(f)===1?' mm':' µm')
   guide=new T.GridHelper(step*40,40,0x5d5d60,0x262729);guide.position.y=-span*.225;model.add(guide)
@@ -95,21 +97,37 @@ export async function setup(){
    cylinder(body,-8,4,1.22,navy);cylinder(body,-6.1,.6,1.24,gold)
    for(let i=-2;i<=2;i++)ring(model,5*i,5,.05,glass)
   }else if(f==='magnetic'){
-   if(s.mode==='rolling'){ball(body,0,0,0,4.8,steel);ring(body,0,4.8,.32,glow)}
+   if(s.mode==='rolling'){
+    ball(body,0,0,0,4.8,steel)
+    for(let i=-4;i<=4;i++)ring(body,i,Math.sqrt(4.8**2-i*i),.095,i%2?light:navy)
+    ball(body,0,0,4.72,.51,glow)
+   }
    else{
-    let path=Array.from({length:241},(_,i)=>new V(-37+52*i/240,3*Math.cos(i*PI/30),3*Math.sin(i*PI/30)))
-    tube(body,path,.62,light,240)
-    part(body,new T.CapsuleGeometry(4.8,12.4,14,48),steel,26).rotation.z=PI/2
-    cylinder(body,25,7,4.91,navy)
-    for(let i=0;i<12;i++)ring(body,22+i*.45,4.93,.21,gold)
-    ring(body,29,4.81,.32,glow);ball(body,32,0,4,.95,glow)
+    const length=(s.pitch||13)*4,r=s.radius||3,start=-(length+22)/2,end=start+length,center=end+11
+    const path=Array.from({length:241},(_,i)=>new V(start+length*i/240,r*Math.cos(i*PI/30),r*Math.sin(i*PI/30)))
+    path.push(new V(end+1,r*.6,0),new V(end+3,0,0))
+    tube(body,path,.62,light,250)
+    part(body,new T.CapsuleGeometry(4.8,12.4,14,48),steel,center).rotation.z=PI/2
+    cylinder(body,center-1,7,4.91,navy)
+    for(let i=0;i<12;i++)ring(body,center-4+i*.45,4.93,.21,gold)
+    ring(body,center+3,4.81,.32,glow);ball(body,center+6,0,4,.95,glow)
    }
   }else{
    const r=({acoustic:4,light:2,biohybrid:2.5,janus:1,electric:3})[f]
+   if(f==='electric'){
+    part(body,new T.CapsuleGeometry(1.15,4,12,40),steel).rotation.z=PI/2
+    for(let i=-2;i<=2;i++)cylinder(body,i*.83,.64,1.18,i%2?navy:light)
+   }else if(f==='acoustic'){
+    cylinder(body,0,5,3.9,navy)
+    for(let i=-4;i<=4;i++)ring(body,i*.59,3.9,.16,steel)
+    ring(body,2.58,3.56,.46,light)
+    ball(body,2.5,0,0,3.12,navy).scale.x=.32
+   }else{
    ball(body,0,0,0,r,light)
    part(body,new T.SphereGeometry(r*1.007,32,24,0,PI),f==='janus'?gold:navy).rotation.y=PI/2
    ring(body,0,r,.075,glow)
    if(f==='biohybrid')tube(body,Array.from({length:50},(_,i)=>new V(-i/4,Math.cos(i/3)*.7,Math.sin(i/3)*.7)),.14,glow)
+  }
   }
   field=new T.Group();model.add(field)
   for(let i=-3;i<=3;i++)for(let j=-2;j<=2;j++){
@@ -171,13 +189,14 @@ export async function setup(){
   }
   scene.background.set(document.documentElement.dataset.theme==='light'?0xffffff:0x000000)
   if(ctx)ctx.clearRect(0,0,w*(split?2:1),h)
-  else{controls.update();renderer.setScissorTest(true)}
+  else{controls.update();renderer.setScissorTest(split)}
   for(const [i,s] of [frame.a,frame.b].entries()){
    if(!s)continue
    if(ctx){
     flat(ctx,w,h,i,s,config,opts,span,k,cloud.instanceMatrix.array);continue
    }
-   const cx=Math.max(-span*.27,Math.min(span*.27,s.x*k))
+   const limit=f==='magnetic'&&config.mode!=='rolling'?.095:.21
+   const cx=Math.max(-span*limit,Math.min(span*limit,s.x*k))
    body.position.set(f==='gripper'||f==='soft'?0:cx,Math.tanh(s.y*k/span)*span*.2,Math.tanh(s.z*k/span)*span*.2)
    if(f==='capsule'){
     sleeve.enabled=opts.cut
@@ -193,7 +212,7 @@ export async function setup(){
 
    tick.value=frame.t
    if(field.visible)field.children.slice(0,35).forEach(a=>{let t=frame.t*4;a.setDirection(f==='magnetic'?new V(0,Math.cos(t),Math.sin(t)):f==='acoustic'?new V(Math.sign(Math.cos(a.position.x*.4+t))||1,0,0):new V(1,.16*Math.sin(t+a.position.x*.5),0).normalize())})
-   renderer.setViewport(i*w,0,w,h);renderer.setScissor(i*w,0,w,h);renderer.render(scene,camera)
+   renderer.setViewport(i*w,0,w,h);if(split)renderer.setScissor(i*w,0,w,h);renderer.render(scene,camera)
   }
  }
  return {build,draw,reset,loadMesh,order:()=>order,shot:()=>{const src=ctx?ctx.canvas:canvas;const cv=document.createElement('canvas');cv.width=540;cv.height=Math.round(540*src.height/src.width);cv.getContext('2d').drawImage(src,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.72)}}
@@ -221,7 +240,9 @@ function flat(c,w,h,i,s,p,opts,span,k,cloud){
    c.beginPath();c.lineWidth=1.3;c.moveTo(-7,0);c.quadraticCurveTo(1,0,6,-s.stroke);c.stroke()
    c.beginPath();c.arc(6,-s.stroke,.85,0,PI*2);c.fill()
   }else if(f==='magnetic'&&p.mode!=='rolling'){
-   c.lineWidth=1.4;c.beginPath();for(let j=0;j<=240;j++)c.lineTo(-37+52*j/240,3*Math.sin(j*PI/30+s.angle));c.stroke()
+   const length=(p.pitch||13)*4,offset=-(length+22)/2
+   c.translate(offset+length-15,0)
+   c.lineWidth=1.24;c.beginPath();for(let j=0;j<=240;j++)c.lineTo(15-length+length*j/240,(p.radius||3)*Math.sin(j*PI/30+s.angle));c.stroke()
    c.fillStyle='#b6d5e8';c.beginPath();c.roundRect(15,-4.8,22,9.6,4.8);c.fill();c.fillStyle='#df9151';c.fillRect(22,-4.8,5,9.6);c.fillStyle='#55ffe6';c.fillRect(28,-4.8,1,9.6)
   }else{
    c.translate(x,s.y*k);c.rotate(s.angle)

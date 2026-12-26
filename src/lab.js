@@ -5,12 +5,12 @@ import {families,faults} from './home.js'
 const $=id=>document.getElementById(id),post=data=>{if(window!==parent)parent.postMessage(data,'*')}
 const options=(id,obj)=>$(id).replaceChildren(...Object.entries(obj).map(([k,v])=>new Option(v,k)))
 const spec={
- frequency:['Drive frequency',0,100,.1,'Hz'],amplitude:['Drive multiplier',0,2,.05,'×'],friction:['Friction',0,1,.01,''],stiffness:['Elastic modulus',1,100,1,'kPa'],damping:['Damping ratio',0,1,.01,''],pressure:['Pressure',0,20,.1,'kPa'],wave:['Wave frequency',0,3,.05,'Hz'],phase:['Phase lag',0,180,1,'°'],duty:['Duty cycle',0,1,.01,''],viscosity:['Viscosity',.5,20,.1,'mPa·s'],field:['Field strength',0,20,.1,'mT'],flow:['Opposing flow',-100,150,1,'µm/s']
+ frequency:['Drive frequency',0,100,.1,'Hz'],amplitude:['Drive multiplier',0,2,.05,'×'],friction:['Friction',0,1,.01,''],stiffness:['Elastic modulus',1,100,1,'kPa'],damping:['Damping ratio',0,1,.01,''],pressure:['Pressure',0,20,.1,'kPa'],wave:['Wave frequency',0,3,.05,'Hz'],phase:['Phase lag',0,180,1,'°'],duty:['Duty cycle',0,1,.01,''],viscosity:['Viscosity',.5,20,.1,'mPa·s'],field:['Field strength',0,20,.1,'mT'],flow:['Opposing flow',-100,150,1,'µm/s'],pitch:['Helix pitch',9,20,.5,'µm'],radius:['Helix radius',1.5,5,.1,'µm']
 }
 const keys=f=>f==='capsule'?['frequency','amplitude','friction','stiffness','damping','pressure','wave','phase','duty']:f==='gripper'?['frequency','amplitude','friction']:f==='soft'?['frequency','amplitude','viscosity','stiffness','damping']:f==='magnetic'?['frequency','field','viscosity','flow']:['frequency','amplitude','viscosity','flow']
 const span={capsule:540,magnetic:4,soft:25,acoustic:2,light:2,biohybrid:2,janus:2,electric:2,gripper:4}
 const methods={capsule:'Rapier rigid shell with an axial internal mass, compliant end stop, velocity-dependent friction and eight radial XPBD chamber constraints. This is a reduced model of a test channel.',soft:'Single bending mode under a periodic drive, with viscous damping.',gripper:'Two constrained opposing jaws closing around a rigid sphere.',magnetic:'Magnetic torque against viscous drag with an overdamped phase and thermal diffusion.',acoustic:'Standing-wave radiation force with a sinusoidal spatial gradient.',light:'Prescribed photothermal drift and Brownian diffusion.',electric:'Electrokinetic drift and a nonuniform-field gradient.',biohybrid:'Abstract swimming with decaying propulsion and rotational diffusion.',janus:'Propulsion decays with available fuel in a Brownian particle model.'}
-function defaults(family){return {family,seed:8388,frequency:family==='capsule'?22:family==='magnetic'?18:1.5,amplitude:1,friction:.23,stiffness:24,damping:.45,pressure:10,wave:.65,phase:60,duty:.55,viscosity:2.5,field:6,flow:12}}
+function defaults(family){return {family,seed:8388,frequency:family==='capsule'?22:family==='magnetic'?18:1.5,amplitude:1,friction:.23,stiffness:24,damping:.45,pressure:10,wave:.65,phase:60,duty:.55,viscosity:2.5,field:6,flow:12,pitch:13,radius:3}}
 let p=defaults('capsule'),variant='friction',alternate=.52,ab=false,opts={grid:true,cut:true,arrows:false,cloud:false,coupling:3}
 let frames=[],events=[],index=0,stage,ready=false,paused=false,active=true,archive=false,dirty=true,awaited=false,cam,armed=null
 let worker=null,resetPending=0,elapsed=0,last=0,prev=0,rate=0,restorePending=null
@@ -31,7 +31,7 @@ function refreshProjection(){
  $('view').classList.toggle('sectionView',show)
  for(const id of ['cut','grid','labels','arrows','cameraBtn'])$(id).setAttribute('aria-pressed',String($(id).classList.contains('on')))
  $('ticks').hidden=!opts.grid
- $('leaders').hidden=!$('labels').classList.contains('on')
+ $('leaders').hidden=!show||!$('labels').classList.contains('on')
  $('cut').hidden=p.family!=='capsule'
  dirty=true
 }
@@ -72,7 +72,7 @@ function sizePlate(){
  drawRuler(w,h,width/26.1)
  plate.setProperty('--five',width/26.1*5+'px')
  $('labels').hidden=w<363||h<315
- $('leaders').style.visibility=$('labels').hidden?'hidden':'visible'
+ $('leaders').style.visibility=$('labels').hidden?'hidden':''
  dirty=true
 }
 const geometryObserver=new ResizeObserver(sizePlate)
@@ -95,6 +95,7 @@ function scrubGraph(e){const el=$('scope'),left=el.clientWidth<450?42:55;scrub(M
 const opened=new Map()
 function groups(){
  const groups=p.family==='capsule'?[['Drive',['frequency','amplitude']],['Contact',['friction','stiffness','damping']],['Pneumatics',['pressure','wave','phase','duty']]]:[['Parameters',keys(p.family)]]
+ if(p.family==='magnetic'&&p.mode!=='rolling')groups.push(['Geometry',['pitch','radius']])
  return groups.map(([name,params])=>{
   const part=document.createElement('section'),group=document.createElement('details')
   group.innerHTML='<summary>'+name+'</summary>';group.open=opened.get(name)??(name!=='Pneumatics')
@@ -121,14 +122,14 @@ function alternative(){
  $('alternative').replaceChildren(controls(variant,alternate,v=>{alternate=v;reset()}))
 }
 function ui(){
- $('familyName').textContent=p.family==='capsule'?'Vibro-impact capsule':families[p.family];$('method').textContent=methods[p.family]
+ $('familyName').textContent=p.family==='capsule'?'Vibro-impact capsule':p.family==='magnetic'?(p.mode==='rolling'?'Magnetic microroller':'Helical swimmer'):families[p.family];$('method').textContent=methods[p.family]
  $('seed').value=p.seed;$('family').value=p.family;$('ab').checked=ab;$('cloud').checked=opts.cloud
  $('coupling').value=opts.coupling??3;$('gainValue').textContent=$('coupling').value;$('collective').hidden=!opts.cloud
  $('inputs').replaceChildren(...groups())
  if(['soft','magnetic'].includes(p.family)){
   const m=document.createElement('select');m.setAttribute('aria-label','Motion type')
   const o=p.family==='magnetic'?[['Helical',''],['Rolling','rolling']]:[['Tethered',''],['Free','free']]
-  m.replaceChildren(...o.map(pair=>new Option(...pair)));m.value=p.mode||'';m.onchange=()=>{p.mode=m.value;reset()};$('inputs').prepend(m)
+  m.replaceChildren(...o.map(pair=>new Option(...pair)));m.value=p.mode||'';m.onchange=()=>{p.mode=m.value;ui();reset()};$('inputs').prepend(m)
  }
  options('compare',Object.fromEntries(keys(p.family).map(k=>[k,'B · '+spec[k][0]])))
  alternative()
@@ -207,7 +208,7 @@ function display(){
  if(paused||index!==frames.length-1||archive)cam.sample(f,span[p.family],true)
  $('diag').replaceChildren(...[['Re',a.re],['Pe',a.pe],['Mason',a.mason],['Substeps',a.hz,' Hz'],['Residual',a.residual,' mm'],['Work',a.energy,' µJ'],['Contact force',a.force,' mN'],['FPS',rate]].map(([name,val,unit=''])=>{let box=document.createElement('div');box.textContent=name;const b=document.createElement('b');b.textContent=fmt(val,4)+unit;box.append(b);return box}))
  $('engine').textContent=a.engine+' · Simulated'
- graph($('scope'),frames,index,$('channel').value,events)
+ graph($('scope'),frames,index,$('channel').value,events,micro)
 }
 function tick(ms){
  requestAnimationFrame(tick)

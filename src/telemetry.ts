@@ -12,7 +12,8 @@ function yValue(d:Reading,key:string,frame:Frame){
  if(key==='eff')return d.energy>1e-10?Math.abs(d.x)/d.energy:0
  return +d[key as keyof Reading]!
 }
-export function graph(el:HTMLCanvasElement,frames:Frame[],index:number,key:string,events:Event[]){
+export function graph(el:HTMLCanvasElement,frames:Frame[],index:number,key:string,events:Event[],micro=false){
+ const factor=micro&&units[key]?.startsWith('mm')?1000:1
  if(!frames.length)return
  const w=el.clientWidth,h=el.clientHeight,d=Math.min(2,devicePixelRatio)
  if(!w||h<2)return
@@ -43,14 +44,14 @@ export function graph(el:HTMLCanvasElement,frames:Frame[],index:number,key:strin
  c.textAlign='right'
  for(let j=0;j<3;j++){
   const y=top+(base-top)*j/2
-  c.fillText(fmt(hi-(hi-lo)*j/2,1),left-9,y+4)
+  c.fillText(fmt((hi-(hi-lo)*j/2)*factor,1),left-9,y+4)
   c.beginPath();c.moveTo(left,y);c.lineTo(right,y);c.stroke()
  }
  const count=w<450?4:6
  c.textAlign='center'
  for(let j=0;j<=count;j++){
   const x=X(duration*j/count)
-  c.fillText((duration*j/count).toFixed(duration<.1?2:1)+'s',x,h-3)
+  c.fillText((duration*j/count).toFixed(duration<.06?3:duration<.6?2:1)+'s',x,h-3)
   c.beginPath();c.moveTo(x,top);c.lineTo(x,base);c.stroke()
  }
  paths.forEach((points,i)=>{
@@ -65,7 +66,7 @@ export function graph(el:HTMLCanvasElement,frames:Frame[],index:number,key:strin
  const x=X(frames[index].t)
  c.fillStyle=light?'#1d1d1f':'#fff';c.fillRect(x-.65,3,1.3,base-3);c.beginPath();c.moveTo(x-5,1);c.lineTo(x+5,1);c.lineTo(x+5,6);c.lineTo(x,11);c.lineTo(x-5,6);c.fill()
  const value=document.getElementById('reading')
- if(value)value.textContent=paths.map((_,i)=>fmt(yValue(i?frames[index].b!:frames[index].a,key,frames[index]),2)).join(' / ')+' '+units[key]
+ if(value)value.textContent=paths.map((_,i)=>fmt(factor*yValue(i?frames[index].b!:frames[index].a,key,frames[index]),2)).join(' / ')+' '+(factor===1000?units[key].replace('mm','µm'):units[key])
 }
 export class Camera {
  private prior=0

@@ -138,3 +138,10 @@ html body #page #controls12 input::-webkit-slider-thumb{appearance:none;width:12
 .catalog12 #cloud12{display:block;width:100%;height:auto;margin:10px auto 18px;background:var(--bg);border:1px solid var(--border);border-radius:6px}
 .catalog12 #frame12{flex:1;min-width:60px}
 .catalog12 #seed12{width:145px}
+@media(max-width:800px){
+ .catalog12 nav.rigs12>a{display:grid;place-items:center;line-height:1.4;min-height:54px;padding:9px 1px}
+ .catalog12 .bench12 .panel12:has(#chart12){order:-1}
+ .catalog12 .bench12 a.figure12{order:4}
+ .catalog12 .bench12:has(#chart12) .panel12:has(#controls12){order:1}
+ .catalog12 .bench12:has(#chart12) #scores12{order:2}
+}
