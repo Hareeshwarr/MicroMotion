@@ -77,7 +77,7 @@ main{max-width:1460px;overflow-wrap:anywhere}
 <h2>3. A separate sensor check</h2><p>Trial review uses ten hand-constructed traces sampled once a second. Three identical readings trigger a review. A real sensor needs a noise tolerance, a duration threshold and independent checks. The data alone cannot identify the cause.</p>
 <h2>4. Independent numerical checks</h2><p>The map uses a separate Python implementation in NVIDIA Warp on CPU. For each combination of drive and frequency, it records the lowest travel over five friction values. The browser calculates live traces at 20,000 steps/s. The Warp map includes a second pass at 40,000 steps/s. Differences measure sensitivity to the time step. They do not establish physical accuracy.</p>
 <h2>Technical references</h2><ul><li><a href="https://sites.exeter.ac.uk/smallrobot/">Exeter Small-Scale Robotics Laboratory</a> · research context</li>
-<li><a href="https://ore.exeter.ac.uk/repository/handle/10871/28296">Yan and colleagues, one-sided and two-sided constraints</a> · conceptual inspiration</li>
+<li><a href="https://hdl.handle.net/10871/28296">Yan and colleagues, one-sided and two-sided constraints</a> · conceptual inspiration</li>
 <li><a href="https://botorch.org/">BoTorch</a> · Bayesian optimisation reference. This app implements its own small Gaussian process in JavaScript.</li>
 <li><a href="https://github.com/NVIDIA/warp">NVIDIA Warp</a> · Python batch calculations</li><li><a href="https://github.com/mrdoob/three.js">Three.js</a> · 3D rendering and orbit controls</li><li><a href="https://github.com/chartjs/Chart.js">Chart.js</a> · interactive plots</li></ul>
 <details><summary>Open-source licences</summary><pre>three/LICENSE

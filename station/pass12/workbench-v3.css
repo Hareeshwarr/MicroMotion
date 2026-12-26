@@ -1,0 +1,23 @@
+/* workbench-v3.css — Pass 12 additions */
+.v3-source { border: 1px solid var(--border-strong, var(--border)); border-radius: 10px; padding: 8px 12px; margin: 0 0 8px; display: grid; gap: 4px; }
+.v3-source legend { font-weight: 600; padding: 0 4px; }
+.v3-attrib { margin: 4px 0 8px; }
+.v3-rb-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-block: 8px; }
+.v3-rb-controls label, .v3-cal-form label { display: grid; gap: 4px; font-size: 13px; }
+.v3-checklist { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.v3-checklist small { margin-inline-start: 6px; }
+.v3-cal-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; align-items: end; margin-block-end: 10px; }
+.v3-matrix td { vertical-align: top; min-inline-size: 160px; }
+#view-runbook select, #view-runbook input[type="search"], #view-overlay select, .v3-cal-form input { min-block-size: 44px; }
+.v3-demo { position: fixed; inset-inline: 12px; inset-block-end: 12px; z-index: 50; max-inline-size: 980px; margin-inline: auto;
+  background: var(--surface, var(--panel, #111827)); color: var(--text, inherit); border: 1px solid var(--accent, #6aa9ff); border-radius: 14px;
+  padding: 12px 16px; box-shadow: 0 12px 40px rgb(0 0 0 / 0.35); }
+.v3-demo-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; }
+.v3-demo-say { margin: 6px 0 8px; }
+.v3-demo-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.v3-demo-dots { display: flex; gap: 6px; margin-block-start: 8px; }
+.v3-dot { inline-size: 28px; block-size: 4px; border-radius: 2px; background: var(--border-strong, #556); }
+.v3-dot.on { background: var(--accent, #6aa9ff); }
+body.v3-demo-on { padding-block-end: 230px; scroll-padding-block-end: 230px; }
+.v3-matrix { min-inline-size: 900px; }
+@media (prefers-reduced-motion: no-preference) { .v3-demo { transition: opacity 160ms ease; } }

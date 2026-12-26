@@ -1,6 +1,19 @@
 # MicroMotion • Prototype workbench
 
-## A 90-second bench demonstration
+## Guided studio tour
+
+Open the homepage and press F, or choose **90-second tour**. Use the arrow keys to move between stops. Escape exits. The timings are suggestions and the tour waits for you.
+
+1. **0–25 seconds** · In Bench Logger, record a few seconds of simulated signals, add an event, then choose **Send to Bench Overlay**. The difference between measured and simulated position is shown alongside the time lag. Figshare inputs demonstrate the analysis with microswimmer data from another system.
+2. **25–45 seconds** · In Sequencer, move peak pressure above the cap. Point out the warning and bounded export. This software limit cannot protect a physical device.
+3. **45–70 seconds** · In Bifurcation map, read an operating point and compare it with a neighbour. The 111-point reference is ready offline. Start a fresh computation only if time permits.
+4. **70–90 seconds** · In Cutaway, press Play and freeze the camera. The model keeps moving. Compare the reported camera position with the model and switch to glare. On systems without WebGL 2 a labelled 2D section uses the same replay.
+
+For an ML question, switch to Stiffness. The clean synthetic test gives R² of 0.9975. Changing the impact model alone gives about −15.84 on the same surface. The test-set mean is a better predictor in that second case. Toggling friction also changes the impact model relative to the clean reference. Compare with the cross-plant row to discuss the added change.
+
+**Storage** · Save a snapshot in Experiment studio and reopen it from Trial vault. Share settings creates a link to compatible controls. Share links exclude personal notes and raw measurements. Export a full record as JSON or export residuals directly from the overlay. A serial port or video always needs a new connection or selection.
+
+## Alternative bench demonstration
 
 **0–15 seconds**  Open Video tracker. Select **Track marker** on the built-in practice clip. The example uses a ruler and a coloured marker, with no camera permission required.
 

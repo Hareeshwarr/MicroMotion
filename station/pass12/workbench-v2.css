@@ -1,0 +1,33 @@
+/* workbench-v2.css — Pass 11 additions on top of workbench.css + micromotion-sota.css tokens. */
+.wb-tabs { flex-wrap: wrap; }
+.v2-lab { display: grid; gap: var(--pane-gap); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 960px) { .v2-lab { grid-template-columns: minmax(280px, 0.62fr) minmax(0, 1.6fr); } }
+.v2-controls { min-inline-size: 0; }
+.v2-actions { margin-block-start: 8px; align-items: center; }
+.v2-mt { margin-block-start: 14px; }
+.v2-stage-wrap { min-inline-size: 0; }
+.v2-stage { position: relative; inline-size: 100%; block-size: 520px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--stage-bg); }
+.v2-3d { display: block; inline-size: 100%; block-size: 100%; touch-action: none; }
+.v2-pip { position: absolute; inset-inline-end: 12px; inset-block-end: 12px; inline-size: min(42%, 300px); background: color-mix(in oklch, var(--surface) 88%, transparent); border: 1px solid var(--border-control); border-radius: 8px; padding: 6px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.35); }
+.v2-pip-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); margin-block-end: 4px; }
+.v2-pip canvas { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 4 / 3; border-radius: 4px; background: #000; }
+.v2-pip-meta { font-size: 11px; color: var(--text-2); margin-block-start: 4px; overflow-wrap: anywhere; }
+.v2-faults { margin-block-start: 10px; }
+.v2-faults button[aria-pressed="true"] { border-color: var(--accent); color: var(--text); background: var(--raised); }
+.v2-cmap { margin-block-start: 12px; }
+.v2-cmap .wb-seg { flex-wrap: wrap; }
+.v2-clegend { block-size: 14px; border-radius: 4px; margin-block-start: 10px; border: 1px solid var(--border); }
+.v2-clegend-labels { font-size: 12px; color: var(--text-2); margin-block-start: 2px; }
+.v2-unit { margin-block: 4px 10px; }
+.v2-alarm { border: 1px solid var(--fault); border-inline-start: 4px solid var(--fault); background: var(--raised); color: var(--text); padding: 8px 12px; border-radius: 6px; font-size: 14px; margin-block: 6px 10px; }
+.v2-alarm::before { content: "⚠ "; }
+.v2-file { display: inline-flex; align-items: center; gap: 6px; min-block-size: 44px; padding: 4px 10px; border: 1px solid var(--border-control); border-radius: 8px; font-size: 14px; cursor: pointer; }
+.v2-file input { max-inline-size: 190px; font-size: 12px; }
+.v2-markers { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; }
+.v2-markers li { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border-control); background: var(--sunken); font-family: var(--font-mono); }
+.v2-scope { block-size: 460px; }
+@media (max-width: 600px) {
+  .v2-stage { block-size: 420px; }
+  .v2-pip { inline-size: 52%; inset-inline-end: 8px; inset-block-end: 8px; }
+  .v2-scope { block-size: 400px; }
+}

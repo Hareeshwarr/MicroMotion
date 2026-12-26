@@ -8,6 +8,12 @@ function flatten(item,key='',out=[]){
 }
 function samples(r){
  const p=r.payload,s=p.state||p
+ if(p.module==='Workbench'){
+  if(s.settings.tab==='logger'&&s.logger?.samples?.length)return [['time_ms','pressure_kpa','displacement_mm','imu_g','current_ma'],...s.logger.samples.map(r=>[r.t_ms,r.pressure_kpa,r.disp_mm,r.imu_g,r.current_ma])]
+  if(s.sweep?.length)return [['frequency_hz','mean_speed_m_s','direction','regime','period','impacts_per_period','stick_duty'],...s.sweep.map(r=>[r.f,r.vMean,r.direction,r.regime,r.period,r.impactsPerPeriod,r.stickDuty])]
+  if(s.settings.tab==='overlay'&&s.external&&s.settings.source==='logger')return [['second','position_mm'],...s.external.data.t.map((t,i)=>[t,s.external.data.x[i]*1000])]
+  return [['property','value'],...flatten({settings:s.settings,results:s.results})]
+ }
  if(p.module==='Lab3D'&&s.frames?.length)return [['t_s','x_A_mm','v_A_mm_s','acc_A_mm_s2','force_A_mN','work_A_uJ','x_B_mm','v_B_mm_s','work_B_uJ','observed_mm','filtered_mm','status','faults'],...s.frames.map(f=>[f.t,f.a.x,f.a.v,f.a.acc,f.a.force,f.a.energy,f.b?.x,f.b?.v,f.b?.energy,f.measurement,f.estimate,f.flag,f.a.faults.join(' ')])]
  if(p.module==='Tracker'&&s.samples?.length)return [['second','position_mm','offset_mm','area_px','flag'],...s.samples]
  if(p.module==='Design'&&s.results?.order)return [['run','condition'],...s.results.order.map((v,i)=>[i+1,v])]

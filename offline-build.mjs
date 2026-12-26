@@ -1,6 +1,6 @@
 import worker from './dist/server/index.js'
 import fs from 'node:fs'
-import {join} from 'node:path'
+import {join,dirname} from 'node:path'
 import assert from 'node:assert/strict'
 const output=process.argv[2]||'outputs/offline'
 const get=path=>worker.fetch(new Request('https://lab.invalid'+path),{})
@@ -9,9 +9,11 @@ const assets=JSON.parse(sw.match(/files=(\[.*?\])/)[1])
 fs.mkdirSync(join(output,'instruments'),{recursive:true})
 fs.mkdirSync(join(output,'api'),{recursive:true})
 for(const path of [...assets,'/sw.js','/rapier.txt','/three.txt','/lucide.txt','/inter.txt']){
+ if(path==="/index.html")continue
  const r=await get(path)
  assert.equal(r.status,200)
  const out=join(output,path==='/'?'index.html':path)
+ fs.mkdirSync(dirname(out),{recursive:true})
  if(path==='/app.js'){
   const app=await r.text()
   fs.writeFileSync(out,`const originFetch=globalThis.fetch.bind(globalThis)

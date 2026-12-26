@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /notebook
+Disallow: /api/
+
+Sitemap: https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/sitemap.xml

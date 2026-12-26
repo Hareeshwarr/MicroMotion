@@ -1,0 +1,103 @@
+{
+  "id": "/",
+  "name": "MicroMotion Robotics Lab",
+  "short_name": "MicroMotion",
+  "description": "Browser lab for small-scale robotics prototype development: video tracking, data bench, experiment planning, fault replay and capsule dynamics.",
+  "lang": "en-GB",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "theme_color": "#0f141a",
+  "background_color": "#0f141a",
+  "categories": [
+    "education",
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/brand.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Video tracker",
+      "short_name": "Tracker",
+      "description": "Track markers in microscope or bench video",
+      "url": "/tools/Tracker",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Capsule dynamics",
+      "short_name": "Capsule",
+      "description": "Vibro-impact capsule motion with friction and contact",
+      "url": "/tools/Capsule",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Experiment planner",
+      "short_name": "Design",
+      "description": "Factorial matrices and seeded randomised run sheets",
+      "url": "/tools/Design",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Robot Atlas",
+      "short_name": "Atlas",
+      "description": "Nine micro- and nanorobot families with workbench presets",
+      "url": "/tools/Atlas",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

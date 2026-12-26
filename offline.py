@@ -10,7 +10,8 @@ class Local(SimpleHTTPRequestHandler):
         elif p not in ('/api/library','/api/tracks') and '.' not in p:self.path='/index.html'
         return super().do_GET()
     def guess_type(self,path):
-        if path.endswith('.js'):return 'text/javascript'
+        if path.endswith(('.js','.mjs')):return 'text/javascript'
+        if path.endswith('.webmanifest'):return 'application/manifest+json'
         if path.endswith('.woff2'):return 'font/woff2'
         if '/api/' in path.replace('\\','/'):return 'application/json'
         return super().guess_type(path)

@@ -311,7 +311,7 @@
       }
       if (typeof win.restore === "function") {
         var arg = legacy || st;
-        win.restore(arg);
+        await win.restore(arg);
         return { ok: true, fidelity: "full", method: "window.restore" };
       }
       if (legacy && isPlainObject(legacy.settings)) {
@@ -640,7 +640,7 @@
   if (isToolFrame) installTool(root);
 })(typeof window !== "undefined" ? window : globalThis);
 
-if(window!==window.parent)(()=>{
+if(window!==window.parent&&document.head)(()=>{
  const standalone=parent===window
  const style=document.createElement('style')
  style.textContent='html[data-theme=dark] body.legacy-light{background:#0f1c2c;color:#e2efff}html[data-theme=dark] .legacy-light :is(.card,.panel,details,.block,.pane,.wrap,section.box){background-color:#142336;border-color:#34475a;color:#e3effb}html[data-theme=dark] .legacy-light :is(p,small,.hint,.muted,.sub,.note,.legend,.cap,.tag,.desc,th){color:#aac5dc}html[data-theme=dark] .legacy-light :is(th,.note,.tag){background-color:#1d3045}html[data-theme=dark] .legacy-light :is(input:not([type=range]),textarea,select,button:not(.primary,.on,.sel,.active)){background-color:#21364d;color:#eaf2ff;border-color:#405571}html[data-theme=dark] .legacy-light a{color:#62e3cd}'
@@ -650,13 +650,13 @@ if(window!==window.parent)(()=>{
   if(document.body&&prior&&+prior[0]>196&&!document.querySelector('[data-own-theme]'))document.body.classList.add('legacy-light')
  }
  addEventListener('message',e=>{if(e.source===parent&&e.data?.studio===1&&e.data.action==='theme')document.documentElement.dataset.theme=e.data.value==='light'?'light':'dark'})
- if(!standalone)addEventListener('keydown',e=>{
+ if(!standalone&&window.__MM_MODULE__!=="Workbench")addEventListener('keydown',e=>{
  if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();parent.postMessage({kind:'palette'},'*')}
  if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.key.toLowerCase()==='f')parent.postMessage({kind:'pressF'},'*')
  })
 })()
-if(window!==window.parent)addEventListener('message',e=>{
- if(e.source!==parent||e.data?.kind!=='sharedControls')return
+if(window!==window.parent)window.addEventListener('message',e=>{
+ if(e.source!==window.parent||e.data?.kind!=='sharedControls')return
  const controls=e.data.settings
  if(!controls||typeof controls!=='object'||window.applySharedSettings)return
  if(window.__MM_MODULE__==='Design'&&Number.isInteger(controls.seed))return window.restore({settings:controls})

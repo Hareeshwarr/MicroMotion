@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="MicroMotion Prototype Workbench: 9-family robot atlas, nonsmooth vibro-impact capsule bifurcation map, bench-to-sim overlay and an honest stiffness-confounding sandbox.">
+<meta name="color-scheme" content="dark light">
+<title>MicroMotion · Experimental workbench</title>
+<link rel="icon" href="/brand.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/micromotion-sota.css">
+<link rel="stylesheet" href="/workbench.css">
+</head>
+<body class="wb">
+<a class="skip-link" href="#main">Skip to workbench</a>
+
+<header class="wb-header">
+  <button id="command" aria-expanded="false">Experiment command ⌘K</button><div class="wb-brand">
+    <img src="/brand.svg" alt="" width="28" height="28">
+    <div>
+      <strong>MicroMotion</strong>
+      <span class="wb-sub">Experimental workbench</span>
+    </div>
+  </div>
+  <div class="wb-controls" role="group" aria-label="Workbench preferences">
+    <div class="wb-seg" role="group" aria-label="Unit system">
+      <button type="button" data-units="lab" aria-pressed="true">Lab</button>
+      <button type="button" data-units="si" aria-pressed="false">SI</button>
+      <button type="button" data-units="clinical" aria-pressed="false">Clinical</button>
+    </div>
+    <button type="button" id="sound-toggle" aria-pressed="false" title="Sound and haptics are off by default">Sound / haptics: off</button>
+    <button type="button" id="demo-toggle" aria-pressed="false" title="Guided 90-second demo (F)">Demo tour (F)</button>
+    <button type="button" id="theme-toggle" aria-pressed="false">Light theme</button>
+  </div>
+</header>
+
+<main id="main" class="wb-main">
+  <!-- Cmd+K bar -->
+  <section class="panel pad wb-cmdk" aria-labelledby="cmdk-title">
+    <div class="between wb-row">
+      <h1 id="cmdk-title" class="wb-h1">Command bar</h1>
+      <span class="tag info">offline parser · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>K</kbd></span>
+    </div>
+    <form id="cmdk-form" class="wb-cmdk-form" role="search">
+      <label class="visually-hidden" for="cmdk-input">Describe an experiment in plain language</label>
+      <input id="cmdk-input" type="search" autocomplete="off" spellcheck="false"
+             placeholder="show me a 5 micron helical swimmer in a colon at pH 2" value="show me a 5 micron helical swimmer in a colon at pH 2">
+      <button type="submit" class="primary">Parse</button>
+    </form>
+    <div class="wb-examples" aria-label="Example commands">
+      <button type="button" class="wb-chip" data-example="show me a 5 micron helical swimmer in a colon at pH 2">5 µm helical · colon · pH 2</button>
+      <button type="button" class="wb-chip" data-example="helical swimmer at 45 Hz">helical at 45 Hz</button>
+      <button type="button" class="wb-chip" data-example="vibro-impact capsule at 18 Hz on mucosa">capsule at 18 Hz</button>
+    </div>
+    <div id="cmdk-result" class="wb-cmdk-result" aria-live="polite"></div>
+  </section>
+
+  <!-- Active configuration + verification badge -->
+  <section class="panel pad wb-active" aria-labelledby="active-title">
+    <div class="between wb-row">
+      <h2 id="active-title">Active LabConfig</h2>
+      <span id="active-family" class="tag">capsule</span>
+    </div>
+    <dl id="active-params" class="wb-kv"></dl>
+    <div class="wb-verify">
+      <button type="button" id="verify-btn" class="primary">Verify &amp; build share link</button>
+      <div id="verify-out" class="wb-verify-out" aria-live="polite">
+        <p class="sub">Computes the SHA-256 of the canonical, SI-normalised <span class="mono">micromotion.labconfig/1</span> and a stateless <span class="mono">#trial=</span> link, then decodes it again to confirm the round trip.</p>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs wb-tabs" aria-label="Workbench views" role="tablist">
+    <button type="button" role="tab" id="tab-atlas" aria-controls="view-atlas" aria-selected="true">Atlas</button>
+    <button type="button" role="tab" id="tab-capsule" aria-controls="view-capsule" aria-selected="false" tabindex="-1">Bifurcation map</button>
+    <button type="button" role="tab" id="tab-overlay" aria-controls="view-overlay" aria-selected="false" tabindex="-1">Bench overlay</button>
+    <button type="button" role="tab" id="tab-confound" aria-controls="view-confound" aria-selected="false" tabindex="-1">Stiffness</button>
+    <button type="button" role="tab" id="tab-lab3d" aria-controls="view-lab3d" aria-selected="false" tabindex="-1">Cutaway</button>
+    <button type="button" role="tab" id="tab-actuator" aria-controls="view-actuator" aria-selected="false" tabindex="-1">Sequencer</button>
+    <button type="button" role="tab" id="tab-logger" aria-controls="view-logger" aria-selected="false" tabindex="-1">Bench Logger</button>
+    <button type="button" role="tab" id="tab-runbook" aria-controls="view-runbook" aria-selected="false" tabindex="-1">Runbook</button>
+  </nav>
+
+  <!-- Atlas -->
+  <section class="wb-view" id="view-atlas" role="tabpanel" aria-labelledby="tab-atlas">
+    <div class="between wb-row">
+      <h2>Robot Atlas · 9 families</h2>
+      <span class="sub">Each card's default <span class="mono">LabConfig</span> is validated by the Trial Vault schema.</span>
+    </div>
+    <div id="atlas-grid" class="wb-atlas"></div>
+  </section>
+
+  <!-- Capsule -->
+  <section class="wb-view" id="view-capsule" role="tabpanel" aria-labelledby="tab-capsule" hidden>
+    <div class="between wb-row">
+      <h2>Nonsmooth vibro-impact capsule</h2>
+      <span class="tag">event-driven RK4 · float64</span>
+    </div>
+    <p class="sub wb-note">Coupled internal-mass / shell model with one-sided bumper and asymmetric Coulomb–Stribeck friction. The solver locates impacts and switches between sticking and sliding. Model parameters are illustrative. The map sweeps frequency while holding force and friction fixed.</p>
+    <div class="wb-two">
+      <div class="panel pad">
+        <div class="wb-sliders">
+          <label>Drive frequency <output id="out-f" class="mono"></output>
+            <input type="range" id="sl-f" min="5" max="60" step="0.5" value="20"></label>
+          <label>Forward friction µ<sub>F</sub> <output id="out-muf" class="mono"></output>
+            <input type="range" id="sl-muf" min="0.05" max="0.6" step="0.01" value="0.28"></label>
+          <label>Backward friction µ<sub>B</sub> <output id="out-mub" class="mono"></output>
+            <input type="range" id="sl-mub" min="0.05" max="0.6" step="0.01" value="0.28"></label>
+          <label>Drive amplitude F<sub>0</sub> <output id="out-f0" class="mono"></output>
+            <input type="range" id="sl-f0" min="0.02" max="0.12" step="0.005" value="0.065"></label>
+        </div>
+        <div class="metrics wb-metrics" id="capsule-metrics"></div>
+      </div>
+      <div class="panel pad">
+        <h3 class="wb-h3">Shell displacement x<sub>s</sub>(t)</h3>
+        <canvas id="trace-canvas" class="wb-canvas" role="img" aria-label="Capsule shell displacement over time"></canvas>
+      </div>
+    </div>
+    <div class="panel pad">
+      <div class="between wb-row">
+        <h3 class="wb-h3">Drive frequency vs. net progression velocity</h3>
+        <button id="run-map">Recompute 111 frequencies</button><span id="sweep-status" class="tag info" aria-live="polite">computing…</span>
+      </div>
+      <canvas id="bif-canvas" class="wb-canvas wb-canvas-tall" role="img" aria-label="Bifurcation map: mean progression velocity against drive frequency"></canvas>
+      <div class="legend wb-legend">
+        <span><i class="sw sw-fwd"></i>forward, period-1</span>
+        <span><i class="sw sw-pd"></i>period-doubling / irregular</span>
+        <span><i class="sw sw-rev"></i>reversal</span>
+        <span><i class="sw sw-stick"></i>stick (no net progression)</span>
+        <span><i class="sw sw-cur"></i>selected frequency</span>
+      </div>
+      <details class="wb-details"><summary>Sweep data table</summary><div class="wb-scroll"><table id="sweep-table" class="wb-table"></table></div></details>
+    </div>
+  </section>
+
+  <!-- Overlay -->
+  <section class="wb-view" id="view-overlay" role="tabpanel" aria-labelledby="tab-overlay" hidden>
+    <div class="between wb-row">
+      <h2>Bench-to-sim overlay</h2>
+      <span class="tag warn">synthetic bench stand-in</span>
+    </div>
+    <p class="sub wb-note" id="ov-note">The practice trace is generated from the simulator with a known delay, gain error and seeded tracking noise, so the residual metrics can be checked against ground truth. Choose a published track below or send measured positions directly from Video tracker. The simulation uses the current capsule controls.</p>
+    <div class="wb-two">
+      <div class="panel pad">
+        <div class="wb-sliders">
+          <fieldset class="v3-source" id="fs-source">
+            <legend>Bench trace source</legend>
+            <label class="wb-check"><input type="radio" name="ov-source" value="synthetic" checked> Synthetic bench stand-in</label>
+            <label class="wb-check"><input type="radio" name="ov-source" value="logger"> Bench Logger handoff</label>
+            <label class="wb-check"><input type="radio" name="ov-source" value="figshare"> Real Figshare CC0 track</label>
+          </fieldset>
+          <label>Figshare track
+            <select id="fs-track"></select></label>
+          <label>Figshare axis
+            <select id="fs-axis"><option value="x">Signed X displacement</option><option value="path">Cumulative path length</option></select></label>
+          <p id="fs-info" class="sub v3-attrib" aria-live="polite">Smita Sontakke (2026), Figshare, CC0 1.0 · 0.2802 µm/px · 25 fps · 8 published tracks.</p>
+          <label>Injected bench delay <output id="out-delay" class="mono"></output>
+            <input type="range" id="sl-delay" min="0" max="0.2" step="0.005" value="0.04"></label>
+          <label>Bench gain <output id="out-gain" class="mono"></output>
+            <input type="range" id="sl-gain" min="0.7" max="1.3" step="0.01" value="0.94"></label>
+          <label>Tracking noise σ <output id="out-noise" class="mono"></output>
+            <input type="range" id="sl-noise" min="0" max="0.3" step="0.01" value="0.05"></label>
+          <label class="wb-check"><input type="checkbox" id="cb-align" checked> Align origins at overlap start</label>
+        </div>
+        <div class="metrics wb-metrics" id="overlay-metrics"></div>
+      </div>
+      <div class="panel pad">
+        <h3 class="wb-h3">Tracked vs. simulated progression</h3>
+        <canvas id="overlay-canvas" class="wb-canvas" role="img" aria-label="Overlay of bench and simulated trajectories"></canvas>
+        <div class="between wb-row"><h3 class="wb-h3">Residual (sim − bench)</h3><button id="residual-file">Residual CSV ↓</button></div>
+        <canvas id="residual-canvas" class="wb-canvas wb-canvas-short" role="img" aria-label="Residual between simulated and bench trajectories"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- Confounding -->
+  <section class="wb-view" id="view-confound" role="tabpanel" aria-labelledby="tab-confound" hidden>
+    <div class="between wb-row">
+      <h2>Honest stiffness confounding sandbox</h2>
+      <button id="run-stiffness">Refit model</button><span id="conf-status" class="tag info" aria-live="polite">computing…</span>
+    </div>
+    <p class="sub wb-note">The clean baseline trains and tests a ridge model on separate synthetic examples from the same compliant bumper model. Selecting a shift also switches the test to rigid impacts. Compare against the cross-plant score to separate that change from the selected shifts. A negative R² means the test-set mean would predict better.</p>
+    <div class="wb-two">
+      <div class="panel pad">
+        <fieldset class="wb-fieldset">
+          <legend>Confounders</legend>
+          <label class="wb-check"><input type="checkbox" id="tg-friction"> Mucosal friction shift (Δµ = +0.08)</label>
+          <label class="wb-check"><input type="checkbox" id="tg-noise"> Accelerometer noise floor (σ 1.5)</label>
+          <label class="wb-check"><input type="checkbox" id="tg-ood"> Out-of-distribution stiffness (k 85–120 N/m)</label>
+        </fieldset>
+        <div class="metrics wb-metrics" id="conf-metrics"></div>
+        <div class="wb-scroll"><table id="conf-table" class="wb-table"></table></div>
+      </div>
+      <div class="panel pad">
+        <h3 class="wb-h3">Predicted vs. true stiffness</h3>
+        <canvas id="conf-canvas" class="wb-canvas wb-canvas-tall" role="img" aria-label="Predicted versus true stiffness scatter"></canvas>
+      </div>
+    </div>
+  </section>
+  <!-- Pass 11: Live 3D Lab -->
+  <section class="wb-view" id="view-lab3d" role="tabpanel" aria-labelledby="tab-lab3d" hidden>
+    <div class="between wb-row">
+      <h2>Live 3D Lab · stencil-capped cutaway</h2>
+      <span id="l3-status" class="tag info" aria-live="polite">loading Three.js…</span>
+    </div>
+    <p class="sub wb-note">Inspect a six-second reference run at 20 Hz with a 1.5 mm model wall. Scrub through the stencil cutaway and inject faults into the synthetic endoscope. The 3D reference uses fixed settings, independent of the frequency sweep.</p>
+    <div class="v2-lab">
+      <div class="panel pad v2-controls">
+        <div class="wb-sliders">
+          <label class="wb-check"><input type="checkbox" id="l3-cut-on" checked> Cutaway plane enabled</label>
+          <label>Cutaway plane offset <output id="l3-cut-out" class="mono"></output>
+            <input type="range" id="l3-cut" min="-11" max="11" step="0.25" value="0"></label>
+          <label>4D replay time <output id="l3-time-out" class="mono"></output>
+            <input type="range" id="l3-time" min="0" max="1000" step="1" value="0"></label>
+        </div>
+        <div class="wb-actions v2-actions">
+          <button type="button" id="l3-play" aria-pressed="false">Play replay</button>
+          <button type="button" id="l3-reset">Reset view</button>
+        </div>
+        <fieldset class="wb-fieldset v2-cmap">
+          <legend>Vector-field colormap</legend>
+          <div class="wb-seg" role="group" aria-label="Colormap">
+            <button type="button" data-cmap="viridis" aria-pressed="true">Viridis</button>
+            <button type="button" data-cmap="cividis" aria-pressed="false">Cividis</button>
+            <button type="button" data-cmap="inferno" aria-pressed="false">Inferno</button>
+            <button type="button" data-cmap="rdbu" aria-pressed="false">RdBu</button>
+          </div>
+          <div id="l3-legend" class="v2-clegend" aria-hidden="true"></div>
+          <div class="between v2-clegend-labels"><span class="mono" id="l3-leg-min"></span><span id="l3-leg-name" class="sub"></span><span class="mono" id="l3-leg-max"></span></div>
+        </fieldset>
+        <div class="metrics wb-metrics" id="l3-metrics"></div>
+      </div>
+      <div class="panel pad v2-stage-wrap">
+        <div class="v2-stage">
+          <canvas id="l3-canvas" class="v2-3d" tabindex="0" aria-label="3D colon lumen with vibro-impact capsule. Arrow keys orbit, plus and minus zoom, C toggles cutaway."></canvas>
+          <div class="v2-pip" id="l3-pip">
+            <div class="v2-pip-head"><span>Virtual endoscope</span><span id="l3-fault-tag" class="tag">no fault</span></div>
+            <canvas id="l3-endo" width="320" height="240" role="img" aria-label="Virtual endoscope picture-in-picture"></canvas>
+            <div class="v2-pip-meta mono" id="l3-endo-meta"></div>
+          </div>
+        </div>
+        <div class="wb-actions v2-faults" role="group" aria-label="Inject endoscope fault">
+          <span class="sub">Inject fault:</span>
+          <button type="button" data-fault="none" aria-pressed="true">None</button>
+          <button type="button" data-fault="freeze" aria-pressed="false">Freeze</button>
+          <button type="button" data-fault="glare" aria-pressed="false">Glare</button>
+          <button type="button" data-fault="occlusion" aria-pressed="false">Bubble Occlusion</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pass 11: Pneumatic Sequencer -->
+  <section class="wb-view" id="view-actuator" role="tabpanel" aria-labelledby="tab-actuator" hidden>
+    <div class="between wb-row">
+      <h2>Pneumatic peristalsis sequencer</h2>
+      <span class="tag">programmable artificial colon · 4–8 chambers</span>
+    </div>
+    <p class="sub wb-note">Synchronised chamber pressure waveforms with a hard over-pressure interlock. The default 30 kPa cap limits the simulated schedule. It is an illustrative value. The app cannot operate or protect physical equipment.</p>
+    <div class="wb-two v2-act-grid">
+      <div class="panel pad">
+        <div class="wb-sliders">
+          <label>Chambers <output id="ac-n-out" class="mono"></output>
+            <input type="range" id="ac-n" min="4" max="8" step="1" value="6"></label>
+          <label>Peak pressure <output id="ac-peak-out" class="mono"></output>
+            <input type="range" id="ac-peak" min="0" max="60" step="0.5" value="20"></label>
+          <label>Safety cap <output id="ac-cap-out" class="mono"></output>
+            <input type="range" id="ac-cap" min="5" max="60" step="0.5" value="30"></label>
+          <label>Wave speed <output id="ac-speed-out" class="mono"></output>
+            <input type="range" id="ac-speed" min="2" max="60" step="0.5" value="12.5"></label>
+          <label>Phase lag override (cycles, blank = from wave speed) <output id="ac-lag-out" class="mono"></output>
+            <input type="range" id="ac-lag" min="-0.5" max="0.5" step="0.01" value="0"></label>
+          <label class="wb-check"><input type="checkbox" id="ac-lag-on"> Use phase-lag override</label>
+          <label>Duty cycle <output id="ac-duty-out" class="mono"></output>
+            <input type="range" id="ac-duty" min="0.1" max="0.9" step="0.01" value="0.35"></label>
+          <label>Cycle period <output id="ac-period-out" class="mono"></output>
+            <input type="range" id="ac-period" min="1" max="10" step="0.25" value="4"></label>
+        </div>
+        <div class="wb-seg v2-unit" role="group" aria-label="Pressure unit">
+          <button type="button" data-punit="kPa" aria-pressed="true">kPa</button>
+          <button type="button" data-punit="mmHg" aria-pressed="false">mmHg</button>
+        </div>
+        <div id="ac-alarm" class="v2-alarm" role="alert" hidden></div>
+        <div class="metrics wb-metrics" id="ac-metrics"></div>
+        <div class="wb-actions v2-actions">
+          <button type="button" id="ac-play" aria-pressed="true">Pause animation</button>
+          <button type="button" id="ac-json" class="primary">Export JSON schedule</button>
+          <button type="button" id="ac-csv">Export CSV schedule</button>
+        </div>
+        <p id="ac-export-status" class="sub" aria-live="polite"></p>
+      </div>
+      <div class="panel pad">
+        <h3 class="wb-h3">Chamber pressure waveforms</h3>
+        <canvas id="ac-wave" class="wb-canvas" role="img" aria-label="Chamber pressure waveforms over time"></canvas>
+        <h3 class="wb-h3 v2-mt">Chamber inflation</h3>
+        <canvas id="ac-bars" class="wb-canvas wb-canvas-short" role="img" aria-label="Current chamber inflation bars"></canvas>
+        <details class="wb-details"><summary>Schedule preview (first valve events)</summary><div class="wb-scroll"><table id="ac-events" class="wb-table"></table></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pass 11: Bench Logger -->
+  <section class="wb-view" id="view-logger" role="tabpanel" aria-labelledby="tab-logger" hidden>
+    <div class="between wb-row">
+      <h2>Bench telemetry logger</h2>
+      <span id="lg-source" class="tag info">simulated bench stream</span>
+    </div>
+    <p class="sub wb-note">Four channels (<span class="mono">pressure_kpa, disp_mm, imu_g, current_ma</span>) in a fixed-capacity ring buffer with producer backpressure. Sources: simulated bench stream, CSV upload, or a Web Serial line stream (<span class="mono">t_ms,pressure_kpa,disp_mm,imu_g,current_ma</span>). The simulated displacement uses the 20 Hz capsule reference with seeded noise.</p>
+    <div class="wb-two v2-log-grid">
+      <div class="panel pad">
+        <div class="wb-actions v2-actions">
+          <button type="button" id="lg-run" class="primary" aria-pressed="false">Start simulated stream</button>
+          <button type="button" id="lg-clear">Clear</button>
+          <label class="v2-file">Upload CSV<input type="file" id="lg-file" accept=".csv,text/csv"></label>
+          <button type="button" id="lg-serial">Connect Web Serial</button>
+        </div>
+        <h3 class="wb-h3 v2-mt">Event markers</h3>
+        <div class="wb-actions v2-actions" role="group" aria-label="Event markers">
+          <button type="button" data-marker="wall contraction">Wall contraction</button>
+          <button type="button" data-marker="capsule stall">Capsule stall</button>
+          <button type="button" data-marker="fault injected">Fault injected</button>
+        </div>
+        <ul id="lg-markers" class="v2-markers" aria-live="polite"></ul>
+        <div class="metrics wb-metrics" id="lg-stats"></div>
+        <div class="wb-actions v2-actions">
+          <button type="button" id="lg-csv">Export CSV</button>
+          <button type="button" id="lg-json">Export JSON</button>
+          <button type="button" id="lg-handoff" class="primary">Send to Bench Overlay</button>
+        </div>
+        <p id="lg-status" class="sub" aria-live="polite"></p>
+        <div class="metrics wb-metrics" id="lg-handoff-metrics"></div>
+      </div>
+      <div class="panel pad">
+        <h3 class="wb-h3">4-channel scrolling oscilloscope</h3>
+        <canvas id="lg-scope" class="wb-canvas v2-scope" role="img" aria-label="Scrolling oscilloscope of pressure, displacement, IMU and current"></canvas>
+        <div class="wb-scroll"><table id="lg-table" class="wb-table"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Prototype Runbook -->
+  <section class="wb-view" id="view-runbook" role="tabpanel" aria-labelledby="tab-runbook" hidden>
+    <div class="between wb-row">
+      <h2>Prototype runbook &amp; failure-mode troubleshooting</h2>
+      <span id="rb-progress" class="tag info" aria-live="polite"></span>
+    </div>
+    <p class="sub wb-note">Setup checklist, wiring/calibration log and a Symptom → Likely Cause → Diagnostic Check → Fix matrix for all 9 atlas families. State is saved in this browser (localStorage) when available. Checklist items are bench practice, not calibrated acceptance limits.</p>
+    <div class="wb-row v3-rb-controls">
+      <label>Robot family <select id="rb-family"></select></label>
+      <label>Filter troubleshooting <input type="search" id="rb-search" placeholder="e.g. step-out"></label>
+      <button type="button" id="rb-md" class="primary">Export Markdown</button>
+      <button type="button" id="rb-json">Export JSON</button>
+      <button type="button" id="rb-reset">Reset family</button>
+    </div>
+    <p id="rb-status" class="sub" aria-live="polite"></p>
+    <div class="wb-two">
+      <div class="panel pad">
+        <h3 class="wb-h3">Setup checklist</h3>
+        <ul id="rb-checklist" class="v3-checklist"></ul>
+        <h3 class="wb-h3 v2-mt">Wiring &amp; calibration log</h3>
+        <form id="rb-cal-form" class="v3-cal-form">
+          <label>Item <input id="rb-cal-item" required placeholder="Coil field at centre"></label>
+          <label>Value <input id="rb-cal-value" inputmode="decimal" placeholder="6.1"></label>
+          <label>Unit <input id="rb-cal-unit" placeholder="mT"></label>
+          <label>Note <input id="rb-cal-note" placeholder="gaussmeter"></label>
+          <button type="submit">Add entry</button>
+        </form>
+        <div class="wb-scroll"><table id="rb-cal-table" class="wb-table"></table></div>
+      </div>
+      <div class="panel pad">
+        <h3 class="wb-h3">Troubleshooting matrix</h3>
+        <div class="wb-scroll"><table id="rb-matrix" class="wb-table v3-matrix"></table></div>
+        <p id="rb-disclaimer" class="disclaimer"></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="demo-bar" class="v3-demo" role="region" aria-label="Guided demo" hidden>
+  <div class="v3-demo-head">
+    <span id="demo-step" class="tag info"></span>
+    <strong id="demo-title"></strong>
+    <span id="demo-audience" class="sub"></span>
+    <span id="demo-time" class="mono sub"></span>
+  </div>
+  <p id="demo-say" class="v3-demo-say" aria-live="polite"></p>
+  <div class="v3-demo-actions">
+    <button type="button" id="demo-prev">← Previous</button>
+    <button type="button" id="demo-next" class="primary">Next →</button>
+    <button type="button" id="demo-alt" hidden>Switch 3D ↔ Confounding</button>
+    <button type="button" id="demo-exit">Exit (Esc)</button>
+    <span class="sub">Keys: <kbd>F</kbd> toggle · <kbd>→</kbd>/<kbd>←</kbd> step · <kbd>Esc</kbd> exit</span>
+  </div>
+  <div id="demo-dots" class="v3-demo-dots" aria-hidden="true"></div>
+</div>
+
+<footer class="wb-footer sub">
+  AI-assisted educational workbench. Simplified educational prototype — not validated against lab hardware.
+</footer>
+<script>window.__MM_MODULE__='Workbench'</script><script src="/bridge.js"></script>
+<script type="module" src="/workbench.js"></script></body></html>

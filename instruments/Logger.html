@@ -14,7 +14,7 @@ body{margin:0;background:var(--bg);color:var(--t);font:14px/1.5 Inter,system-ui,
 </div>
 <div class="stack">
 <section class="card stack"><h2>Data transfer</h2>
-<button class="primary full" id="bench">Send to Bench →</button>
+<button id="overlay" class="full">Send to Bench Overlay</button><button class="primary full" id="bench">Send to Bench →</button>
 <div class="tools"><button id="csv">CSV ↓</button><button id="json">JSON + events ↓</button></div>
 <label>Replace buffer from CSV or JSON<input id="file" type="file" accept=".csv,.json,text/csv,application/json"></label>
 <details class="stack"><summary>Format and units</summary><code>second,pressure_kpa,imu_m_s2,position_mm,current_ma</code><p>CSV requires a header. JSON accepts an array of objects with these keys or the exported session object. Blank channels are allowed. Use strictly increasing, non-negative timestamps. Only position samples go to Bench.</p><button id="example">CSV template ↓</button></details>
@@ -99,7 +99,7 @@ function describe(){
  $('source').textContent=kind+(live?' · streaming':' · paused');
  $('toggle').disabled=kind!=='Simulated'&&!live;
  $('toggle').textContent=live?kind==='Simulated'?'Pause':'Disconnect':'Resume simulation';
- $('bench').disabled=rows.filter(a=>a[3]!==null).length<2;$('mark').disabled=!rows.length;
+ $('overlay').disabled=rows.filter(a=>a[3]!==null).length<3;$('bench').disabled=rows.filter(a=>a[3]!==null).length<2;$('mark').disabled=!rows.length;
  $('json').disabled=$('csv').disabled=!rows.length;
  $('count').textContent=rows.length+' samples · '+events.length+' events'+(skipped?' · '+skipped+' rejected':'');
  const a=rows.at(-1);
@@ -170,6 +170,7 @@ function csv(data,src){return [cols.join(',')+',source',...data.map(a=>a.join(',
 function bench(){return ['setting,trial,second,position_mm',...rows.filter(r=>r[3]!==null).map(r=>[kind,1,r[0],r[3]].join(','))].join('\n')}
 $('example').onclick=()=>save('simulated-template.csv',csv([simulated(0),simulated(1),simulated(2)],'Simulated'));
 $('csv').onclick=()=>save('telemetry.csv',csv(rows,kind));$('json').onclick=()=>save('telemetry.json',JSON.stringify({source:kind,rows:rows.map(a=>Object.fromEntries(cols.map((c,i)=>[c,a[i]]))),events}));
+$('overlay').onclick=()=>{stop();send({kind:'positions',synthetic:kind==='Simulated',rows:rows.filter(r=>r[3]!==null).map(r=>[r[0],r[3]])})};
 $('bench').onclick=()=>{stop();send({kind:'tracks',csv:bench()})};
 function streamParser(){
  const decoder=new TextDecoder();let buffer='';

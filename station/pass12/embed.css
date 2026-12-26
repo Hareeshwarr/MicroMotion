@@ -1,0 +1,23 @@
+.wb:not(.commands) :is(.wb-cmdk,.wb-active),.wb-brand,html[data-embedded=true] :is(.wb-seg,#theme-toggle){display:none}
+.wb-header{position:static;display:flex;gap:6px;flex-wrap:wrap;min-block-size:0;padding:8px 12px;justify-content:space-between}
+.wb-main{padding:12px;width:100%;box-sizing:border-box}
+.wb-controls{gap:6px}.wb button{min-width:44px;min-height:44px;white-space:normal;line-height:1.25}
+.wb-tabs{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;overflow:visible}
+.wb-tabs button{padding-inline:4px;font-size:13px}
+.wb :is(.wb-main>*,.panel,.wb-view,.wb-row>*,.wb-controls,.v3-source,.wb-scroll,.wb-kv,.metrics,.wb-two,.wb-actions,.wb-verify,.wb-verify-out,select,input){min-inline-size:0;max-inline-size:100%;overflow-wrap:anywhere}
+.wb .wb-scroll{overflow-x:auto}.wb table{width:100%}
+.wb .wb-canvas,.wb .v2-3d{max-width:100%}
+.wb .v3-demo{max-block-size:46dvh;overflow:auto}
+.wb .v3-demo[hidden]{display:none!important}
+.wb.v3-demo-on .wb-tabs,.wb.v3-demo-on .wb-header,.wb.v3-demo-on .wb-cmdk,.wb.v3-demo-on .wb-active{display:none}
+.wb.v3-demo-on{padding-bottom:50dvh}
+@media(min-width:1280px){.wb-tabs{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:690px){
+.wb-main{grid-template-columns:minmax(0,1fr);padding:6px}
+.wb-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wb-header{padding:6px}.wb-header button{font-size:12px;padding:6px;flex:auto}.wb-controls{width:100%}
+.wb .panel{padding:12px}.wb :is(.wb-atlas,.wb-two,.metrics,.wb-kv,.wb-cmdk-form,.v2-layout,.wb-link-row){grid-template-columns:minmax(0,1fr);flex-wrap:wrap}
+.wb .v3-demo{inset: auto 4px 4px;padding:9px;font-size:13px}
+.wb .v3-demo-actions button{font-size:12px;padding:6px}.wb .v3-demo-dots{display:none}
+.wb .wb-scroll{width:100%}.wb .v2-pip{max-inline-size:46%}.wb .v3-source select{width:100%}
+}
