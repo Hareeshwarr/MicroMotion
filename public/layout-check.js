@@ -1,3 +1,5 @@
+const theme=new URLSearchParams(location.search).get('theme')==='light'?'light':'dark'
+document.documentElement.dataset.theme=theme
 const sizes=[[390,844],[320,568],[844,390],[768,1024],[1024,768],[1440,900]]
 const $=id=>document.getElementById(id)
 const host=document.querySelector('iframe')
@@ -42,6 +44,7 @@ async function inspect(i){
  await until(()=>host.contentWindow.innerWidth===w&&host.contentWindow.innerHeight===h,1800)
  await sleep(140)
  const errors=[]
+ if(root.documentElement.dataset.theme!==theme||doc.documentElement.dataset.theme!==theme)errors.push('Theme')
  if(!q('#measurements')||!root.querySelector('.mobilebrand'))errors.push('Stale version')
  if(!fits(root)||!fits(doc)||!onScreen(lab))errors.push('Page overflow')
  const section=q('#view'),art=q('#assembly img'),stage=rect(section),box=rect(art)
@@ -68,7 +71,7 @@ async function run(){
  let passed=0
  try{
   const previous=host.contentDocument
-  host.src='/?layout-check=1'
+  host.src='/?layout-check=1&theme='+theme
   await until(()=>host.contentDocument!==previous,12000)
   await until(()=>host.contentDocument?.querySelector('#tools iframe')?.contentDocument?.querySelector('#play:enabled'),18000)
   for(let i=0;i<rows.length;i++){

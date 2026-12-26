@@ -39,7 +39,7 @@ export function graph(el:HTMLCanvasElement,frames:Frame[],index:number,key:strin
   paths.push(points)
  }
  const Y=(v:number)=>base-5-(base-top-10)*(v-lo)/(hi-lo||1)
- c.lineWidth=1;c.font='11px "Geist Mono", monospace';c.fillStyle=light?'#5c6370':'#949598';c.strokeStyle=light?'#deddd7':'#2a2b2e'
+ c.lineWidth=1;c.font='11px "SF Mono","JetBrains Mono","Geist Mono",monospace';c.fillStyle=light?'#6e6e73':'#8e8e93';c.strokeStyle=light?'#dddddf':'#222225'
  c.textAlign='right'
  for(let j=0;j<3;j++){
   const y=top+(base-top)*j/2
@@ -54,16 +54,16 @@ export function graph(el:HTMLCanvasElement,frames:Frame[],index:number,key:strin
   c.beginPath();c.moveTo(x,top);c.lineTo(x,base);c.stroke()
  }
  paths.forEach((points,i)=>{
-  c.strokeStyle=i?'#db8350':light?'#00796e':'#2dd4bf'
-  c.lineWidth=1.5;c.lineJoin='round';c.beginPath()
+  c.strokeStyle=i?(light?'#1d1d1f':'#fff'):(light?'#155077':'#c1e5ff')
+  c.setLineDash(i?[5,4]:[])
+  c.lineWidth=1.45;c.lineJoin='round';c.beginPath()
   points.forEach(([t,v],j)=>c.lineTo(X(t),Y(v)))
   c.stroke()
-  c.lineTo(right,base);c.lineTo(left,base);c.closePath()
-  c.fillStyle=i?'#e1854a19':'#2dd4bf10';c.fill()
+  c.setLineDash([])
  })
- for(const e of events){c.fillStyle='#e8664f';c.fillRect(X(e.t),top,2,base-top)}
+ for(const e of events){c.fillStyle='#ef4444';c.fillRect(X(e.t),top,2,base-top)}
  const x=X(frames[index].t)
- c.fillStyle='#df804c';c.fillRect(x-1,3,2,base-3);c.beginPath();c.moveTo(x-5,1);c.lineTo(x+5,1);c.lineTo(x+5,6);c.lineTo(x,11);c.lineTo(x-5,6);c.fill()
+ c.fillStyle=light?'#1d1d1f':'#fff';c.fillRect(x-.65,3,1.3,base-3);c.beginPath();c.moveTo(x-5,1);c.lineTo(x+5,1);c.lineTo(x+5,6);c.lineTo(x,11);c.lineTo(x-5,6);c.fill()
  const value=document.getElementById('reading')
  if(value)value.textContent=paths.map((_,i)=>fmt(yValue(i?frames[index].b!:frames[index].a,key,frames[index]),2)).join(' / ')+' '+units[key]
 }
@@ -80,7 +80,7 @@ export class Camera {
   if(!freeze||recall||!this.count){
    const x=recall&&freeze&&frame.measurement!=null?frame.measurement:frame.a.x
    const q=160+(x/span)*288
-   c.fillStyle='#111214';c.fillRect(0,0,320,170)
+   c.fillStyle='#0c0c0e';c.fillRect(0,0,320,170)
    for(let j=0;j<320;j+=18){c.fillStyle='#3a393d';c.fillRect(j,40,1,90);c.fillRect(j,129,7,4)}
    c.fillStyle='#383839';c.fillRect(0,46,320,74)
    const grad=c.createLinearGradient(0,58,0,110)
@@ -105,10 +105,10 @@ export class Camera {
    frame.estimate=z===null?null:this.prior
    frame.flag=freeze?'Injected freeze':glare?'Glare':lost?'Occluded':z==null?'Outside view':'Accepted'
   }
-  c.fillStyle='#111214';c.fillRect(0,0,320,36);c.fillRect(0,136,320,34)
+  c.fillStyle='#0c0c0e';c.fillRect(0,0,320,36);c.fillRect(0,136,320,34)
   c.fillStyle='#dedede';c.font='bold 17px monospace';c.fillText('VIRTUAL · '+frame.flag,10,24)
-  c.fillStyle='#2dd4bf';c.fillText('Filter  '+fmt(frame.estimate,4)+' mm',10,160)
-  if(frame.estimate!=null){c.fillStyle='#2dd4bf';c.fillRect(160+frame.estimate/span*288,36,2,12)}
+  c.fillStyle='#c1e5ff';c.fillText('Filter  '+fmt(frame.estimate,4)+' mm',10,160)
+  if(frame.estimate!=null){c.fillStyle='#c1e5ff';c.fillRect(160+frame.estimate/span*288,36,2,12)}
  }
 }
 export function compact(frames:Frame[]){

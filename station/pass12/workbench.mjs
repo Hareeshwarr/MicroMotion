@@ -389,7 +389,7 @@ function drawSweep() {
     ctx.fillStyle = cssVar("--text-2"); ctx.textAlign = "center"; ctx.fillText("Computing sweep in a background worker…", w / 2, h / 2);
   }
   const f = state.capsule.f;
-  ctx.save(); ctx.strokeStyle = cssVar("--warn"); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(f), Y(lo)); ctx.lineTo(X(f), Y(hi)); ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.strokeStyle = cssVar("--trace"); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(f), Y(lo)); ctx.lineTo(X(f), Y(hi)); ctx.stroke(); ctx.restore();
 }
 function renderSweepTable() {
   const rows = state.sweep?.rows || [];
@@ -454,9 +454,9 @@ function drawOverlay() {
     const all = s.bench.concat(s.sim);
     let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo) * 0.08 || 1e-4; lo -= pad; hi += pad;
     const { X, Y } = axes(ctx, w, h, [s.t[0], s.t[s.t.length - 1]], [lo, hi], { x: "time (s)", y: "position (" + unitOf("length") + ")", fy: (v) => lenNum(v) });
-    polyline(ctx, s.t, s.bench, X, Y, cssVar("--warn"), 2.2);
+    polyline(ctx, s.t, s.bench, X, Y, cssVar("--trace"), 2.2);
     polyline(ctx, s.t, s.sim, X, Y, cssVar("--accent"), 1.8, [6, 4]);
-    legendBox(ctx, [[state.overlay.externalBench ? state.overlay.externalBench.label : "bench (synthetic tracked)", cssVar("--warn")], ["sim (capsule-nonsmooth)", cssVar("--accent"), [6, 4]]], 76, 24);
+    legendBox(ctx, [[state.overlay.externalBench ? state.overlay.externalBench.label : "bench (synthetic tracked)", cssVar("--trace")], ["sim (capsule-nonsmooth)", cssVar("--accent"), [6, 4]]], 76, 24);
   }
   const rc = $("#residual-canvas");
   if (rc && rc.offsetParent !== null) {
@@ -546,10 +546,10 @@ function drawConfound() {
   ctx.save(); ctx.beginPath(); ctx.rect(64, 12, w - 78, h - 52); ctx.clip();
   ctx.fillStyle = cssVar("--muted");
   for (const p of clean) { ctx.beginPath(); ctx.arc(X(p.k), Y(p.predicted), 4, 0, Math.PI * 2); ctx.fill(); }
-  ctx.fillStyle = cssVar("--warn");
+  ctx.fillStyle = cssVar("--trace");
   for (const p of pts) { ctx.beginPath(); ctx.arc(X(p.k), Y(p.predicted), 5, 0, Math.PI * 2); ctx.fill(); }
   ctx.restore();
-  legendBox(ctx, [["clean in-distribution", cssVar("--muted")], ["selected scenario", cssVar("--warn")], ["ideal y = x", cssVar("--border-strong"), [5, 4]]], 76, 24);
+  legendBox(ctx, [["clean in-distribution", cssVar("--muted")], ["selected scenario", cssVar("--trace")], ["ideal y = x", cssVar("--border-strong"), [5, 4]]], 76, 24);
 }
 ["#tg-friction", "#tg-noise", "#tg-ood"].forEach((s) => $(s).addEventListener("change", () => {
   renderConfound();

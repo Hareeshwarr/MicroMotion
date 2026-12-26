@@ -1,24 +1,24 @@
 html:root{--header-h:44px;--rail:clamp(202px,15.45vw,254px)}
 html:root body{background:var(--bg);color:var(--g2)}
-body>aside,body .content>header{background:var(--sheen),var(--surface);border-color:var(--border)}
+body>aside,body .content>header{background:var(--surface);border-color:var(--border)}
 body>aside{overflow:hidden}
 body a.brand{height:44px;min-height:44px;padding:0 16px;gap:8px;border-bottom:1px solid var(--border);font-size:18px;letter-spacing:-.045em;font-weight:620}
-.brand span,#toolhead h1,main h1{background:var(--metal);background-clip:text;-webkit-text-fill-color:transparent}
-body .content>header{display:grid;grid-template-columns:1fr minmax(240px,34%) 1fr;padding:0 14px 0 8px;gap:10px;flex:0 0 44px;min-height:44px;box-shadow:var(--rim);align-items:center}
+.brand span,#toolhead h1,main h1{color:var(--g1);font-weight:600}
+body .content>header{display:grid;grid-template-columns:1fr minmax(240px,34%) 1fr;padding:0 14px 0 8px;gap:10px;flex:0 0 44px;min-height:44px;box-shadow:none;align-items:center}
 body header .row{gap:3px;min-width:0}
 header #where{font-size:14px;font-weight:500;padding-left:5px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 header .row:last-child{justify-content:end}
 html body header :is(button.bare,#units){background-color:transparent;border:0;color:var(--g3);font-size:13px;padding:0;min-inline-size:34px;min-block-size:32px;height:32px;width:34px;border-radius:6px}
 html body header #units{width:66px;background-position:right 3px center;padding-inline:4px 18px;color:var(--g2)}
 html body header .row :is(button.bare,#units):hover{color:var(--g1);background-color:var(--hover)}
-html body #find{display:flex;align-items:center;gap:10px;justify-content:flex-start;border:1px solid var(--border);background:var(--sunken);border-radius:7px;box-shadow:var(--well);width:100%;min-block-size:30px;height:30px;min-inline-size:30px;padding:0 9px;color:var(--g3);font-weight:450;font-size:13px}
+html body #find{display:flex;align-items:center;gap:10px;justify-content:flex-start;border:1px solid var(--border);background:var(--sunken);border-radius:7px;box-shadow:none;width:100%;min-block-size:30px;height:30px;min-inline-size:30px;padding:0 9px;color:var(--g3);font-weight:450;font-size:13px}
 html body #find:hover{color:var(--g2);border-color:var(--edge)}
-body kbd{font-size:12px;margin-left:auto;color:var(--g3);background:var(--raised);border:1px solid var(--border);box-shadow:var(--rim);border-radius:4px;padding:1px 4px;line-height:1.2}
+body kbd{font-size:12px;margin-left:auto;color:var(--g3);background:var(--raised);border:1px solid var(--border);box-shadow:none;border-radius:4px;padding:1px 4px;line-height:1.2}
 #network:not(.warn),#network:before,#cache:empty{display:none}
 #navigation{padding:3px 10px 10px;scrollbar-width:thin;scrollbar-gutter:auto}
-#navigation h4{font:500 11px/1.25 var(--font-ui);letter-spacing:.095em;color:var(--g3);margin:20px 10px 7px}
+#navigation h4{font:500 11px/1.3 var(--font-ui);letter-spacing:.12em;color:var(--g3);margin:20px 10px 7px}
 body #navigation :is(a,summary),body .tour,body .owner>a{min-width:0;min-height:35px;display:flex;align-items:center;gap:10px;padding:7px 10px;margin:1px 0;border-radius:6px;cursor:pointer;font-size:13px;line-height:1.4;letter-spacing:-.008em;font-weight:470;text-decoration:none;color:var(--g2)}
-html body #navigation a{color:color-mix(in srgb,var(--g1) 76%,transparent)}
+html body #navigation a{color:var(--g2)}
 #navigation section+details{margin-top:15px;padding-top:11px;border-top:1px solid var(--border)}
 #navigation summary::-webkit-details-marker{display:none}
 #navigation details a{padding-inline-start:21px}
@@ -38,12 +38,21 @@ body:has(#tools:not([hidden])) .content{height:100dvh;min-height:0}
 body.benchview #toolhead{display:none}
 body #toolhead .heading{padding:7px 16px;border-bottom:1px solid var(--border);margin:0!important;background:var(--surface)}
 body #toolhead h1{font-size:18px}body #toolhead .actions :is(button,a){font-size:13px;min-height:34px;padding-block:6px}
-.shimmer{flex:1;background:linear-gradient(100deg,transparent 20%,#8881 45%,transparent 64%) 0 0/200% 100%,var(--surface);animation:scan 1.5s infinite}
-@keyframes scan{to{background-position:-200% 0}}
+/* One stable placeholder per view, with the same rails as the loaded instrument. */
+.shimmer{flex:1;background:var(--bg);display:grid;gap:1px;align-content:start}
+.shimmer i{display:block;background:var(--surface);height:51px}
+.shimmer i:before{content:"";display:block;position:relative;top:19px;left:18px;height:11px;background:var(--accent-soft);width:min(32%,220px);border-radius:2px}
+.shimmer i:nth-child(2n):before{width:min(46%,310px)}
 #waitTool{position:absolute;inset:50px 0 0;z-index:2}
-.benchview #waitTool{inset:0;background:linear-gradient(100deg,transparent 20%,#8881 45%,transparent 64%) 0 0/200% 100%,linear-gradient(var(--surface) 50px,transparent 50px calc(100% - 206px),var(--surface) 0),linear-gradient(to left,var(--surface) clamp(266px,24vw,350px),var(--bg) 0)}
-.listload{height:350px;mask:repeating-linear-gradient(#000 0 42px,transparent 42px 54px)}
-html body :is(dialog,.panel){background:var(--sheen),var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--elevate);color:var(--g2)}
+.benchview #waitTool{inset:0;align-content:stretch;grid-template-columns:minmax(0,1fr) clamp(266px,24vw,350px);grid-template-rows:52px minmax(0,1fr) clamp(190px,26vh,290px)}
+.benchview #waitTool i{height:auto}
+.benchview #waitTool i:first-child{grid-column:1;grid-row:1}
+.benchview #waitTool i:nth-child(2){grid-column:2;grid-row:1/4}
+.benchview #waitTool i:nth-child(3){grid-column:1;grid-row:3}
+.benchview #waitTool i:nth-child(n+4){display:none}
+@media(max-width:1050px){.benchview #waitTool{grid-template-columns:1fr;grid-template-rows:54px minmax(0,1fr) 25% 52px}.benchview #waitTool i:nth-child(2){grid-column:1;grid-row:4}}
+.listload{height:350px}
+html body :is(dialog,.panel){background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:none;color:var(--g2)}
 html body :is(.tabs,.number,.icon,pre){background:var(--raised);color:var(--g2)}
 html body :is(button,.button):not(.primary,.bare):hover,html body .tabs button.chosen{background:var(--hover);color:var(--g1)}
 html body .tag:not(.warn){color:var(--g3);background:none}
@@ -61,7 +70,7 @@ html #list article.paper{border-radius:0;box-shadow:none;background:var(--surfac
 #list article.paper:hover,html body .catalogItem:hover,body tr:has([data-open]):hover,html body .searchlist button:hover{background:var(--hover);cursor:pointer;text-decoration:none}
 html body .searchlist button{background:none;border-radius:0;color:var(--g2);font-weight:450}
 body .searchlist button:first-child{color:var(--accent)}
-#modal #quick{background:var(--sunken);box-shadow:var(--well);margin:12px 0}
+#modal #quick{background:var(--sunken);box-shadow:none;margin:12px 0}
 #history [data-open]{color:var(--g1)}
 body main :is(.sub,small,.desc,th,td){color:var(--g3)}
 @media(max-width:1190px){html:root{--rail:195px}body #navigation :is(a,summary){padding-inline:7px}}
@@ -73,8 +82,8 @@ body.present .content>header,body.present>aside,body.present #toolhead{display:n
 body.present .content{margin:0!important}
 html[data-theme] body :is(.icon,pre,.number,.tabs){color:var(--g2);background-color:var(--raised)}
 html[data-theme] body .tag:not(.warn){background:none;color:var(--g3)}
-html[data-theme] body main input[type=range]{background:linear-gradient(to right,var(--cu) var(--pc),var(--edge) var(--pc))}
-html[data-theme] body main .primary,html[data-theme] body #toolhead .primary{background:var(--satin);color:var(--cta)}
+html[data-theme] body main input[type=range]{background:var(--track)}
+html[data-theme] body main .primary,html[data-theme] body #toolhead .primary{background:var(--g1);color:var(--cta)}
 html[data-theme] body main .chart text{fill:var(--g3)}
 html[data-theme] body main .chart path[stroke="#e5eaf2"]{stroke:var(--border)}
 html[data-theme] body #navigation a.active{box-shadow:none;background:var(--nav-selected);color:var(--accent)}
@@ -87,7 +96,7 @@ html[data-theme] body #find kbd,.tour kbd{color:color-mix(in srgb,var(--g4) 75%,
 .mobilebrand,.mobileunits,#scrim{display:none}
 @media(max-width:1023px){
  body.hide #scrim{position:fixed;display:block;inset:0;border:0;border-radius:0;background:#0007;z-index:17;width:100%;height:100%;padding:0}
- body.hide #rail{z-index:18;box-shadow:12px 0 42px #0003;max-width:84vw}
+ body.hide #rail{z-index:18;box-shadow:none;max-width:84vw}
  body #navigation :is(a,summary),body #account>a,body .tour{min-height:44px}
 }
 @media(max-width:670px){
@@ -109,3 +118,49 @@ html[data-theme] body #find kbd,.tour kbd{color:color-mix(in srgb,var(--g4) 75%,
  html body #modal input,html body #modal textarea{font-size:16px}
 }
 @media(max-height:430px){body.hide aside{overflow:auto}body.hide #navigation{flex:none;overflow:visible}}
+
+/* Primary navigation, command palette, records and instrument directory. */
+html body>aside,html body .content>header{background:var(--surface);border-color:var(--border)}
+html body>aside .brand span,html body a.mobilebrand{color:var(--g1);letter-spacing:-.04em}
+html body header .row .bare{color:var(--g3)}
+html body #find{background:var(--bg);box-shadow:none;border-color:var(--border)}
+html body #find:hover{background:var(--raised)}
+html body :is(kbd,#find kbd,.tour kbd){font:11px var(--font-mono);color:var(--g3);background:transparent;border-color:var(--border)}
+html body #navigation h4{font-size:11px;font-weight:500;letter-spacing:.12em}
+html body #navigation :is(a,summary),body .tour,body .owner>a{font-weight:450;color:var(--g3)}
+html body #navigation :is(a.active,a:hover,summary:hover),html body .tour:hover,html body .owner>a:hover{color:var(--g1)}
+#navigation a.active svg{color:var(--g1)}
+html body #navigation a.active{font-weight:550}
+html body #navigation a.active,html body #navigation summary{border:0}
+html body #navigation a:hover svg,html body .tour:hover svg{color:inherit}
+html body :is(.panel,dialog,.heading button,.button,#toast,.bare,.tabs button){box-shadow:none}
+html body :is(.heading,.actions,dialog,main) :is(.button,button):not(.bare,.primary,.catalogItem,.searchlist button,.tabs button){background:transparent;border:1px solid var(--edge);color:var(--g1);border-radius:6px}
+html body :is(.heading,.actions,dialog,main) :is(.button,button):not(.bare,.primary,.catalogItem):hover{background:var(--hover);color:var(--g1)}
+html[data-theme] body :is(.bare,#menu) {color:var(--g3);background:none}
+html[data-theme] body :is(.bare:hover,.bare:focus-visible){background:var(--hover);color:var(--g1)}
+html[data-theme] body :is(.primary,main button.primary:hover,.actions a.primary:hover,#toolhead .primary){background:var(--g1);color:var(--cta);box-shadow:none}
+html[data-theme] body main :is(input:not([type=range]),select,textarea),html[data-theme] body dialog :is(input,select,textarea){background-color:var(--raised);border-color:var(--edge);color:var(--g1)}
+html body #toast{background:var(--raised);color:var(--g1);border:1px solid var(--edge)}
+html body :is(.panel,dialog){border-radius:8px}
+html body dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(16px)}
+html body main h1{letter-spacing:-.025em}
+html body main :is(td,th,.sub,.desc){color:var(--g3)}
+html body main :is(th,.metric .row){font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:500}
+html body main table tbody td{font-family:var(--font-mono);font-size:13px;color:var(--g2)}
+html body main :is(th,td,.split,.metric+.metric){border-color:var(--border)}
+html[data-theme] body main :is(.tag.warn,.err){background:none;color:var(--alert)}
+html[data-theme] body :is(#error,#confirm,.danger){color:var(--danger-text)}
+html[data-theme] body .catalogItem{color:var(--g1)}
+html[data-theme] body .catalogItem svg{color:var(--g3)}
+html[data-theme] body .viewer{background:var(--bg);border-color:var(--border)}
+.viewer :is(.mesh,.ocean){filter:grayscale(1)}
+html[data-theme] body .viewer .controls,html[data-theme] body .viewer .hud :is(.row,button){background:var(--hud);backdrop-filter:blur(16px);color:var(--g2)}
+html[data-theme] body .viewer .controls{padding-top:14px;border-top:1px solid var(--border)}
+html[data-theme] body .viewer :is(button,select,.mono,.status){background-color:transparent;color:var(--g1);border-color:var(--edge)}
+html[data-theme] body .viewer .status:before{display:none}
+html[data-theme] body main :is(.value,.number,.mono){font-family:var(--font-mono)}
+html[data-theme] body main input[type=range]::-webkit-slider-thumb{background:var(--g1);box-shadow:none;border-color:var(--bg)}
+html[data-theme] body .paper a{color:var(--g1)}
+html[data-theme] body .paper :is(p,small){color:var(--g3)}
+html[data-theme] body .viewer:before{content:none}
+html[data-theme] body .viewer .controls .play{background:var(--g1);color:var(--cta)}

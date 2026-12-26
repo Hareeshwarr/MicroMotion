@@ -169,7 +169,7 @@ export async function setup(){
    }
    cloud.instanceMatrix.needsUpdate=true
   }
-  scene.background.set(document.documentElement.dataset.theme==='light'?0xf4f2ec:0x0c0d0f)
+  scene.background.set(document.documentElement.dataset.theme==='light'?0xffffff:0x000000)
   if(ctx)ctx.clearRect(0,0,w*(split?2:1),h)
   else{controls.update();renderer.setScissorTest(true)}
   for(const [i,s] of [frame.a,frame.b].entries()){

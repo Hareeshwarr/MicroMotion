@@ -90,6 +90,8 @@ function fail(e){if(modal.open)$('error').textContent=e.message;else toast(e.mes
 window.addEventListener('unhandledrejection',e=>fail(e.reason))
 let session,theme='dark',demo=false,contextFamily='capsule',contextVersion=0
 try{theme=localStorage.getItem('lab-theme')==='light'?'light':'dark'}catch{}
+const requestedTheme=new URLSearchParams(location.search).get('theme')
+if(['dark','light'].includes(requestedTheme))theme=requestedTheme
 async function api(path,data,method='POST'){
  if(path==='records'||path.startsWith('records/')){
   const identity=await session
@@ -126,18 +128,18 @@ function chart(target,series,xlabel='Drive frequency (Hz)',ylabel='Speed (µm/s)
  let scale=Math.max(1e-9,(maxY-minY)/4),unit=10**Math.floor(Math.log10(scale));scale=unit*Math.ceil(scale/unit)
  minY=Math.floor(minY/scale)*scale;maxY=Math.ceil(maxY/scale)*scale
  const X=x=>x0+(x-minX)/(maxX-minX)*(x1-x0),Y=y=>y1-(y-minY)/(maxY-minY)*(y1-y0)
- let html='<svg class="chart" viewBox="0 0 '+w+' '+h+'"><defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#3a69ff" stop-opacity=".17"/><stop offset="1" stop-color="#3a69ff" stop-opacity=".015"/></linearGradient></defs><text x="2" y="14">'+ylabel+'</text>';
- for(let i=0;i<=Math.round((maxY-minY)/scale)&&i<10;i++){const v=minY+i*scale;html+='<path d="M'+x0+' '+Y(v)+'H'+x1+'" stroke="#e5eaf2"/><text x="'+(x0-10)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+Number(v.toPrecision(4))+'</text>'}
+ let html='<svg class="chart" viewBox="0 0 '+w+' '+h+'"><text x="2" y="14">'+ylabel+'</text>';
+ for(let i=0;i<=Math.round((maxY-minY)/scale)&&i<10;i++){const v=minY+i*scale;html+='<path d="M'+x0+' '+Y(v)+'H'+x1+'" stroke="var(--border)"/><text x="'+(x0-10)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+Number(v.toPrecision(4))+'</text>'}
  const n=w<470?4:8
  for(let j=0;j<=n;j++){let t=j/n;html+='<text text-anchor="middle" x="'+(x0+t*(x1-x0))+'" y="211">'+num(minX+t*(maxX-minX))+'</text>'}
  html+='<text x="'+w/2+'" y="231" text-anchor="middle">'+xlabel+'</text>'
  for(let {data,color} of series){
   const path=data.map(([x,y])=>X(x)+','+Y(y)).join(' L')
-  if(series.length===1)html+='<path d="M'+path+'L'+X(data.at(-1)[0])+' '+y1+'H'+x0+'Z" fill="url(#area)"/>'
+  if(series.length===1)html+='<path d="M'+path+'L'+X(data.at(-1)[0])+' '+y1+'H'+x0+'Z" fill="var(--trace)" opacity=".045"/>'
   html+='<path d="M'+path+'" fill="none" stroke="'+color+'" stroke-width="2.6" stroke-linejoin="round"/>'
  }
- if(fc&&fc<maxX)html+='<path d="M'+X(fc)+' '+y0+'V'+y1+'" stroke="#748abc" stroke-dasharray="4 4"/><text class="hint" x="'+Math.max(x0+35,Math.min(x1-32,X(fc)))+'" y="17" text-anchor="middle">Step-out</text>'
- if(selected)html+='<circle cx="'+X(selected.frequency)+'" cy="'+Y(selected.speed)+'" r="6" fill="#3059ef" stroke="white" stroke-width="2.5"/>'
+ if(fc&&fc<maxX)html+='<path d="M'+X(fc)+' '+y0+'V'+y1+'" stroke="var(--g3)" stroke-dasharray="4 4"/><text class="hint" x="'+Math.max(x0+35,Math.min(x1-32,X(fc)))+'" y="17" text-anchor="middle">Step-out</text>'
+ if(selected)html+='<circle cx="'+X(selected.frequency)+'" cy="'+Y(selected.speed)+'" r="6" fill="var(--trace)" stroke="white" stroke-width="2.5"/>'
  el.style.position='relative';el.innerHTML=html+'</svg><span id="tip" hidden></span>'
  el.onpointermove=e=>{const x=e.clientX-el.getBoundingClientRect().left,val=minX+(x-x0)*(maxX-minX)/(x1-x0),d=series[0].data.reduce((a,b)=>Math.abs(a[0]-val)<Math.abs(b[0]-val)?a:b);$('tip').hidden=false;$('tip').textContent=num(d[0])+' · '+num(d[1]);$('tip').style.left=Math.max(0,Math.min(w-108,x-40))+'px';$('tip').style.top='35px'}
  el.onpointerleave=()=>{if($('tip'))$('tip').hidden=true}
@@ -159,7 +161,7 @@ function studio(){
  $page.innerHTML=head('Helical microswimmer','Magnetic propulsion in a viscous fluid',btn('model',BookOpen,'Model guide')+btn('save',Save,'Save run','primary'))+
  '<div class="lab"><div class="stack"><div class="panel"><div id="scene" class="viewer"><canvas class="ocean"></canvas><canvas class="mesh" title="Drag to rotate the view"></canvas><div class="hud between"><div class="row"><span class="status">Simulating</span><span class="sep"></span><span class="mono clock">0.00 s</span><span class="mono travel"></span></div><div class="actions">'+bare('flow',Waves,'Toggle streamlines')+bare('fit',Focus,'Reset view')+bare('full',Maximize,'Full screen')+'</div></div><div class="between controls"><div class="row">'+bare('play',Pause,'Pause simulation')+bare('reset',RotateCcw,'Restart simulation')+'<select aria-label="Playback speed" id="speed"><option value=".02">0.02×</option><option value=".05">0.05×</option><option value=".1" selected>0.1×</option><option value=".25">0.25×</option><option value="1">1×</option></select></div><div class="scale"><span></span><i></i></div><div class="row">'+bare('out',Minus,'Zoom out')+bare('in',Plus,'Zoom in')+'</div></div></div><div class="metrics" id="metrics"></div></div><div class="panel pad chartcard"><div class="between"><h2>Frequency response</h2>'+bare('csv',Download,'Download response CSV')+'</div><div id="chart"></div></div></div><div class="stack"><div class="panel params"><div class="between"><h2>Parameters</h2>'+bare('defaults',RotateCcw,'Reset parameters')+'</div><div class="tabs"><button id="drive" class="chosen">Actuation</button><button id="geometry">Geometry</button></div><div id="inputs"></div>'+link('/sweep',Grid2X2,'Parameter sweep','wide')+'</div><div class="panel pad"><div class="between"><h3>Rotation regime</h3><span id="regime" class="tag"></span></div><p id="remark" class="desc"></p></div></div></div>'
  const view=viewport($('scene'));let timeout,seq=0,tab=0;
- const renderChart=()=>chart('chart',[{color:'#345bef',data:sim.curve.map(d=>[d.frequency,d.speed])}],'Drive frequency (Hz)','Speed (µm/s)',sim.metrics,sim.metrics.stepout)
+ const renderChart=()=>chart('chart',[{color:'var(--trace)',data:sim.curve.map(d=>[d.frequency,d.speed])}],'Drive frequency (Hz)','Speed (µm/s)',sim.metrics,sim.metrics.stepout)
  const render=data=>{
   sim=data;view.update(sim);const m=sim.metrics;
   $('metrics').innerHTML=[[Gauge,'Net speed',m.speed,'µm/s','blue'],[RefreshCw,'Rotation rate',m.rate,'Hz','teal'],[Activity,'Step-out',m.stepout,'Hz','violet']].map(([ic,label,v,u,cls])=>'<div class="metric"><div class="row"><span class="'+cls+'">'+icon(ic,17)+'</span>'+label+'</div><div class="value">'+fmt(v)+' <span>'+u+'</span></div></div>').join('')
@@ -207,7 +209,7 @@ async function route(){
  document.title=$('where').textContent+' · MicroMotion'
  $page.hidden=!!active;$('tools').hidden=!active
  for(let [k,f] of frames){f.hidden=k!==active;send(k,'active',k===active)}
- $page.innerHTML='<div class="shimmer listload" aria-label="Loading"></div>'
+ $page.innerHTML='<div class="shimmer listload" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i></div>'
  try{
   if(active){await openTool(active);return}
 
@@ -264,7 +266,7 @@ document.addEventListener('keydown',e=>{
  }
  if(free&&!demo&&location.pathname==='/'&&e.key.toLowerCase()==='f'){go('/tools/Workbench?view=tour');return}
  if(!e.repeat&&!modal.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&(e.key.toLowerCase()==='f'||demo&&e.key==='Escape'))present();if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();$('find').click()}})
-$('guide').onclick=()=>dialog('Using MicroMotion','<p>Press F in the workbench or in Experiment studio for the 90-second tour. Use the arrow keys to step and Escape to exit. In other instruments F switches presentation mode. Use the sun icon for Daylight Paper mode. Start with a simulated trial in 3D lab. Send virtual measurements to Video tracker, then to Data bench or Fault injection.</p><h3>Simulation</h3><p>Change the magnetic drive and geometry in Simulator. Use Parameter sweep to test 1,620 drive combinations and Design search to explore geometry with uncertain field strength, flow and viscosity. Save two runs to compare their frequency responses.</p><h3>Working with data</h3><p>Use Datasets for trajectories and Motion lab for fault tests. All tools includes the video tracker and original experiments. Videos are processed locally. Sign in to keep records across devices. Guest records stay in this browser profile, separate from signed-in records. Export them before clearing browser storage or using a shared device. Unsaved controls and tool states reset on reload.</p><h3>Scope</h3><p>Educational models and published data for prototype planning. These tools have no clinical or device validation. Press Ctrl or ⌘ + K to find a tool.</p><div class="actions">'+link('/tools',Layers,'All tools')+link('/notebook',NotebookPen,'Trial vault')+'</div>')
+$('guide').onclick=()=>dialog('Using MicroMotion','<p>Press F in the workbench or in Experiment studio for the 90-second tour. Use the arrow keys to step and Escape to exit. In other instruments F switches presentation mode. Use the sun icon for light mode. Start with a simulated trial in 3D lab. Send virtual measurements to Video tracker, then to Data bench or Fault injection.</p><h3>Simulation</h3><p>Change the magnetic drive and geometry in Simulator. Use Parameter sweep to test 1,620 drive combinations and Design search to explore geometry with uncertain field strength, flow and viscosity. Save two runs to compare their frequency responses.</p><h3>Working with data</h3><p>Use Datasets for trajectories and Motion lab for fault tests. All tools includes the video tracker and original experiments. Videos are processed locally. Sign in to keep records across devices. Guest records stay in this browser profile, separate from signed-in records. Export them before clearing browser storage or using a shared device. Unsaved controls and tool states reset on reload.</p><h3>Scope</h3><p>Educational models and published data for prototype planning. These tools have no clinical or device validation. Press Ctrl or ⌘ + K to find a tool.</p><div class="actions">'+link('/tools',Layers,'All tools')+link('/notebook',NotebookPen,'Trial vault')+'</div>')
 function network(){
  const offline=navigator.onLine===false
  $('network').className=offline?'warn':''
@@ -273,11 +275,15 @@ function network(){
 window.addEventListener('online',network);window.addEventListener('offline',network)
 function style(){
  document.documentElement.dataset.theme=theme
+ document.querySelectorAll('meta[name="theme-color"]').forEach(el=>{el.content=theme==='light'?'#ffffff':'#000000'})
+ $('theme').setAttribute('aria-label',theme==='dark'?'Switch to light mode':'Switch to dark mode')
  $('theme').innerHTML=icon(theme==='dark'?Sun:Moon)
- $('theme').title=theme==='dark'?'Daylight Paper':'Precision lab dark'
+ $('theme').title=theme==='dark'?'Light mode':'Dark mode'
  preferences()
 }
-$('theme').onclick=()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('lab-theme',theme)}catch{}style()}
+$('theme').onclick=()=>{theme=theme==='dark'?'light':'dark';const current=new URL(location.href)
+ if(current.searchParams.has('theme')){current.searchParams.delete('theme');history.replaceState({},'',current)}
+ try{localStorage.setItem('lab-theme',theme)}catch{}style()}
 function present(){
  if(touring&&demo){tourKey('Escape');return}
  demo=!demo
@@ -392,7 +398,7 @@ async function compare(v){
  async function render(){
   const k=++count
   const data=await Promise.all([0,1].map(i=>api('records/'+$('sel'+i).value)));if(v!==version||k!==count)return
-  const colors=['#345bef','#059f83']
+  const colors=['var(--trace)','var(--g1)']
   $('legend').innerHTML=data.map((x,i)=>'<span><i style="background:'+colors[i]+'"></i>'+esc(x.title)+'</span>').join('')
   chart('chart',data.map((x,i)=>({color:colors[i],data:x.payload.curve.map(q=>[q.frequency,q.speed])})))
   const [a,b]=data.map(x=>({...x.payload.settings,...x.payload.metrics}))
@@ -411,7 +417,7 @@ function motion(){
   let k=++generation;$('log').disabled=$('download').disabled=true;clearTimeout(wait)
   wait=setTimeout(async()=>{
    const r=await api('study',testConfig);if(k!==generation)return;result=r;
-   $('bars').innerHTML=r.rates.map((d,i)=>'<div class="split"><div class="between"><h3>'+(i?'Recalibrated':'Original rule')+'</h3><span class="sub">Threshold '+fmt(d.cut,2)+' µm</span></div>'+[['Freezes detected',d.detection,'#345bef'],['False alerts on stops',d.alerts,'#ed8646']].map(([name,x,color])=>'<div class="between sub" style="margin-top:14px">'+name+'<b>'+pct(x)+'</b></div><div style="background:#eef2f8;border-radius:4px;overflow:hidden;margin-top:5px"><div style="height:10px;background:'+color+';width:'+x*100+'%"></div></div>').join('')+'</div>').join('')
+   $('bars').innerHTML=r.rates.map((d,i)=>'<div class="split"><div class="between"><h3>'+(i?'Recalibrated':'Original rule')+'</h3><span class="sub">Threshold '+fmt(d.cut,2)+' µm</span></div>'+[['Freezes detected',d.detection,'var(--trace)'],['False alerts on stops',d.alerts,'var(--alert)']].map(([name,x,color])=>'<div class="between sub" style="margin-top:14px">'+name+'<b>'+pct(x)+'</b></div><div style="background:#eef2f8;border-radius:4px;overflow:hidden;margin-top:5px"><div style="height:10px;background:'+color+';width:'+x*100+'%"></div></div>').join('')+'</div>').join('')
    $('interpret').innerHTML='<h3>Effect of calibration</h3><p class="desc">Detection changes by '+fmt((r.rates[1].detection-r.rates[0].detection)*100)+' percentage points. False alerts change by '+fmt((r.rates[1].alerts-r.rates[0].alerts)*100)+' points. '+(testConfig.drift?'Drifting coordinates can make a stationary marker appear to move.':'Try adding drift to challenge the detector.')+'</p>'
    $('log').disabled=$('download').disabled=false
   },120)
@@ -428,7 +434,7 @@ function trackView(title,samples){
  let length=0
  samples.slice(1).forEach((p,j)=>length+=Math.hypot(p[1]-samples[j][1],p[2]-samples[j][2]))
  dialog(title,'<small>Position relative to first sample · '+samples.length+' samples over '+fmt(d,3)+' s</small><div class="legend"><span class="blue">X position</span><span class="teal">Y position</span></div><div id="chart"></div><p>Path length '+fmt(length,2)+' µm · Net displacement '+fmt(Math.hypot(b[1]-a[1],b[2]-a[2]),2)+' µm</p><p>Mean path speed '+fmt(length/d,2)+' µm/s</p><div class="actions">'+btn('bench',ChartSpline,'Analyse X in Bench','primary')+btn('csv',Download,'CSV')+'</div><small>Bench converts X to millimetres and replaces the current Bench dataset.</small>')
- chart('chart',[[1,'#345bef'],[2,'#00a18a']].map(([k,color])=>({color,data:samples.map(r=>[r[0]-a[0],r[k]-a[k]])})),'Time (s)','Position (µm)')
+ chart('chart',[[1,'var(--trace)'],[2,'var(--g1)']].map(([k,color])=>({color,data:samples.map(r=>[r[0]-a[0],r[k]-a[k]])})),'Time (s)','Position (µm)')
  $('csv').onclick=()=>download('motion.csv','time_s,x_um,y_um\n'+samples.map(row=>row.join(',')).join('\n'))
  $('bench').onclick=()=>transfer('Bench',{kind:'tracks',custom:true,csv:'setting,trial,second,position_mm\n'+samples.map(([t,x])=>'Trajectory,1,'+(t-a[0])+','+((x-a[1])/1000)).join('\n')})
 }
@@ -503,7 +509,7 @@ function ready(name){
 }
 async function openTool(name){
  const root=$('tools');
- if(!root.querySelector('#toolhead'))root.innerHTML='<div id="toolhead"></div><div id="waitTool" aria-label="Loading instrument" class="shimmer"></div>'
+ if(!root.querySelector('#toolhead'))root.innerHTML='<div id="toolhead"></div><div id="waitTool" aria-label="Loading instrument" class="shimmer"><i></i><i></i><i></i><i></i><i></i><i></i></div>'
  $('waitTool').hidden=!!frames.get(name)?.dataset.ready
  $('toolhead').innerHTML=head(instruments[name][0],'',link('/tools',Layers,'All tools')+bare('expand',Maximize,'Expand tool')+btn('capture',Save,'Save snapshot','primary'))
  $('capture').setAttribute('aria-label','Save snapshot')
@@ -573,7 +579,7 @@ let designSettings={...initial}
 function designPage(){
  let counter=0,delay,result,choice
  $page.innerHTML=head('Design search','Find a lower-field design that keeps up as conditions vary.',btn('logic',BookOpen,'Method')+btn('log',Save,'Save search','primary'))+
- '<div class="lab"><div class="stack"><div class="panel pad"><div class="between"><h2 id="decision">Searching geometries…</h2><span class="tag" id="found"></span></div><div id="bounds"></div><div class="actions split">'+btn('apply',Box,'Open in simulator','primary')+btn('savePoint',Save,'Save as run')+'</div></div><div class="panel pad chartcard"><div class="between"><h2>Best speed at each field</h2>'+bare('csv',Download,'Export candidate CSV')+'</div><div class="legend" style="margin-top:10px"><span><i style="background:#345bef"></i>Nominal</span><span><i style="background:#059e83"></i>Worst case</span><span><i style="background:#d88027"></i>Target</span></div><div id="chart"></div><div class="desc" id="explain"></div></div><div class="panel pad"><h2>Baseline conditions</h2><p class="desc">Viscosity '+params.viscosity+' mPa·s · Opposing flow '+params.flow+' µm/s. Edit these in the <a href="/simulator">simulator</a>. Highlighted candidates use the same environment.</p></div></div>'+
+ '<div class="lab"><div class="stack"><div class="panel pad"><div class="between"><h2 id="decision">Searching geometries…</h2><span class="tag" id="found"></span></div><div id="bounds"></div><div class="actions split">'+btn('apply',Box,'Open in simulator','primary')+btn('savePoint',Save,'Save as run')+'</div></div><div class="panel pad chartcard"><div class="between"><h2>Best speed at each field</h2>'+bare('csv',Download,'Export candidate CSV')+'</div><div class="legend" style="margin-top:10px"><span><i style="background:var(--trace)"></i>Nominal</span><span><i style="background:var(--g1)"></i>Worst case</span><span><i style="background:var(--g3)"></i>Target</span></div><div id="chart"></div><div class="desc" id="explain"></div></div><div class="panel pad"><h2>Baseline conditions</h2><p class="desc">Viscosity '+params.viscosity+' mPa·s · Opposing flow '+params.flow+' µm/s. Edit these in the <a href="/simulator">simulator</a>. Highlighted candidates use the same environment.</p></div></div>'+
  '<div class="panel params"><div class="between"><h2>Requirements</h2>'+bare('reset',RotateCcw,'Reset requirements')+'</div><div id="limits" class="split"></div><small>Each uncertainty is a symmetric range around the baseline. Worst case combines the lowest field, highest viscosity and strongest opposing flow.</small></div></div><div class="stack" style="margin-top:18px"><h2>Candidate designs</h2><div id="candidates"></div></div>'
  const buttons=['log','csv','apply','savePoint']
  function pick(row){
@@ -591,7 +597,7 @@ function designPage(){
  function plot(){
   if(!result||!result.frontier.length){$('chart').replaceChildren();return}
   const a=result.frontier
-  chart('chart',[{color:'#345bef',data:a.map(p=>[p.settings.field,p.nominal])},{color:'#059e83',data:a.map(p=>[p.settings.field,p.lower])},{color:'#d88027',data:[[a[0].settings.field,result.options.target],[a.at(-1).settings.field,result.options.target]]}],'Nominal field (mT)','Speed (µm/s)')
+  chart('chart',[{color:'var(--trace)',data:a.map(p=>[p.settings.field,p.nominal])},{color:'var(--g1)',data:a.map(p=>[p.settings.field,p.lower])},{color:'var(--g3)',data:[[a[0].settings.field,result.options.target],[a.at(-1).settings.field,result.options.target]]}],'Nominal field (mT)','Speed (µm/s)')
   if(a.length===1)$('chart').innerHTML='<p class="desc">Only one field level qualifies. Increase the maximum to compare more levels.</p>'
  }
  function refresh(){

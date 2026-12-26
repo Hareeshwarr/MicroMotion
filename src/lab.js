@@ -18,7 +18,7 @@ const icons={Box,Bookmark,Play,Pause,Orbit,Slice,Grid2X2,Tags,Wind,Video,Focus,A
 const drawIcon=name=>'<svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">'+icons[name][2].map(([t,props])=>'<'+t+' '+Object.entries(props).map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('')+'</svg>'
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=drawIcon(el.dataset.icon))
 document.querySelectorAll('button[title]').forEach(el=>el.setAttribute('aria-label',el.title))
-$('ticks').innerHTML='<i></i>'
+
 let projection=true,warming=false,playState='',lastSize='',hasMesh=false
 function refreshProjection(){
  const supported=p.family==='capsule'&&!ab&&!opts.cloud&&!hasMesh
@@ -35,6 +35,25 @@ function refreshProjection(){
  $('cut').hidden=p.family!=='capsule'
  dirty=true
 }
+// Orthographic millimetre divisions, tied to the 26.1 mm projection.
+function drawRuler(w,h,pitch){
+ if(!Number.isFinite(pitch)||pitch<1)return
+ const x0=Math.floor(w/2)+.5,y0=Math.floor(h/2)+.5
+ let grid='',ticks='',marks=''
+ const xx=[],yy=[]
+ for(let i=-Math.ceil(w/pitch/2);i<=Math.ceil(w/pitch/2);i++){
+  const x=Math.round(x0+i*pitch-.5)+.5
+  ticks+='M'+x+' 0v'+(i%5?4:10)
+  if(i%5===0){grid+='M'+x+' 0V'+h;xx.push(x)}
+ }
+ for(let i=-Math.ceil(h/pitch/2);i<=Math.ceil(h/pitch/2);i++){
+  const y=Math.round(y0+i*pitch-.5)+.5
+  ticks+='M0 '+y+'h'+(i%5?4:10)
+  if(i%5===0){grid+='M0 '+y+'H'+w;yy.push(y)}
+ }
+ if(pitch>8)for(const x of xx)for(const y of yy)marks+='M'+(x-2)+' '+y+'h4m-2 -2v4'
+ $('ticks').innerHTML='<svg aria-hidden="true" fill="none" viewBox="0 0 '+w+' '+h+'"><path stroke="var(--ruling)" d="'+grid+'"/><path stroke="var(--cross)" d="'+marks+ticks+'"/><path stroke="var(--g1)" d="M'+x0+' 0v12M0 '+y0+'h12"/></svg>'
+}
 function sizePlate(){
  const w=$('view').clientWidth,h=$('view').clientHeight
  const toolbar=$('view').querySelector('.overlay').offsetTop
@@ -50,7 +69,7 @@ function sizePlate(){
  const width=Math.min(w*(w<=540 ? .8 : .66),Math.max(72,(h-reserve)*1.46),available,1220)
  const plate=$('plate').style
  plate.setProperty('--size',width+'px')
- plate.setProperty('--scale',width/26.1+'px')
+ drawRuler(w,h,width/26.1)
  plate.setProperty('--five',width/26.1*5+'px')
  $('labels').hidden=w<363||h<315
  $('leaders').style.visibility=$('labels').hidden?'hidden':'visible'
@@ -162,12 +181,15 @@ function display(){
  const travel=Math.min(1.3,Math.max(-1.3,a.stroke*.55))/26.1
  $('slug').style.setProperty('--travel',travel*100+'%')
  $('leaders').style.setProperty('--offset',String(travel))
- $('distance').textContent=fmt(a.x*k,2)+' '+unit
- $('velocity').textContent=fmt(a.v*k,2)+' '+unit+'/s'
+ const value=v=>Math.abs(v)>=10000||v!==0&&Math.abs(v)<.005?fmt(v,2):v.toFixed(2)
+ $('distance').textContent=value(a.x*k)+' '+unit
+ $('velocity').textContent=value(a.v*k)+' '+unit+'/s'
  $('mPosition').textContent=$('distance').textContent
  $('mVelocity').textContent=$('velocity').textContent
  $('mDrive').textContent=p.frequency.toFixed(1)+' Hz'
- $('clock').textContent=f.t.toFixed(2)+' / '+frames.at(-1).t.toFixed(2)+' s'
+ $('clock').textContent='T+'+f.t.toFixed(2).padStart(5,'0')+' s'
+ $('clock').title='Recorded duration '+frames.at(-1).t.toFixed(2)+' s'
+ $('seek').setAttribute('aria-valuetext',$('clock').textContent+' of '+frames.at(-1).t.toFixed(2)+' s')
  const caption=paused?(index===frames.length-1&&(archive||f.t>=12)?'Replay':'Run'):'Pause'
  if(playState!==caption){
   playState=caption
@@ -179,6 +201,7 @@ function display(){
  $('seek').max=frames.length-1;$('seek').value=index;$('track').disabled=index<1
  const base=frames[index-5]
  const stale=base&&f.measurement!=null&&base.measurement===f.measurement&&Math.abs(a.x-base.a.x)>span[p.family]/288
+ $('event').classList.toggle('fault',a.faults.length>0)
  $('event').textContent=[...a.faults.map(x=>faults[x]),stale?'Check held marker against model':f.measurement==null?'No marker detected':''].filter(Boolean).join(' · ')
  if(f.b)$('bLabel').textContent='B  '+fmt(f.b.x*k)+' '+unit
  if(paused||index!==frames.length-1||archive)cam.sample(f,span[p.family],true)

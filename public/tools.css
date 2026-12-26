@@ -2,10 +2,10 @@
    belong to their respective measurement methods and stay independent. */
 html:root[data-theme] body{background:var(--bg);color:var(--g2);font-family:var(--font-ui)}
 html:root[data-theme] :is(.panel,.box,.pane,.block,.card,.sheet,dialog,fieldset.set,details.box,.tile,.plot,.wb-view>.panel){
- background:var(--sheen),var(--surface);box-shadow:var(--elevate);color:var(--g2);border-color:var(--border);border-radius:9px
+ background:var(--surface);box-shadow:none;color:var(--g2);border-color:var(--border);border-radius:9px
 }
 html[data-theme] body :is(header,.top,.head,.stats,.kpis,.metrics,th,.well,.controls,.tabbar,.wb-tabs,.tabs,pre){background:var(--surface);border-color:var(--border);color:var(--g2)}
-html[data-theme] body:not(.wb) :is(h1,h2,h3,strong,b,summary){color:var(--g1);font-weight:590;letter-spacing:-.018em}
+html[data-theme] body:not(.wb) :is(h1,h2,h3,strong,b,summary){color:var(--g1);font-weight:590;letter-spacing:-.025em}
 html[data-theme] body:not(.wb) h1{font-size:18px;line-height:1.3;margin-block:5px}
 html[data-theme] body:not(.wb) h2{font-size:16px}
 html[data-theme] body:not(.wb) h1+p:not([id]){display:none}
@@ -16,20 +16,20 @@ html:root[data-theme] body :is(.stats div,.kpis div,.metrics div,#scores button,
 html:root[data-theme] body :is(.stats div,.kpis div,.metrics div){background:none;border-radius:0;color:var(--g3);padding:8px 10px}
 html:root[data-theme] body :is(.stats div,.kpis div,.metrics div) :is(b,strong){font:500 16px var(--font-mono);color:var(--g1)}
 html:root[data-theme] body :is(.notice,.note,.hint,aside){background:var(--accent-soft);color:var(--g2);border-radius:6px}
-html:root[data-theme] body :is(.error,.amber,.warn,.danger){color:var(--alert)}
+html:root[data-theme] body :is(.amber,.warn){color:var(--alert)}
 html:root[data-theme] body :is(button:not(.primary),select,input:not([type=range],[type=checkbox],[type=radio]),textarea){
  font-family:var(--font-ui);font-size:14px;background-color:var(--raised);color:var(--g2);border-color:var(--edge);border-radius:6px
 }
 html:root[data-theme] body :is(button,select):not(.primary):hover{background-color:var(--hover);color:var(--g1)}
 html:root[data-theme] body :is(button.on,button.active,button[aria-selected=true],button[aria-pressed=true]){background:var(--accent-soft);border-color:var(--edge);color:var(--accent);box-shadow:none}
-html:root[data-theme] body :is(button.primary,.btn.primary){background:var(--satin);color:var(--cta);border-color:transparent;box-shadow:inset 0 1px 0 #ffffff47}
+html:root[data-theme] body :is(button.primary,.btn.primary){background:var(--g1);color:var(--cta);border-color:transparent;box-shadow:none}
 html:root[data-theme] body :is(input[type=number],#seed,pre,code,output,.mono,.num,td:not(:first-child)){font-family:var(--font-mono)}
 html[data-theme] body :is(th,td,hr,header,section,.row,label,details){border-color:var(--border)}
 html[data-theme] body :is(button,select){min-height:34px}
 html[data-theme] body:not(.wb) header:has(.top):not(:has(button,a,input)){display:none}
 html[data-theme] .wb-tabs{padding:4px}
 html[data-theme] .wb-tabs [role=tab]{box-shadow:none;font-size:13px}
-html[data-theme] .wb-cmdk-form input{box-shadow:var(--well)}
+html[data-theme] .wb-cmdk-form input{box-shadow:none}
 html[data-theme] body :is(img,canvas,video){max-width:100%}
 @media(pointer:coarse){html[data-theme] body :is(button,select){min-height:44px}}
 .studioNav{display:none}
@@ -57,3 +57,31 @@ html[data-theme] body :is(img,canvas,video){max-width:100%}
  .wb #view-overlay #fs-info{font-size:13px}
  .wb #view-overlay .wb-metrics{display:grid;grid-template-columns:1fr 1fr}
 }
+html:root[data-theme] body :is(.tag,.badge,.pill):not(.warn,.error,.danger){color:var(--g3);background:none;border:0}
+html:root[data-theme] body :is(.error,.fault,.danger,.bad,.err){color:var(--danger-text)}
+html:root[data-theme] body :is(.warn,.amber,.warning){color:var(--alert);background:none}
+html:root[data-theme] body :is(button,.panel,.card,.box,.block,.pane,.wb-tabs,input,select,textarea,dialog,header,.tile,details){box-shadow:none;text-shadow:none}
+html:root[data-theme] body :is(button:not(.primary),select){border:1px solid var(--edge);background-color:transparent;color:var(--g2)}
+html:root[data-theme] body :is(button.on,button.active,button[aria-selected=true],button[aria-pressed=true]){color:var(--g1);background:var(--accent-soft)}
+html:root[data-theme] body :is(button.primary,.btn.primary){background:var(--g1);color:var(--cta);border:1px solid var(--g1)}
+html:root[data-theme] body :is(.wb-warn,.warn,.wb-note,.hint,.note,.notice){border-inline-start:0}
+html:root[data-theme] body :is(.wb-warn,.note,.hint,.notice){background:var(--accent-soft)}
+html:root[data-theme] body :is(.wb-warn[data-sev=warn],.wb-warn[data-sev=warning]){color:var(--alert)}
+html:root[data-theme] body :is(.wb-warn[data-sev=error],.v2-faults [aria-pressed=true]){color:var(--danger-text);border-color:var(--fault)}
+html:root[data-theme] body :is(.wb-kv dt,.wb-h3,.stats small,.metrics small,th,.eyebrow){
+ font:500 11px/1.4 var(--font-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--g3)
+}
+html:root[data-theme] body :is(.wb-kv dd,.wb-metrics b,.stats b,.metric b,output,.number,.mono,time,code){
+ font-family:var(--font-mono);font-variant-numeric:tabular-nums slashed-zero;color:var(--g1)
+}
+html[data-theme] body .wb-kv dd{text-align:right;margin:0}
+html:root[data-theme] body :is(.v2-pip,.v2-hud,.v3-demo){background:var(--hud);color:var(--g2);box-shadow:none;backdrop-filter:blur(16px);border-color:var(--edge)}
+html body input[type=range]{accent-color:var(--g1)}
+html[data-theme] body :is(h1,h2,h3){letter-spacing:-.025em}
+/* Legacy optical stages have white scale annotations in both themes. */
+html:root[data-theme] :is(.stage,.cell,#cad){background:#0c0c0e;color:white}
+html:root[data-theme] .stage:before{background-image:none}
+html:root[data-theme] .mark{background:var(--g1)}
+html:root[data-theme] .v2-alarm{border:1px solid var(--fault)}
+html:root[data-theme] :is(.stage,#cad) :is(button,select){color:white;border-color:rgba(255,255,255,.28);background-color:#161618}
+html:root[data-theme] body :is(.stage,.cell) :is(b,.sub,small,label){color:#fff}
