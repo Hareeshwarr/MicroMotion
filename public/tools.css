@@ -32,3 +32,28 @@ html[data-theme] .wb-tabs [role=tab]{box-shadow:none;font-size:13px}
 html[data-theme] .wb-cmdk-form input{box-shadow:var(--well)}
 html[data-theme] body :is(img,canvas,video){max-width:100%}
 @media(pointer:coarse){html[data-theme] body :is(button,select){min-height:44px}}
+.studioNav{display:none}
+#view-overlay:not(:has(#fs-source input[value=figshare]:checked)) label:has(:is(#fs-track,#fs-axis)),
+#view-overlay:not(:has(#fs-source input[value=synthetic]:checked)) label:has(:is(#sl-gain,#sl-delay,#sl-noise)){display:none}
+@media(max-width:780px){
+ .wb:not(.v3-demo-on) .studioNav{display:flex;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border);background:var(--surface)}
+ html:root[data-theme] .studioNav #viewPicker{flex:1;min-width:0;font-size:16px;font-weight:550;padding-left:12px;min-height:44px}
+ html:root[data-theme] .studioNav #studioSettings{min-height:44px}
+ html .wb:not(.studioActionsOpen) .wb-header,html .wb .wb-tabs{display:none}
+ .wb-main{padding:14px 12px}
+ .wb .wb-row{gap:6px}
+ .wb .wb-view>div:first-child h2{font-size:16px}
+ .wb .wb-view>.wb-note{font-size:14px;line-height:1.45}
+ .wb #view-overlay .wb-two{display:flex;flex-direction:column;gap:12px}
+ .wb #view-overlay .wb-two>.panel{width:100%}
+ .wb #view-overlay .wb-two>.panel:last-child{display:contents}
+ .wb #view-overlay .wb-two>.panel:last-child>:first-child{display:none}
+ .wb #view-overlay #overlay-canvas{order:-1;border-radius:6px;max-height:190px}
+ .wb #view-overlay .wb-sliders>label:has(select){display:grid;grid-template-columns:minmax(0,1fr)}
+ .wb #view-overlay .wb-sliders select{width:100%;font-size:16px}
+ .wb #fs-source{border:0;border-bottom:1px solid var(--border);border-radius:0;padding:0 0 8px;gap:0}
+ .wb #fs-source legend{font-size:14px;padding:0}
+ .wb #fs-source label{margin:0;min-height:44px;display:flex;align-items:center}
+ .wb #view-overlay #fs-info{font-size:13px}
+ .wb #view-overlay .wb-metrics{display:grid;grid-template-columns:1fr 1fr}
+}

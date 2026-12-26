@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Layout checks · MicroMotion</title><link rel="stylesheet" href="/finish.css">
+<link rel="icon" href="/brand.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;font-size:15px}main{max-width:1140px;margin:auto;display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);padding:clamp(14px,3vw,36px);gap:24px}
+header{height:54px;display:flex;align-items:center;border-bottom:1px solid var(--border);background:var(--surface);padding:0 20px}
+a{display:inline-flex;gap:8px;align-items:center;text-decoration:none;color:var(--g1);font-weight:600;letter-spacing:-.02em}h1{font-size:23px;margin:0}
+p{line-height:1.5;color:var(--g3);margin:10px 0 18px}.line{display:flex;justify-content:space-between;align-items:center;gap:8px}
+button{border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--g2);padding:9px 13px;cursor:pointer;min-height:44px}
+button:disabled{opacity:.65;cursor:wait}#rows{background:var(--surface);border-radius:9px;border:1px solid var(--border);overflow:hidden}
+#rows button{border:0;border-radius:0;display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;gap:12px;padding:15px;font:14px var(--font-mono)}
+#rows button+button{border-top:1px solid var(--border)}#rows button[aria-pressed=true]{background:var(--accent-soft)}
+button:hover{background:var(--hover)}#rows span{font:13px var(--font-ui);text-align:right}span.issue{color:var(--alert)}
+#outcome{display:block;margin:18px 0;font-weight:540;font-size:16px}#preview{width:100%;overflow:hidden;display:flex;justify-content:center}
+iframe{border:0;box-shadow:0 0 0 1px var(--edge);transform-origin:top left;display:block;background:var(--bg)}small{color:var(--g3);display:block;line-height:1.55;margin:16px 0}
+@media(max-width:780px){main{grid-template-columns:1fr}h1{font-size:20px}}
+</style></head><body>
+<header><a href="/"><img src="/brand.svg" width="26" height="26" alt="">MicroMotion</a></header>
+<main><section><div class="line"><h1>Layout checks</h1><button class="primary" id="run">Run again</button></div>
+<p>Tests the workbench in this browser at six viewport sizes. Select a result to inspect the scaled view.</p>
+<div id="rows"></div><output id="outcome" aria-live="polite">Loading workbench…</output>
+<small>Checks the capsule image, telemetry, Run control, panel switching and horizontal fit. The preview uses a fresh simulated trial. Hardware, touch gestures and browser-specific differences require device testing.</small>
+</section><div id="preview"><div id="bounds"><iframe title="Responsive workbench preview"></iframe></div></div></main>
+<script src="/layout-check.js" type="module"></script>
+</body></html>

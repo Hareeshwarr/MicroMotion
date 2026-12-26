@@ -29,6 +29,7 @@ function refreshProjection(){
  $('orbit').setAttribute('aria-label',$('orbit').title)
  $('orbit').querySelector('span').textContent=show?'Orbit':'Section'
  $('view').classList.toggle('sectionView',show)
+ for(const id of ['cut','grid','labels','arrows','cameraBtn'])$(id).setAttribute('aria-pressed',String($(id).classList.contains('on')))
  $('ticks').hidden=!opts.grid
  $('leaders').hidden=!$('labels').classList.contains('on')
  $('cut').hidden=p.family!=='capsule'
@@ -38,12 +39,14 @@ function sizePlate(){
  const w=$('view').clientWidth,h=$('view').clientHeight,key=w+'/'+h
  if(!w||!h||key===lastSize)return
  lastSize=key
- const width=Math.min(w*(w<=540 ? .75 : .66),Math.max(75,(h-92)*1.46),1220)
+ const reserve=h<300?76:w<=540?143:92
+ const width=Math.min(w*(w<=540 ? .8 : .66),Math.max(72,(h-reserve)*1.46),1220)
  const plate=$('plate').style
  plate.setProperty('--size',width+'px')
  plate.setProperty('--scale',width/26.1+'px')
  plate.setProperty('--five',width/26.1*5+'px')
- $('leaders').style.visibility=w<363||h<300?'hidden':'visible'
+ $('labels').hidden=w<363||h<315
+ $('leaders').style.visibility=$('labels').hidden?'hidden':'visible'
  dirty=true
 }
 new ResizeObserver(sizePlate).observe($('view'))
@@ -55,7 +58,7 @@ $('orbit').onclick=()=>{
  else stage?.reset()
  refreshProjection()
 }
-$('cameraBtn').onclick=()=>{const pip=$('pip');pip.hidden=!pip.hidden;$('cameraBtn').classList.toggle('on',!pip.hidden)}
+$('cameraBtn').onclick=()=>{const pip=$('pip');pip.hidden=!pip.hidden;$('cameraBtn').classList.toggle('on',!pip.hidden);$('cameraBtn').setAttribute('aria-pressed',String(!pip.hidden))}
 $('dismiss').onclick=()=>$('cameraBtn').click()
 $('labels').onclick=()=>{$('labels').classList.toggle('on');refreshProjection()}
 $('scope').onpointerdown=e=>{if(!frames.length)return;$('scope').setPointerCapture(e.pointerId);scrubGraph(e)}
@@ -152,6 +155,9 @@ function display(){
  $('leaders').style.setProperty('--offset',String(travel))
  $('distance').textContent=fmt(a.x*k,2)+' '+unit
  $('velocity').textContent=fmt(a.v*k,2)+' '+unit+'/s'
+ $('mPosition').textContent=$('distance').textContent
+ $('mVelocity').textContent=$('velocity').textContent
+ $('mDrive').textContent=p.frequency.toFixed(1)+' Hz'
  $('clock').textContent=f.t.toFixed(2)+' / '+frames.at(-1).t.toFixed(2)+' s'
  const caption=paused?(index===frames.length-1&&(archive||f.t>=12)?'Replay':'Run'):'Pause'
  if(playState!==caption){
@@ -213,9 +219,15 @@ for(let [key,title] of Object.entries(faults)){
 }
 for(const k of ['stage','editor','triggers'])$(k).onclick=()=>{
  document.body.classList.toggle('config',k!=='stage')
- for(let x of ['stage','editor','triggers'])$(x).classList.toggle('on',k===x)
+ document.body.classList.toggle('faultView',k==='triggers')
+ $('inspectLabel').textContent=k==='triggers'&&window.innerWidth<=850?'Fault injection':'Inspector'
+ for(let x of ['stage','editor','triggers']){
+  $(x).classList.toggle('on',k===x)
+  $(x).setAttribute('aria-pressed',String(k===x))
+ }
+ dirty=true
  if(k==='triggers')$('faultBox').querySelector('details').open=true
- $('parameters').scrollTop=k==='triggers'?$('faultBox').offsetTop:0
+ $('parameters').scrollTop=0
 }
 $('mesh').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;e.target.value=''
@@ -228,7 +240,12 @@ for(const id of ['vertical','horizontal']){
  bar.onpointermove=e=>{if(!bar.hasPointerCapture(e.pointerId))return
  const vert=id==='vertical';document.documentElement.style.setProperty(vert?'--right':'--bottom',(vert?Math.max(250,Math.min(innerWidth*.55,innerWidth-e.clientX)):Math.max(155,Math.min(innerHeight*.65,innerHeight-e.clientY)))+'px');dirty=true}
 }
-window.onresize=()=>dirty=true
+window.onresize=()=>{dirty=true;if(window.innerWidth>850&&document.body.classList.contains('config'))$('stage').click()}
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape')return
+ if(document.body.classList.contains('config'))$('stage').click()
+ else if(!$('pip').hidden)$('dismiss').click()
+})
 $('track').onclick=()=>{paused=true;dirty=true;post({kind:'virtualTrack',synthetic:true,trace:frames.slice(0,index+1).map(d=>({t:d.t,p:d.measurement??null}))})}
 $('export').onclick=()=>{const a=document.createElement('a');a.download=p.family+'-trial.csv';a.href=URL.createObjectURL(new Blob([csv(frames)],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
 window.snapshot=()=>{

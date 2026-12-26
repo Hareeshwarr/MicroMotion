@@ -110,3 +110,123 @@ input[type=number]{width:100px;background:var(--sunken);box-shadow:var(--well)}
 @media(pointer:coarse){.mobile button{min-height:36px}.dock{height:calc(100dvh - 46px)}.overlay button{min-height:36px}.slider input{height:26px}button,select,.faults button{min-height:36px}}
 @media(pointer:coarse) and (min-width:851px){.dock{height:100dvh}}
 @media(max-width:640px) and (max-height:470px){.benchbar{height:35px}.hud,.axes,#caliper{display:none}.dock{grid-template-rows:minmax(0,1fr) 0 116px}.overlay button{min-height:26px}.overlay{bottom:2px;padding:1px}.rail button,.tele button,.tele select{min-height:23px;padding-block:3px}}
+
+/* One panel at a time on a phone. Navigation stays within thumb reach. */
+#measurements,.faultDuration{display:none}
+@media(max-width:850px), (max-height:480px) and (max-width:1023px){
+ body{--switch-h:calc(52px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;height:100dvh}
+ .mobile{order:2;display:flex;flex:none;align-items:center;justify-content:space-around;gap:2px;padding:3px 6px calc(4px + env(safe-area-inset-bottom,0px));height:var(--switch-h);border-top:1px solid var(--border);box-shadow:var(--rim)}
+ .mobile button{background:none;border:0;box-shadow:none;flex:1;color:var(--g3);font-size:13px;min-height:44px;padding:4px;gap:6px}
+ .mobile button.on{background:none;color:var(--accent);font-weight:600}
+ .dock{height:calc(100dvh - var(--switch-h));grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 0 clamp(165px,25dvh,213px)}
+ .demo .dock{height:100dvh}
+ aside,.divider{display:none}
+ .config aside{display:flex;grid-column:1/-1;grid-row:1/-1;z-index:4}
+ .config .workarea,.config .tele{visibility:hidden}
+ .faultView #parameters>:not(#faultBox),.faultView #default,.faultView #faultBox summary{display:none}
+ .faultView #faultBox{padding-top:4px;border:0}
+ .faultView .faultDuration{display:block;font-size:13px}
+ .faultView .faults{gap:9px}
+ .faultView .faults button{min-height:54px;font-size:14px}
+ aside summary{min-height:44px;font-size:14px}
+ aside section:has(details){padding-block:3px}
+ aside details[open]{padding-bottom:12px}
+ .slider{margin-top:8px}
+ .slider input[type=range]{height:38px}
+ .slider output,.slider span{font-size:14px}
+ aside select,aside input[type=number]{font-size:16px;min-height:44px}
+ .inspecthead button,.file,.faults button{min-height:44px;min-width:44px}
+ #saveView,#play{min-height:42px}
+ .benchbar{height:54px}
+ .tele{border-top:1px solid var(--border);padding:5px 10px;gap:2px}
+ .tele .line{gap:2px}
+ .tele button,.tele select{min-height:42px;min-width:42px}
+ .tele #channel{min-width:0}
+ .rail #seek{height:40px;margin-inline:6px}
+ .overlay{padding:2px;gap:0;max-width:100%}
+ .overlay button,#orbit{min-width:44px;min-height:44px;padding:5px}
+ .overlay button svg{width:17px;height:17px}
+ .overlay button.on{background:transparent;color:var(--accent)}
+ #dismiss,#track{min-height:40px}
+ #cameraBtn.on{background:var(--accent-soft)}
+}
+@media(max-width:540px){
+ .benchbar{padding-inline:12px 8px}
+ .benchbar h1{font-size:15px}
+ #saveView{min-width:42px;border:0;box-shadow:none;background:none}
+ .benchbar .line{gap:1px}
+ #play{min-width:74px}
+ .tele h2{font-size:14px}
+ #clock{font-size:12px}
+ .tele #channel{width:125px;font-size:13px}
+ .tele #speed{min-width:60px;width:63px}
+ .rail #transport{display:none}
+ .rail #latest{display:inline-flex}
+ .rail #restart{margin-left:-4px}
+ .callout{font-size:11px}
+ .hud{top:17px}
+ #event:not(:empty){font-size:12px}
+ #scale,#caliper{bottom:77px}
+ .overlay{bottom:14px}
+ .stamp{max-width:100%}
+ .sectionView .axes{display:none}
+}
+@media(max-width:540px) and (min-height:621px){
+ #measurements{display:grid;grid-template-columns: .8fr 1fr 1.25fr;gap:6px;position:absolute;left:18px;right:12px;top:19px;font-size:12px;color:var(--g3);pointer-events:none}
+ #measurements output{display:block;text-align:left;font-size:clamp(12px,3.45vw,15px);font-weight:500;white-space:nowrap;color:var(--g1);margin-top:3px}
+ .viewport:has(#pip:not([hidden])) #measurements{visibility:hidden}
+ .projection{top:48%}
+ .hud{top:auto;bottom:74px;left:17px;right:95px}
+ .hud #fps{display:none}
+ .stamp{font-size:11px}
+ .hud:has(#event:not(:empty)) .stamp{display:none}
+ .demo .hud{bottom:69px}
+ .demo #measurements{display:none}
+}
+@media(max-width:370px){
+ .benchbar h1{font-size:14px}
+ #clock{font-size:11px;padding:0}
+ .rail #latest{display:none}
+ .mobile button{font-size:12px;gap:4px}
+ #measurements{left:12px;right:6px;gap:3px}
+ .overlay button,#orbit{min-width:42px}
+}
+@media(max-height:580px) and (max-width:540px){
+ body{--switch-h:46px}
+ .mobile{padding-block:0}
+ .benchbar{height:48px}
+ .dock{grid-template-rows:minmax(0,1fr) 0 147px}
+ .overlay{bottom:5px}
+ #caliper{bottom:67px}
+ .tele{padding-block:0}
+ .hud{top:10px}
+ .projection{top:44%}
+}
+@media(orientation:landscape) and (min-width:541px) and (max-width:1023px) and (max-height:480px){
+ body{--switch-h:46px}
+ .mobile{padding-block:0}
+ .dock,.demo .dock{grid-template-columns:minmax(0,1fr) clamp(255px,37%,385px);grid-template-rows:minmax(0,1fr)}
+ .tele,.demo .tele{grid-row:1;grid-column:2;border-left:1px solid var(--border);border-top:0;padding:4px 8px}
+ .tele #export span,.tele h2 svg,#latest,#orbit span,#saveView span,#reading,#transport,.axes{display:none}
+ .tele h2{font-size:13px}
+ .tele #channel{width:108px}
+ .benchbar{height:48px;padding-inline:9px}
+ .benchbar h1{font-size:14px}
+ .benchbar h1 svg{display:none}
+ .projection{top:40%}
+ #view .hud{top:9px;left:12px}
+ .hud .stamp{font-size:10px;flex-direction:column;gap:0}
+ #scale,#caliper{bottom:60px;right:12px}
+ .overlay{bottom:4px}
+ .rail #clock{font-size:11px}
+ #speed{width:58px}
+ .faultView .faults{grid-template-columns:repeat(3,1fr)}
+ .faultView .faults button{min-height:44px}
+ .readout{padding-block:6px}
+ .config .inspecthead{height:44px}
+}
+@media(orientation:landscape) and (min-width:541px) and (max-width:620px) and (max-height:480px){
+ .overlay button,#orbit{min-width:36px}
+ .tele h2{font-size:12px}
+ .rail #clock{font-size:10px}
+}

@@ -12,6 +12,17 @@ const controls=()=>Array.from(document.querySelectorAll('input[type=range][id],i
 function choose(name){
  if(tabs.includes(name))$('tab-'+name).click()
 }
+const picker=$('viewPicker')
+for(const name of tabs){
+ const o=document.createElement('option');o.value=name;o.textContent=$('tab-'+name).textContent;picker.append(o)
+}
+picker.value=view()
+const actions=open=>{
+ document.body.classList.toggle('studioActionsOpen',open)
+ $('studioSettings').setAttribute('aria-expanded',String(open))
+}
+$('studioSettings').onclick=()=>actions(!document.body.classList.contains('studioActionsOpen'))
+picker.onchange=()=>{actions(false);command(false);choose(picker.value)}
 function command(open){
  document.body.classList.toggle('commands',open);$('command').setAttribute('aria-expanded',String(open))
  if(open){$('cmdk-input').focus();$('cmdk-input').select()}
@@ -35,6 +46,7 @@ function applyControls(values){
 const post=m=>{if(window!==parent)parent.postMessage(m,location.origin)}
 document.addEventListener('viewchange',({detail})=>{
  const tab=detail.slice(4)
+ picker.value=tab
  if(tab==='lab3d')v2.initLab3D().then(v2.resizeLab)
  if(tab==='actuator')v2.drawActuator()
  if(tab==='logger')v2.drawLogger()
@@ -50,7 +62,7 @@ document.addEventListener('click',e=>{
 })
 v3.tour.onChange(s=>{
  post({kind:'tourState',active:s.active})
- if(s.active){command(false);window.scrollTo(0,0)}
+ if(s.active){actions(false);command(false);window.scrollTo(0,0)}
 })
 bridge?.on('units',p=>{if(wb.units.system!==p.unitSystem)press('units',p.unitSystem)})
 function readControls(){
@@ -124,7 +136,7 @@ addEventListener('message',e=>{
  if(a.kind==='tourKey')v3.tour.handleKey({key:a.key})
  if(a.kind==='sharedControls')window.applySharedSettings(a.settings)
  if(a.kind==='importPositions'){
-  wb.setExternalBench(a.data,a.label);v3.applySource('logger');choose('overlay')
+  wb.setExternalBench(a.data,a.label);choose('overlay')
  }
  if(a.studio===1&&a.action==='active'){
   if(!a.value){v2.setRunning(false);v2.lg.reader?.cancel().catch(()=>{});if(v3.tour.active)v3.tour.exit()}

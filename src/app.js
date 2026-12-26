@@ -67,7 +67,23 @@ for(let [name,ic,t] of nav){
 $('find').innerHTML=icon(Search,15)+'<span>Search tools and trials</span><kbd>⌘ K</kbd>'
 $('tourLink').innerHTML=icon(Play,15)+'Guided tour<kbd>F</kbd>'
 $('guide').innerHTML=icon(CircleHelp,17);$('menu').innerHTML=icon(PanelLeft,17)
-$('menu').onclick=()=>document.body.classList.toggle('hide')
+const drawer=document.createElement('label')
+drawer.className='mobileunits'
+drawer.textContent='Display units'
+const u=$('units').cloneNode(true);u.id='mobileUnits';u.value=$('units').value
+drawer.append(u);rail.append(drawer)
+u.onchange=()=>{$('units').value=u.value;$('units').onchange()}
+$('units').addEventListener('change',()=>u.value=$('units').value)
+function menuState(){
+ const small=window.innerWidth<=1023,opened=document.body.classList.contains('hide')
+ $('menu').setAttribute('aria-expanded',String(small===opened))
+ document.querySelector('.content').inert=small&&opened
+}
+$('menu').onclick=()=>{document.body.classList.toggle('hide');menuState();if(window.innerWidth<=1023)$('rail').querySelector('.brand').focus()}
+$('scrim').onclick=()=>{document.body.classList.remove('hide');menuState();$('menu').focus()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open&&window.innerWidth<=1023&&document.body.classList.contains('hide'))$('scrim').click()})
+window.addEventListener('resize',menuState)
+menuState()
 function toast(msg){clearTimeout(timer);$('toast').hidden=false;$('toast').textContent=msg;timer=setTimeout(()=>$('toast').hidden=true,4000)}
 function dialog(title,body){modal.innerHTML='<div class="between"><h2>'+esc(title)+'</h2>'+bare('close',X,'Close')+'</div>'+body+'<div class="err" id="error"></div>';$('close').onclick=()=>modal.close();if(!modal.open)modal.showModal()}
 function fail(e){if(modal.open)$('error').textContent=e.message;else toast(e.message)}
@@ -182,7 +198,7 @@ async function route(){
  const v=++version;if(touring&&location.pathname!=='/tools/Workbench'){touring=false;if(demo)present()}cleanup();cleanup=()=>{};modal.close();window.scrollTo(0,0)
  if(location.pathname!=='/'&&location.pathname.endsWith('/'))history.replaceState({},'',location.pathname.replace(/\/+$/,'')+location.search)
  const path=location.pathname,part=path.split('/')[2];active=path==='/'?'Lab3D':path.startsWith('/tools/')&&Object.hasOwn(instruments,part)?part:'';
- if(innerWidth<=1023)document.body.classList.remove('hide')
+ if(innerWidth<=1023){document.body.classList.remove('hide');menuState()}
  document.body.classList.toggle('benchview',active==='Lab3D')
  const highlight=active&&!nav.some(x=>x[0]===path)?'/tools':path
  document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('active',a.pathname===highlight))
@@ -216,7 +232,7 @@ document.addEventListener('click',e=>{
  const item=e.target.closest('tr:has([data-open]),article.paper')
  if(item&&!e.target.closest('a,button,input,select')&&!window.getSelection()?.toString()){item.querySelector('[data-open],a')?.click();return}
  const a=e.target.closest('a');if(a&&a.origin===location.origin&&!a.target&&!a.download&&!e.ctrlKey&&!e.metaKey&&a.protocol!=='blob:'){e.preventDefault();go(a.pathname+a.search+a.hash)}
- if(innerWidth<=1023&&(!e.target.closest('aside,#menu')||a))document.body.classList.remove('hide')
+ if(innerWidth<=1023&&(!e.target.closest('aside,#menu')||a)){document.body.classList.remove('hide');menuState()}
 })
 
 $('find').onclick=()=>{
@@ -490,6 +506,7 @@ async function openTool(name){
  if(!root.querySelector('#toolhead'))root.innerHTML='<div id="toolhead"></div><div id="waitTool" aria-label="Loading instrument" class="shimmer"></div>'
  $('waitTool').hidden=!!frames.get(name)?.dataset.ready
  $('toolhead').innerHTML=head(instruments[name][0],'',link('/tools',Layers,'All tools')+bare('expand',Maximize,'Expand tool')+btn('capture',Save,'Save snapshot','primary'))
+ $('capture').setAttribute('aria-label','Save snapshot')
  $('capture').onclick=async()=>{
   if(!frames.get(name)?.dataset.ready)return toast('Loading instrument…')
   const captured=await protocol.requestSnapshot(name)

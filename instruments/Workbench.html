@@ -13,7 +13,8 @@
 <body class="wb">
 <a class="skip-link" href="#main">Skip to workbench</a>
 
-<header class="wb-header">
+<div class="studioNav"><select id="viewPicker" aria-label="Experiment view"></select><button id="studioSettings" aria-expanded="false" aria-controls="studioActions">Options</button></div>
+<header id="studioActions" class="wb-header">
   <button id="command" aria-expanded="false">Experiment command ⌘K</button><div class="wb-brand">
     <img src="/brand.svg" alt="" width="28" height="28">
     <div>
@@ -84,7 +85,7 @@
   <section class="wb-view" id="view-atlas" role="tabpanel" aria-labelledby="tab-atlas">
     <div class="between wb-row">
       <h2>Robot Atlas · 9 families</h2>
-      <span class="sub">Each card's default <span class="mono">LabConfig</span> is validated by the Trial Vault schema.</span>
+      <span class="sub"></span>
     </div>
     <div id="atlas-grid" class="wb-atlas"></div>
   </section>
@@ -136,26 +137,26 @@
   <section class="wb-view" id="view-overlay" role="tabpanel" aria-labelledby="tab-overlay" hidden>
     <div class="between wb-row">
       <h2>Bench-to-sim overlay</h2>
-      <span class="tag warn">synthetic bench stand-in</span>
+      <span class="tag info">Synthetic</span>
     </div>
-    <p class="sub wb-note" id="ov-note">The practice trace is generated from the simulator with a known delay, gain error and seeded tracking noise, so the residual metrics can be checked against ground truth. Choose a published track below or send measured positions directly from Video tracker. The simulation uses the current capsule controls.</p>
+    <p class="sub wb-note" id="ov-note">Adjust delay, gain and tracking noise on a simulated trace.</p>
     <div class="wb-two">
       <div class="panel pad">
         <div class="wb-sliders">
           <fieldset class="v3-source" id="fs-source">
-            <legend>Bench trace source</legend>
-            <label class="wb-check"><input type="radio" name="ov-source" value="synthetic" checked> Synthetic bench stand-in</label>
-            <label class="wb-check"><input type="radio" name="ov-source" value="logger"> Bench Logger handoff</label>
-            <label class="wb-check"><input type="radio" name="ov-source" value="figshare"> Real Figshare CC0 track</label>
+            <legend>Trace source</legend>
+            <label class="wb-check"><input type="radio" name="ov-source" value="synthetic" checked> Simulated trace</label>
+            <label class="wb-check"><input type="radio" name="ov-source" value="logger"> From logger</label>
+            <label class="wb-check"><input type="radio" name="ov-source" value="figshare"> Figshare track</label>
           </fieldset>
           <label>Figshare track
             <select id="fs-track"></select></label>
           <label>Figshare axis
             <select id="fs-axis"><option value="x">Signed X displacement</option><option value="path">Cumulative path length</option></select></label>
-          <p id="fs-info" class="sub v3-attrib" aria-live="polite">Smita Sontakke (2026), Figshare, CC0 1.0 · 0.2802 µm/px · 25 fps · 8 published tracks.</p>
-          <label>Injected bench delay <output id="out-delay" class="mono"></output>
+          <p hidden id="fs-info" class="sub v3-attrib" aria-live="polite">Smita Sontakke (2026), Figshare, CC0 1.0 · 0.2802 µm/px · 25 fps · 8 published tracks.</p>
+          <label>Delay <output id="out-delay" class="mono"></output>
             <input type="range" id="sl-delay" min="0" max="0.2" step="0.005" value="0.04"></label>
-          <label>Bench gain <output id="out-gain" class="mono"></output>
+          <label>Gain <output id="out-gain" class="mono"></output>
             <input type="range" id="sl-gain" min="0.7" max="1.3" step="0.01" value="0.94"></label>
           <label>Tracking noise σ <output id="out-noise" class="mono"></output>
             <input type="range" id="sl-noise" min="0" max="0.3" step="0.01" value="0.05"></label>
@@ -175,7 +176,7 @@
   <!-- Confounding -->
   <section class="wb-view" id="view-confound" role="tabpanel" aria-labelledby="tab-confound" hidden>
     <div class="between wb-row">
-      <h2>Honest stiffness confounding sandbox</h2>
+      <h2>Stiffness estimates</h2>
       <button id="run-stiffness">Refit model</button><span id="conf-status" class="tag info" aria-live="polite">computing…</span>
     </div>
     <p class="sub wb-note">The clean baseline trains and tests a ridge model on separate synthetic examples from the same compliant bumper model. Selecting a shift also switches the test to rigid impacts. Compare against the cross-plant score to separate that change from the selected shifts. A negative R² means the test-set mean would predict better.</p>

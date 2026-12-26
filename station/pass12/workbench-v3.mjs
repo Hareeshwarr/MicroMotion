@@ -96,14 +96,14 @@ wb.setExternalBench = (data, label) => {
   fsState.loggerBench = data ? { data, label: label || "bench (logger handoff)" } : null;
   fsState.source = data ? "logger" : "synthetic";
   syncRadios();
-  const r = origSet(data, label);
-  fsState.last = r;
-  return r;
+  applySource(fsState.source);
+  return fsState.last;
 };
 
 function syncRadios() { $$('input[name="ov-source"]').forEach((r) => { r.checked = r.value === fsState.source; }); }
 
 function applySource(src) {
+  $("#fs-info").hidden = src !== 'figshare' && !(src === 'logger' && !fsState.loggerBench);
   const tag = $("#view-overlay .tag");
   if (src === "figshare") {
     const id = $("#fs-track").value || tracks[0].id;
@@ -117,8 +117,8 @@ function applySource(src) {
       " s, path " + m.pathLengthUm.toFixed(1) + " µm, mean speed " + m.meanSpeedUmS.toFixed(2) + " µm/s, straightness " + m.straightness.toFixed(3) +
       (f.meta.flipped ? ", X sign flipped so progression is positive" : "") + ". " + FIGSHARE_ATTRIBUTION.scopeNote +
       " The capsule simulation is a different robot at a different scale, so the residual is a pipeline demonstration, not a validation.";
-    if (tag) { tag.textContent = "real published track · CC0"; tag.className = "tag info"; }
-    if ($("#ov-note")) $("#ov-note").textContent = "The bench trace is a real published experimental trajectory (Smita Sontakke, Figshare, CC0), converted from pixels at 0.2802 µm/px and zeroed at its first sample. It is an artificial microswimmer track, not a capsule test, so the residual against the capsule simulation demonstrates the analysis pipeline and is not a validation.";
+    if (tag) { tag.textContent = "Figshare · CC0"; tag.className = "tag info"; }
+    if ($("#ov-note")) $("#ov-note").textContent = "This measured microswimmer track demonstrates the analysis pipeline. It cannot validate capsule motion.";
   } else if (src === "logger") {
     if (!fsState.loggerBench) {
       $("#fs-info").textContent = "No Bench Logger handoff yet. Open Bench Logger, record or upload a log, then press “Send to Bench Overlay”.";
@@ -127,13 +127,13 @@ function applySource(src) {
     }
     fsState.source = "logger";
     origSet(fsState.loggerBench.data, fsState.loggerBench.label);
-    if (tag) { tag.textContent = "bench logger handoff"; tag.className = "tag warn"; }
-    if ($("#ov-note")) $("#ov-note").textContent = "The bench trace is the displacement channel handed off from the Bench Logger (simulated stream, uploaded CSV or Web Serial), compared with the capsule simulation.";
+    if (tag) { tag.textContent = "Logger"; tag.className = "tag info"; }
+    if ($("#ov-note")) $("#ov-note").textContent = "Logger displacement compared with the capsule simulation.";
   } else {
     fsState.source = "synthetic";
     origSet(null);
     $("#fs-info").textContent = FIGSHARE_ATTRIBUTION.citation + " 8 published tracks bundled offline.";
-    if (tag) { tag.textContent = "synthetic bench stand-in"; tag.className = "tag warn"; }
+    if (tag) { tag.textContent = "Synthetic"; tag.className = "tag info"; }
     if ($("#ov-note")) $("#ov-note").textContent = NOTE_DEFAULT;
   }
   syncRadios();
