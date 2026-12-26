@@ -85,3 +85,8 @@ html:root[data-theme] .mark{background:var(--g1)}
 html:root[data-theme] .v2-alarm{border:1px solid var(--fault)}
 html:root[data-theme] :is(.stage,#cad) :is(button,select){color:white;border-color:rgba(255,255,255,.28);background-color:#161618}
 html:root[data-theme] body :is(.stage,.cell) :is(b,.sub,small,label){color:#fff}
+@media(min-width:950px){
+ html[data-theme] .wb .wb-tabs{grid-template-columns:repeat(8,minmax(0,1fr));gap:0;border-radius:0;background:none;border-bottom:1px solid var(--border);padding:0}
+ html:root[data-theme] body .wb-tabs button[role=tab]{border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--g3);font-size:13px;padding:8px 2px}
+ html:root[data-theme] body .wb-tabs button[role=tab]:is([aria-selected=true],:hover){border-bottom-color:var(--g1);background:none;color:var(--g1)}
+}

@@ -288,7 +288,7 @@ function recomputeActuator() {
     ev.map((e) => "<tr><td>" + e.t.toFixed(3) + "</td><td>" + (e.chamber + 1) + "</td><td>" + e.event + "</td></tr>").join("") + "</tbody>";
   drawActuator();
 }
-const SERIES = ["--series-1", "--series-2", "--series-3", "--series-4", "--series-5", "--accent", "--warn", "--ok"];
+const SERIES = ["--trace", "--series-2", "--series-3", "--accent", "--trace", "--series-2", "--series-3", "--accent"];
 function seriesColor(i) { const v = cssVar(SERIES[i % SERIES.length]); return v || cssVar("--accent"); }
 function drawActuator() {
   if (!act.sched || !visible("view-actuator")) return;
@@ -319,10 +319,11 @@ function drawActuator() {
     }
     ctx.restore();
     for (let i = 0; i < c.chambers; i++) {
-      ctx.strokeStyle = seriesColor(i); ctx.lineWidth = 1.8; ctx.beginPath();
+      ctx.setLineDash(i % 8 >= 4 ? [5,3] : []); ctx.strokeStyle = seriesColor(i); ctx.lineWidth = 1.8; ctx.beginPath();
       for (let k = 0; k < s.n; k++) { const x = X(s.t[k]), y = Y(s.chambers[i][k]); if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
       ctx.stroke();
     }
+    ctx.setLineDash([]);
     // time cursor
     ctx.strokeStyle = cssVar("--text"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(act.t), m.t); ctx.lineTo(X(act.t), h - m.b); ctx.stroke();
     ctx.font = "11px sans-serif";
@@ -406,7 +407,7 @@ const CH = [
   ["pressure_kpa", "pressure (kPa)", "--series-2"],
   ["disp_mm", "displacement (mm)", "--accent"],
   ["imu_g", "IMU (g)", "--series-3"],
-  ["current_ma", "coil current (mA)", "--warn"],
+  ["current_ma", "coil current (mA)", "--trace"],
 ];
 function drawLogger() {
   if (!visible("view-logger")) return;

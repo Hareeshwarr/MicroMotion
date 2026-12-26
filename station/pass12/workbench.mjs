@@ -464,7 +464,7 @@ function drawOverlay() {
     let lo = Math.min(0, ...s.residual), hi = Math.max(0, ...s.residual); const pad = (hi - lo) * 0.1 || 1e-5; lo -= pad; hi += pad;
     const { X, Y } = axes(ctx, w, h, [s.t[0], s.t[s.t.length - 1]], [lo, hi], { x: "time (s)", y: "residual (" + unitOf("length") + ")", fy: (v) => lenNum(v) });
     ctx.save(); ctx.strokeStyle = cssVar("--border-strong"); ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(X(s.t[0]), Y(0)); ctx.lineTo(X(s.t[s.t.length - 1]), Y(0)); ctx.stroke(); ctx.restore();
-    polyline(ctx, s.t, s.residual, X, Y, cssVar("--fault"), 1.6);
+    polyline(ctx, s.t, s.residual, X, Y, cssVar("--series-2"), 1.6);
   }
 }
 function renderOverlayOutputs() {

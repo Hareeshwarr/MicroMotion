@@ -30,8 +30,8 @@ button.on{color:var(--accent);background:var(--accent-soft)}
 .callout{position:absolute;font:500 12px var(--font-mono);color:var(--g2);white-space:nowrap;border-bottom:1px solid var(--g4);padding:0 3px 5px;pointer-events:none}
 .callout:before{content:"";position:absolute;top:100%;left:100%;width:calc(var(--size) * .165);height:1px;transform-origin:left;transform:rotate(54deg);background:var(--g3)}
 .callout:after{content:"";position:absolute;top:calc(100% + var(--size) * .1335);left:calc(100% + var(--size) * .097);width:5px;height:5px;border:1px solid white;background:var(--g1);border-radius:50%;transform:translate(-50%,-50%);outline:2px solid #0009}
-.winding{bottom:89%;right:72%}.mass{top:81%;left:69%;transform:translate(calc(var(--size) * var(--offset,0) * .95),calc(var(--size) * var(--offset,0) * -.29))}
-.mass:before{transform:rotate(234deg);left:0}.mass:after{top:calc(100% - var(--size) * .1335);left:calc(var(--size) * -.097)}
+.winding{bottom:89%;right:72%}.mass{top:96%;left:69%;transform:translate(calc(var(--size) * var(--offset,0) * .95),calc(var(--size) * var(--offset,0) * -.29))}
+.mass:before{width:calc(var(--size) * .22245);transform:rotate(244.15deg);left:0}.mass:after{top:calc(100% - var(--size) * .20017);left:calc(var(--size) * -.097)}
 #caliper,#scale{position:absolute;bottom:23px;right:22px;min-width:40px;font:12px var(--font-mono);text-align:center;color:var(--g2)}
 #caliper{width:var(--five);border:solid currentColor;border-width:0 1px 2px;height:6px}
 #caliper span{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);white-space:nowrap}

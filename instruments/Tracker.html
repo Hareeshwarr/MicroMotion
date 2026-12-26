@@ -10,7 +10,7 @@
 <div class="flex"><small id="guide"></small><button id="clear">Recalibrate</button></div></div>
 <div class="card control"><h2>Measurement setup</h2>
 <label class="flex">Known distance (mm)<input type="number" id="length" min=".001" max="100000" value="100" step="any"></label>
-<label class="flex">Samples per second<select id="fps"><option>2</option><option selected>5</option><option>10</option><option>20</option></select></label>
+<label class="flex">Samples per second<select id="fps"><option value="2">2</option><option selected value="5">5</option><option value="10">10</option><option value="20">20</option></select></label>
 <label class="flex">Colour tolerance<input id="tol" type="number" min="5" max="160" value="65"></label>
 <label class="flex">Trial ID<input value="1" maxlength="24" id="id"></label>
 <div id="msg" role="status" class="hint"></div>
@@ -35,23 +35,23 @@ function message(s,error=false){$('msg').textContent=s;$('msg').classList.toggle
 function lock(b){busy=b;for(let k of ['demo','load','length','fps','tol','id','clear'])$(k).disabled=b;$('run').disabled=!ready||points.length!==3;$('run').textContent=b?'Stop tracking':'Track marker'}
 function create(w,h){cv.width=base.width=w;cv.height=base.height=h}
 function practice(t){
- g.fillStyle='#102e43';g.fillRect(0,0,800,400);
- g.fillStyle='#23526b';for(let x=0;x<800;x+=20)for(let y=0;y<400;y+=20)g.fillRect(x,y,1,1);
- g.fillStyle='#1e485d';g.fillRect(0,104,800,144);
- g.lineWidth=2;g.strokeStyle='#87acc0';g.strokeRect(-5,104,810,144);
- g.fillStyle='#acd7e6';g.font='16px Arial';g.textAlign='center';
+ g.fillStyle='#0c0c0e';g.fillRect(0,0,800,400);
+ g.fillStyle='#28282b';for(let x=0;x<800;x+=20)for(let y=0;y<400;y+=20)g.fillRect(x,y,1,1);
+ g.fillStyle='#232325';g.fillRect(0,104,800,144);
+ g.lineWidth=2;g.strokeStyle='#8e8e93';g.strokeRect(-5,104,810,144);
+ g.fillStyle='#d0d0d3';g.font='16px Arial';g.textAlign='center';
  for(let i=0;i<=100;i++){g.fillRect(100+6*i,300,1,i%10?8:20);if(i%10===0)g.fillText(i,100+6*i,342)}
  g.fillText('mm',745,342);
- g.fillStyle='#3f7087';g.fillRect(122+t*96,140,76,72);
+ g.fillStyle='#505054';g.fillRect(122+t*96,140,76,72);
  if(t<2.4||t>=2.8){g.fillStyle='#ff8041';g.beginPath();g.arc(160+t*96,176,19,0,7);g.fill()}
 }
 function paint(t){
  c.drawImage(base,0,0);$('time').textContent=t.toFixed(2)+' / '+T.toFixed(2)+' s';
- c.lineWidth=2;c.strokeStyle='#6cf3d3';c.font='bold 15px Arial';c.fillStyle='#6cf3d3';
+ c.lineWidth=2;c.strokeStyle='#c1e5ff';c.font='bold 15px Arial';c.fillStyle='#c1e5ff';
  if(points.length>=2){c.beginPath();c.moveTo(...points[0]);c.lineTo(...points[1]);c.stroke()}
  points.slice(0,2).forEach(([x,y],i)=>{c.beginPath();c.arc(x,y,5,0,7);c.fill();c.fillText('AB'[i],x-5,y-11)});
  for(let r of logs)if(!r.flag){c.beginPath();c.arc(r.x,r.y,3,0,7);c.fill()}
- const last=logs.at(-1),p=last?[last.x,last.y]:points[2];if(p&&p[0]!=null){c.strokeStyle=last?.flag?'#ffd27b':'#fff';c.beginPath();c.arc(...p,Math.max(8,cv.width*.031),0,7);c.stroke()}
+ const last=logs.at(-1),p=last?[last.x,last.y]:points[2];if(p&&p[0]!=null){c.strokeStyle=last?.flag?'#f59e0b':'#fff';c.beginPath();c.arc(...p,Math.max(8,cv.width*.031),0,7);c.stroke()}
  $('guide').textContent=['Click the first ruler mark (A).','Click the second ruler mark (B).','Click the coloured marker.','Axis A → B · '+Math.hypot(points[1]?.[0]-points[0]?.[0],points[1]?.[1]-points[0]?.[1]).toFixed(1)+' pixels'][$('view')?points.length:0]
 }
 function first(){
@@ -60,7 +60,7 @@ function first(){
  paint(0);lock(false);report()
 }
 function fresh(){$('stream').hidden=true;virtual=restored=false;for(let id of ['length','tol','fps','clear'])$(id).disabled=false}
-function reset(){fresh();synthetic=true;ready=true;T=5;points=[[100,300],[700,300],[160,176]];rgb=[255,128,65];logs=[];create(800,400);$('length').value=100;$('tol').value=65;$('fps').value=5;$('origin').textContent='Synthetic practice · calibrated';message('Ready to track. The marker travels 80 mm and briefly disappears.');first()}
+function reset(){fresh();synthetic=true;ready=true;T=5;points=[[100,300],[700,300],[160,176]];rgb=[255,128,65];logs=[];create(800,400);$('length').value=100;$('tol').value=65;$('fps').value='5';$('origin').textContent='Synthetic practice · calibrated';message('Ready to track. The marker travels 80 mm and briefly disappears.');first()}
 function seek(t){
  if(synthetic){practice(t);return Promise.resolve()}t=Math.max(.001,t)
  return new Promise((resolve,reject)=>{
@@ -152,24 +152,24 @@ window.snapshot=()=>({
 });
 function displayTrace(){
  create(800,400);
- c.fillStyle='#102e43';c.fillRect(0,0,800,400);
- c.fillStyle='#cfebf4';c.font='16px Arial';
+ c.fillStyle='#0c0c0e';c.fillRect(0,0,800,400);
+ c.fillStyle='#fff';c.font='16px Arial';
  c.fillText('Position (mm)',20,29);c.fillText('Time (s)',680,387);
  const good=accepted();
  if(!good.length){c.fillText('No accepted positions in this record.',60,100);return}
  const t0=logs[0].t,t1=logs.at(-1).t,v=good.map(r=>r.pos),lo=Math.min(...v),hi=Math.max(...v);
  const X=t=>82+665*(t-t0)/(t1-t0||1),Y=p=>328-260*(p-lo)/(hi-lo||1);
- c.lineWidth=1;c.strokeStyle='#285165';c.textAlign='right';
+ c.lineWidth=1;c.strokeStyle='#363638';c.textAlign='right';
  for(let i=0;i<5;i++){
   const pos=lo+(hi-lo||1)*i/4,t=t0+(t1-t0)*i/4;
-  c.fillStyle='#a9c7d4';c.fillText(num(pos),73,Y(pos)+5,72);
+  c.fillStyle='#acacb0';c.fillText(num(pos),73,Y(pos)+5,72);
   if(t1>t0||!i)c.fillText(num(t),X(t)+17,355);
   c.beginPath();c.moveTo(82,Y(pos));c.lineTo(747,Y(pos));c.stroke()
  }
  c.textAlign='start';c.beginPath();let gap=true;
  for(const r of logs){if(r.flag){gap=true;continue}if(gap)c.moveTo(X(r.t),Y(r.pos));else c.lineTo(X(r.t),Y(r.pos));gap=false}
- c.lineWidth=2.4;c.strokeStyle='#61efd1';c.stroke();
- for(const r of logs){c.fillStyle=r.flag?'#ffb766':'#65f0d3';c.beginPath();c.arc(X(r.t),r.flag?45:Y(r.pos),logs.length>250?1.4:3,0,7);c.fill()}
+ c.lineWidth=2.4;c.strokeStyle='#c1e5ff';c.stroke();
+ for(const r of logs){c.fillStyle=r.flag?'#f59e0b':'#c1e5ff';c.beginPath();c.arc(X(r.t),r.flag?45:Y(r.pos),logs.length>250?1.4:3,0,7);c.fill()}
 }
 let streaming=null
 function finishStream(reason){
@@ -200,7 +200,7 @@ $('stream').onclick=()=>{
   logs.push(p?{t,flag,area:p.area,pos:(p.x+.5-160)*d.width/288,off:(p.y+.5-84)*d.width/288}:{t,flag})
   if(p&&!flag){
    prev=[p.x,p.y];area=area||p.area
-   c.strokeStyle='#72ffbb';c.beginPath();c.arc(p.x,p.y,12,0,2*Math.PI);c.stroke()
+   c.strokeStyle='#c1e5ff';c.beginPath();c.arc(p.x,p.y,12,0,2*Math.PI);c.stroke()
   }
   $('time').textContent=num(t)+' s'
   if(logs.length%10===1)report()
