@@ -1,3 +1,5 @@
+import '../public/bridge.js'
+import {share,readShare} from './trials.js'
 import {home,families,faults} from './home.js'
 import {report} from './report.js'
 import {Sun,Moon,LayoutDashboard,ClipboardCheck,AudioLines} from 'lucide'
@@ -16,12 +18,21 @@ const table=(headers,rows)=>'<div class="wrap panel"><table><thead><tr>'+headers
 const empty=(t,d,a='')=>'<div class="empty panel"><h2>'+t+'</h2><p>'+d+'</p>'+a+'</div>'
 const $page=$('page'),modal=$('modal')
 let timer,version=0,cleanup=()=>{},records=[],params={...defaults},sim=solve(params),active='',restore=null,autoCompare=[],savedTopic='',searchTerm='',files=[],currentPaper='',frames=new Map();
+const core=window.MicroMotionBridgeCore
+const protocol=core.createShellBridge({getFrames:()=>frames,onEvent:(_,kind,p)=>{if(kind==='a11y.summary'&&p.text)toast(p.text)}})
+function preferences(){
+ protocol.setTheme(theme)
+ protocol.setUnits($('units').value||'lab')
+ protocol.setA11y({reducedMotion:!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,contrast:window.matchMedia?.('(prefers-contrast: more)').matches?'more':'normal'})
+}
+try{$('units').value=localStorage.getItem('mm-units')||'lab'}catch{}
+$('units').onchange=()=>{try{localStorage.setItem('mm-units',$('units').value)}catch{}preferences()}
 const instruments={
  Lab3D:['3D lab','Compare motion, replay contact and inject sensor faults.',Box],
  Atlas:['Robot atlas','Choose one of nine robot families and load its settings.',Orbit],
  Logger:['Bench logger','Record sensor streams or replay a simulated signal.',AudioLines],
- Runbook:['Runbook','Check the setup, log calibration and troubleshoot a run.',ClipboardCheck],
- Actuator:['Actuator sequencer','Design a travelling pressure wave for eight virtual chambers.',Waves],
+ Runbook:['Prototype runbook','Check the setup, log calibration and troubleshoot a run.',ClipboardCheck],
+ Actuator:['Pneumatic sequencer','Design a travelling pressure wave for eight virtual chambers.',Waves],
  Stiffness:['Stiffness lab','Compare three estimators on synthetic vibration signals.',ChartNoAxesCombined],
  Live:['Flow navigation','Move obstacles, recompute the flow field and compare controllers.',Waypoints],
  Capsule:['Capsule dynamics','Test vibration, friction and contact in a simplified capsule.',Component],
@@ -156,7 +167,7 @@ async function route(){
  const v=++version;cleanup();cleanup=()=>{};modal.close();window.scrollTo(0,0)
  if(location.pathname!=='/'&&location.pathname.endsWith('/'))history.replaceState({},'',location.pathname.replace(/\/+$/,'')+location.search)
  const path=location.pathname,part=path.split('/')[2];active=path.startsWith('/tools/')&&Object.hasOwn(instruments,part)?part:'';
- if(innerWidth<=1000)document.body.classList.remove('hide')
+ if(innerWidth<=1023)document.body.classList.remove('hide')
  const highlight=active&&!nav.some(x=>x[0]===path)?'/tools':path
  document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('active',a.pathname===highlight))
  $('where').textContent=active?instruments[active][0]:nav.find(a=>a[0]===highlight)?.[2]||'Simulator'
@@ -186,9 +197,9 @@ async function route(){
 function go(url){history.pushState({},'',url);route()}
 document.addEventListener('click',e=>{
  const a=e.target.closest('a');if(a&&a.origin===location.origin&&!a.target&&!a.download&&!e.ctrlKey&&!e.metaKey&&a.protocol!=='blob:'){e.preventDefault();go(a.pathname)}
- if(innerWidth<=1000&&!e.target.closest('aside,#menu'))document.body.classList.remove('hide')
+ if(innerWidth<=1023&&(!e.target.closest('aside,#menu')||a))document.body.classList.remove('hide')
 })
-window.onpopstate=route
+
 $('find').onclick=()=>{
  dialog('Find tools and trials','<input id="quick" type="search" placeholder="Search tools, families, faults and saved trials" aria-label="Search the workbench"><div class="searchlist" id="matches"></div>')
  const entries=[...nav.filter(a=>a[1]).map(([url,i,n])=>[i,n,()=>go(url)]),...Object.entries(instruments).filter(([k])=>!nav.some(t=>t[0]==='/tools/'+k)).map(([k,[n,d,i]])=>[i,n,()=>go('/tools/'+k)]),...Object.entries(families).map(([k,n])=>[Orbit,'Robot · '+n,()=>loadFamily(k)]),...Object.entries(faults).map(([k,n])=>[Activity,'Fault · '+n,()=>{if(['friction','spasm'].includes(k))setFamily('capsule');transfer('Lab3D',{kind:'fault',key:k})}]),...records.map(r=>[BookMarked,'Trial · '+r.title,()=>showRecord(r.id)])]
@@ -214,7 +225,7 @@ function style(){
  document.documentElement.dataset.theme=theme
  $('theme').innerHTML=icon(theme==='dark'?Sun:Moon)
  $('theme').title=theme==='dark'?'Daylight projector':'Precision lab dark'
- for(let key of frames.keys())send(key,'theme',theme)
+ preferences()
 }
 $('theme').onclick=()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('lab-theme',theme)}catch{}style()}
 function present(){
@@ -230,7 +241,20 @@ session=api('session').then(profile=>{
  $('account').innerHTML='<span>'+(signed?'Personal workspace':'Guest workspace')+'<small>'+(signed?'Saved to your account':'Saved in this browser')+'</small><a class="enter" target="_top" href="'+(signed?'/signout-with-chatgpt':'/signin-with-chatgpt')+'">'+(signed?'Sign out':'Sign in with ChatGPT')+'</a></span>'
  return profile
 })
-sync().catch(fail);route()
+async function entry(){
+ if(location.hash.startsWith('#trial=')){
+  try{
+   const {module,settings}=await readShare(location.hash)
+   if(!Object.hasOwn(instruments,module))throw Error('Unknown instrument.')
+   restore={module,shared:settings}
+   history.replaceState({},'','/tools/'+module+location.hash)
+   toast('Opening shared controls. Measurements stay private.')
+  }catch(e){toast(e.message)}
+ }
+ route()
+}
+window.onhashchange=entry;window.onpopstate=entry
+sync().catch(fail);entry()
 async function sweepLab(v){
  const r=await api('sweep',params);if(v!==version)return;
  $page.innerHTML=head('Parameter sweep','1,620 combinations of field strength and frequency',btn('export',Download,'CSV')+btn('log',Save,'Save sweep','primary'))+
@@ -266,8 +290,14 @@ async function sweepLab(v){
 async function showRecord(id){
  const r=await api('records/'+id),p=r.payload
  const restoreRun=['run','sweep','study','design'].includes(r.kind)||r.kind==='snapshot'&&Object.hasOwn(instruments,p.module)
- let details=r.kind==='note'?(p.linked&&records.find(a=>a.id===p.linked)?btn('linked',BookMarked,'Open linked record'):''):r.kind==='paper'?'<a href="'+esc(p.url)+'" target="_blank" rel="noopener">Europe PMC record</a>':r.kind==='dataset'?'<p>'+p.samples.length+' samples · '+fmt(p.samples.at(-1)[0]-p.samples[0][0],2)+' s</p>'+btn('track',Activity,'View trajectory'):'<pre>'+esc(JSON.stringify(r.kind==='snapshot'?{instrument:p.module,source:p.state?.source,scope:p.state?.scope,settings:p.state?.settings,results:p.state?.results}:r.kind==='design'?{options:p.options,feasible:p.feasible,proposed:p.suggested}:r.kind==='run'?{settings:p.settings,metrics:p.metrics}:r.kind==='sweep'?{settings:p.settings,best:p.best}:r.kind==='study'?{settings:p.settings,rates:p.rates}:p,null,2))+'</pre>'
- dialog(r.title,'<small>'+esc(r.kind)+' · '+when(r.created)+'</small><p class="long" style="white-space:pre-wrap;margin:12px 0">'+esc(r.notes)+'</p>'+details+'<div class="actions">'+(restoreRun?btn('restore',RotateCcw,'Reopen','primary'):'')+btn('edit',PenLine,'Edit')+btn('json',Download,'JSON')+btn('outCSV',Table2,'CSV')+btn('outMD',FileText,'Markdown')+btn('outPDF',FileText,'Print / PDF')+bare('remove',Trash2,'Delete record')+'</div>')
+ let details=r.kind==='note'?(p.linked&&records.find(a=>a.id===p.linked)?btn('linked',BookMarked,'Open linked record'):''):r.kind==='paper'?'<a href="'+esc(core.safePaperUrl(p.url)||'#')+'" target="_blank" rel="noopener">Europe PMC record</a>':r.kind==='dataset'?'<p>'+p.samples.length+' samples · '+fmt(p.samples.at(-1)[0]-p.samples[0][0],2)+' s</p>'+btn('track',Activity,'View trajectory'):'<pre>'+esc(JSON.stringify(r.kind==='snapshot'?{instrument:p.module,source:p.state?.source,scope:p.state?.scope,settings:p.state?.settings,results:p.state?.results}:r.kind==='design'?{options:p.options,feasible:p.feasible,proposed:p.suggested}:r.kind==='run'?{settings:p.settings,metrics:p.metrics}:r.kind==='sweep'?{settings:p.settings,best:p.best}:r.kind==='study'?{settings:p.settings,rates:p.rates}:p,null,2))+'</pre>'
+ dialog(r.title,'<small>'+esc(r.kind)+' · '+when(r.created)+'</small><p class="long" style="white-space:pre-wrap;margin:12px 0">'+esc(r.notes)+'</p>'+details+'<div class="actions">'+(restoreRun?btn('restore',RotateCcw,'Reopen','primary'):'')+(r.kind==='snapshot'?btn('shareCfg',Bookmark,'Share settings'):'')+btn('edit',PenLine,'Edit')+btn('json',Download,'JSON')+btn('outCSV',Table2,'CSV')+btn('outMD',FileText,'Markdown')+btn('outPDF',FileText,'Print / PDF')+bare('remove',Trash2,'Delete record')+'</div>')
+ if($('shareCfg'))$('shareCfg').onclick=async()=>{
+  const url=location.origin+'/tools/'+p.module+await share(p)
+  dialog('Share settings','<p>This link opens the instrument with compatible controls. Trial data, files and notes stay out of the link. Use JSON for a full record.</p><input class="wide" readonly id="shareUrl" aria-label="Settings URL">'+btn('copyCfg',Bookmark,'Copy link'))
+  $('shareUrl').value=url;$('shareUrl').select()
+  $('copyCfg').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('Link copied')}catch{$('shareUrl').select();toast('Select and copy the URL')}}
+ }
  if($('restore'))$('restore').onclick=()=>{
   if(r.kind==='snapshot'){restore={module:p.module,state:p.state};go('/tools/'+p.module)}
   else if(r.kind==='design'){params={...p.settings};designSettings={...p.options};go('/design')}
@@ -408,15 +438,24 @@ function loadFamily(key){setFamily(key);go('/tools/Lab3D');toast(families[key]+'
 function ready(name){
  const f=frames.get(name)
  if(!f?.dataset.ready)return
- send(name,'active',name===active);send(name,'theme',theme);configure(name);f.contentWindow.postMessage({kind:'demo',value:demo},'*')
+ send(name,'active',name===active);preferences();configure(name);f.contentWindow.postMessage({kind:'demo',value:demo},'*')
  if(pending?.name===name){f.contentWindow.postMessage(pending.data,'*');pending=null}
- if(restore?.module===name){send(name,'restore',restore.state);restore=null}
+ if(restore?.module===name){const {state,shared}=restore;restore=null
+ if(shared)f.contentWindow.postMessage({kind:'sharedControls',settings:shared},'*')
+ else protocol.restoreSnapshot(name,{state}).then(r=>{if(!r.ok||r.code)toast('This trial could not be reopened.')})}
 }
 async function openTool(name){
  const root=$('tools');snapshot=false;
  if(!root.querySelector('#toolhead'))root.innerHTML='<div id="toolhead"></div>'
  $('toolhead').innerHTML=head(instruments[name][0],'',link('/tools',Layers,'All tools')+bare('expand',Maximize,'Expand tool')+btn('capture',Save,'Save snapshot','primary'))
- $('capture').onclick=()=>{if(!frames.get(name)?.dataset.ready)return toast('Loading instrument…');snapshot=true;send(name,'read')}
+ $('capture').onclick=async()=>{
+  if(!frames.get(name)?.dataset.ready)return toast('Loading instrument…')
+  const captured=await protocol.requestSnapshot(name)
+  if(active!==name)return
+  if(!captured.state?.settings)return toast('No snapshot returned. Wait for the tool to finish loading.')
+  if(name==='Lab3D'&&!captured.state.frames?.length)return toast('Wait for the first simulation frame.')
+  save('snapshot',instruments[name][0],{module:name,state:captured.state})
+ }
  $('expand').onclick=()=>frames.get(name)?.requestFullscreen()
  let frame=frames.get(name)
  if(!frame){
@@ -426,7 +465,7 @@ async function openTool(name){
   if(['Lab3D','Logger'].includes(name))frame.removeAttribute('sandbox')
   frame.allow=name==='Logger'?'fullscreen; camera; serial; bluetooth':'fullscreen';frame.referrerPolicy='no-referrer'
   frame.onload=()=>{frame.dataset.ready=1;ready(name)}
-  frames.set(name,frame);if(['Lab3D','Logger'].includes(name))frame.src='/instruments/'+name+'.html';else frame.srcdoc=source.replace(/<script(?=[ >])/i,()=>'<script>'+bridge+'</script><script');root.append(frame)
+  frames.set(name,frame);if(['Lab3D','Logger'].includes(name))frame.src='/instruments/'+name+'.html';else frame.srcdoc=source.replace(/<script(?=[ >])/i,()=>'<script>window.__MM_MODULE__='+JSON.stringify(name)+';'+bridge+'</script><script');root.append(frame)
  }else ready(name)
 }
 window.addEventListener('message',e=>{
@@ -456,7 +495,7 @@ window.addEventListener('message',e=>{
  }
  if(active==='Tracker'&&a.kind==='replay')transfer('Challenge',a)
  if(['Tracker','Data','Logger'].includes(active)&&a.kind==='tracks')transfer('Bench',{...a,video:active==='Tracker',custom:active==='Logger'})
- if(active==='Feed'&&a.kind==='paper')save('paper',a.title,{url:a.url})
+ if(active==='Feed'&&a.kind==='paper'&&core.safePaperUrl(a.url))save('paper',a.title,{url:core.safePaperUrl(a.url)})
 })
 let designSettings={...initial}
 function designPage(){

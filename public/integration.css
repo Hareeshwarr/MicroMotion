@@ -1,0 +1,24 @@
+/* The shell retains its tool frames between visits. Only the visible one owns the viewport. */
+:root{--mint:#007360;--nav-selected:#def6ee}
+html[data-theme=dark]{--mint:#69e6cd;--nav-selected:#143738}
+#navigation a,.button,button,.bare,select{min-block-size:44px;min-inline-size:44px}
+#navigation{min-height:0;overflow:auto}
+.content,main,#page,#tools,.heading>*,.actions{min-width:0}
+main,#tools{margin-block:0}
+#tools:not([hidden]){min-height:0;display:flex;flex:1 1 0;flex-direction:column}
+#tools:not([hidden]) iframe:not([hidden]){min-height:0;height:0;flex:1 1 0}
+#toolhead .heading{gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#toolhead .actions,header .row{gap:4px}
+#units{font-size:13px;padding:4px;max-width:90px}
+#tools iframe[hidden],#tools[hidden],#page[hidden]{display:none!important}
+body.present .content{margin-inline-start:0}
+body.present #tools{padding:0}
+body.present #tools iframe{border:0}
+#navigation a.active{background:var(--nav-selected)}
+.rig .lead h2{color:white}.rig .lead p{color:#c6d8e8}
+.launch:hover{text-decoration:none}
+@media(min-width:1024px){body.hide aside{display:none}body.hide .content{margin-inline-start:0}}
+@media(max-width:1023px){body.hide aside{display:flex}body:not(.hide) aside{display:none}.content{margin-inline-start:0}}
+@media(max-width:875px){header .trail,header #network,header .sep{display:none}header{justify-content:space-between}header .row{min-width:0}#where{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:550px){header{gap:0;padding:0 6px}#where{font-size:13px}#guide{display:none}#units{width:60px}#toolhead .actions{justify-content:flex-start;display:flex;flex-wrap:wrap}#toolhead .actions :is(a,button){padding:6px;font-size:12px}#toolhead h1{font-size:18px}#capture svg{display:none}.lead{width:100%}.heading .actions{flex-wrap:wrap}.hubhead{gap:8px}}
+@media(max-width:360px){#where{display:none}#toolhead .actions svg{display:none}}

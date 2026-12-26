@@ -212,3 +212,14 @@ async function boot(){
  }catch(e){$('event').textContent=e.message}
 }
 boot()
+window.applySharedSettings=cfg=>{
+ const key=Object.hasOwn(families,cfg.family)?cfg.family:'capsule',values={}
+ for(const k of keys(key)){
+  const [,lo,hi]=spec[k]
+  if(Number.isFinite(cfg[k])&&cfg[k]>=lo&&cfg[k]<=hi)values[k]=cfg[k]
+ }
+ if(Number.isInteger(cfg.seed)&&cfg.seed>0&&cfg.seed<2147483647)values.seed=cfg.seed
+ if(['rolling','free'].includes(cfg.mode))values.mode=cfg.mode
+ family(key,values)
+}
+addEventListener('message',e=>{if(e.source===parent&&e.data?.kind==='sharedControls')window.applySharedSettings(e.data.settings)})

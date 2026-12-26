@@ -1,3 +1,4 @@
+import {vaultRecords} from './trials.js'
 // No guest measurement or notebook data is written to the shared cloud database.
 let opening
 function connect(){
@@ -10,6 +11,11 @@ function connect(){
 }
 export async function guestDB(path,data,method,request){
  const id=path.split('/')[1]
+ if(id||data?.kind==='snapshot'){
+  const result=await vaultRecords(path,data,method)
+  if(result)return result
+ }
+ const snapshots=(!id&&!data)?await vaultRecords(path,data,method):[]
  if(data&&method==='POST'&&data.kind==='design')data={...data,payload:await request('design',data.payload)}
  if(data&&method==='POST'&&['run','study','sweep'].includes(data.kind)){
   data={...data,payload:await request(data.kind==='run'?'solve':data.kind,data.payload.settings)}
@@ -22,7 +28,7 @@ export async function guestDB(path,data,method,request){
   tx.onabort=()=>reject(Error('Local storage failed. Export your notebook and check your browser storage.'))
   if(!id&&!data){
    const result=table.getAll()
-   result.onsuccess=()=>{out=result.result.sort((a,b)=>b.created.localeCompare(a.created)).map(({payload,...item})=>({...item,metrics:payload.metrics}))}
+   result.onsuccess=()=>{out=[...snapshots,...result.result].sort((a,b)=>b.created.localeCompare(a.created)).map(({payload,...item})=>({...item,metrics:payload?.metrics}))}
   }else if(!id){
    const key=crypto.randomUUID()
    table.put({...data,id:key,created:new Date().toISOString()});out={id:key}
