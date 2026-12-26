@@ -349,6 +349,7 @@ window.applySharedSettings=cfg=>{
   const [,lo,hi]=spec[k]
   if(Number.isFinite(cfg[k])&&cfg[k]>=lo&&cfg[k]<=hi)values[k]=cfg[k]
  }
+ if(key==='magnetic'){if(cfg.pitch>=9&&cfg.pitch<=20)values.pitch=+cfg.pitch;if(cfg.radius>=1.5&&cfg.radius<=5)values.radius=+cfg.radius}
  if(Number.isInteger(cfg.seed)&&cfg.seed>0&&cfg.seed<2147483647)values.seed=cfg.seed
  if(['rolling','free'].includes(cfg.mode))values.mode=cfg.mode
  family(key,values)

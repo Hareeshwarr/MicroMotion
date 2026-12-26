@@ -1,5 +1,14 @@
 # MicroMotion • Prototype workbench
 
+## Robot and component library
+
+The home page now opens the Robot library. The full 3D workbench remains available at /workbench. Model illustrations are concepts and fixed in size. Changing a control updates the numerical outputs.
+
+1. Open Helical swimmer, select Helical propeller and pin the baseline. Increase viscosity. Watch the peak move left as the magnetic rotor loses synchronisation sooner. Choose 3D workbench to run the matched helix controls.
+2. Open Nano transport. Replay 400 seeded trajectories around the predicted drift. Compare the particle spread with the theoretical ring. Resample to see finite-sample variation, then save a trial to reproduce it.
+3. Open Solver comparison. Sweep the capsule shuttle at 5, 10 and 20 kHz solver rates. The error plot compares each engine with a higher-rate numerical reference. The rig isolates one linear mode. It does not predict capsule travel or validate a tissue model.
+4. The optional measured CSV uses time in seconds and displacement in millimetres. Samples must be strictly increasing within 0–1 s. Measurements are local to the open page and excluded from saved trials.
+
 ## Guided studio tour
 
 Open the homepage and press F, or choose **90-second tour**. Use the arrow keys to move between stops. Escape exits. The timings are suggestions and the tour waits for you.
@@ -25,7 +34,7 @@ For an ML question, switch to Stiffness. The clean synthetic test gives R² of 0
 
 ## Optional extension
 
-1. Open **3D lab**. Check the renderer and FPS. The schematic fallback is available without hardware accelerated graphics. Press F for presentation mode and F again to restore the controls. Ctrl+K or Cmd+K finds instruments, faults, family presets and saved trials.
+1. Open **3D workbench**. Check the renderer and FPS. The schematic fallback is available without hardware accelerated graphics. Press F for presentation mode and F again to restore the controls. Ctrl+K or Cmd+K finds instruments, faults, family presets and saved trials.
 2. Enable **Compare A and B**, choose friction and move the alternate slider. Both lanes have the same seed. Select the position difference plot. Changes restart the trial. The replay slider pauses and scrubs the 12-second record.
 3. Inject **Optical glare** while running. Pause after the marker returns. Choose **Open in Tracker**, then **Track virtual camera**. Tracker recomputes the centroid from rendered pixels, starting with recorded frames and then continuing an unfinished simulation. A freeze can leave a perfectly detectable marker. Repeat with the camera freeze to see the difference.
 4. Choose **Save snapshot**. In **Trial vault**, reopen the trial or generate a report. Export the full-rate CSV from the 3D lab before leaving for a high-rate analysis. Use the browser print dialog to save a PDF.

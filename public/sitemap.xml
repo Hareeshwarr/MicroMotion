@@ -1,35 +1,76 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/sweep</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/experiments</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/compare</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/motion</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/datasets</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/papers</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Live</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Capsule</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Swarm</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Nano</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Tracker</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Bench</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Design</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Jig</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Challenge</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Study</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Data</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Feed</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Research</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Archive</loc><lastmod>2026-12-26</lastmod></url>
-  <!-- Planned tools (not yet live; uncomment when each route exists): /tools/Logger, /tools/Actuator, /tools/Stiffness, /tools/Runbook, /tools/Atlas -->
-  <!-- <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Logger</loc><lastmod>2026-12-26</lastmod></url> -->
-  <!-- <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Actuator</loc><lastmod>2026-12-26</lastmod></url> -->
-  <!-- <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Stiffness</loc><lastmod>2026-12-26</lastmod></url> -->
-  <!-- <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Runbook</loc><lastmod>2026-12-26</lastmod></url> -->
-  <!-- <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Atlas</loc><lastmod>2026-12-26</lastmod></url> -->
-<url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Workbench</loc></url>
-<url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Lab3D</loc></url>
-<url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/design</loc></url>
-<url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/simulator</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/sweep</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/experiments</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/compare</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/motion</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/datasets</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/papers</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/notebook</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Live</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Capsule</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Swarm</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Nano</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Tracker</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Bench</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Design</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Jig</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Challenge</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Study</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Data</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Feed</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Research</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Archive</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Atlas</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Workbench</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Lab3D</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/design</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/simulator</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Logger</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Stiffness</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Actuator</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/tools/Runbook</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/workbench</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/robots</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/physics</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/robots/helix</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/robots/capsule</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/robots/gripper</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/robots/janus</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/robots/catheter</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/robots/tracer</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/robots/roller</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/robots/acoustic</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/robots/chain</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/robots/light</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/robots/biohybrid</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/robots/electric</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/propeller</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/rotor</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/shuttle</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/suspension</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/jaw</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/flexure</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/catalyst</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/core</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/tendon</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/backbone</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/nanosphere</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/coating</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/tread</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/hub</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/resonator</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/drag</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/bead</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/link</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/absorber</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/load</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/tail</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/cargo</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/electrode</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/components/dielectric</loc></url>
+  <url><loc>https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/transport</loc></url>
 </urlset>

@@ -2,6 +2,14 @@
 
 Research app for simulation, measurement and testing. Hosted visitor identity comes from Sites. Guest records use IndexedDB on one browser profile. Signed-in records use the per-site identity and database. Guest records are separate and do not transfer when signing in. For local development the loopback adapter uses a single local user. Keep it private to your machine. Do not expose that adapter directly on a network. Add load tests and usage monitoring before a large rollout.
 
+## Robot library and numerical tests
+
+The robot library and component directory use src/library.js. Each part defines a response metric and sweep variable. Parameter edits stay in the page URL. ComponentBench, ParticleBench and SolverBench snapshots use the Trial vault. User measurement files never enter the solver URL or saved state.
+
+The solver worker loads MuJoCo 4.2.0 only for an axial test. The service worker caches the engine for later offline use. The MJCF export specifies the passive system. Reproduce the applied force with the time function in src/benchmark.js. MuJoCo integrates a joint with internal spring and damping. Rapier samples those forces explicitly. This comparison includes discretisation choices, and there is no reference to measured hardware unless a user adds it.
+
+Run npm run build, npm test, npm run test:library and npm run offline. Blender rendering sources for the concept art are in artwork/. The public/models folder contains the finished transparent WebP renders.
+
 ## Version 5
 
 The experiment studio lives at /tools/Workbench. Add ?view=logger, overlay, actuator, capsule, lab3d, confound, atlas, runbook or tour to select a panel. This is a separate instrument from /tools/Lab3D. Its 20 Hz event-driven reference, pressure schedules and stiffness data are distinct from the original Rapier experiment. The two atlases have different taxonomies. The new atlas links each family to an experimental configuration and runbook. Only the capsule has an event-driven 3D replay.
@@ -12,7 +20,7 @@ For a full numerical check, run npm run test:station. To regenerate station/refe
 
 ## Workbench edition
 
-See WALKTHROUGH.md for a short bench demonstration. Start at / for the workbench or /tools for all 21 instruments. The original helix simulator is at /simulator. Use Ctrl+K or Cmd+K to search and F for the guided studio tour on the hub or in Experiment studio and for presentation mode elsewhere. The sun and moon control switches the theme.
+See WALKTHROUGH.md for a short bench demonstration. Start at / for the robot library, /workbench for the 3D workbench or /tools for all 21 instruments. The original helix simulator is at /simulator. Use Ctrl+K or Cmd+K to search and F for the guided studio tour on the hub or in Experiment studio and for presentation mode elsewhere. The sun and moon control switches the theme.
 
 The browser runs Three.js with a WebGPU or WebGL 2 backend and a schematic Canvas fallback. The worker targets 5,000 numerical steps per simulated second. Rapier supplies rigid-body integration where available. A CPU fallback is labelled. There are nine reduced model families. The GI model uses axial contact and eight radial XPBD chamber constraints. The virtual marker is a synthetic projection. It is independent of imported geometry, which is a local visual overlay. The separate 10,000-oscillator model uses mean-field phase coupling and deterministic replay. Playback speed and FPS depend on the device. These are educational tools without hardware, biological or clinical validation.
 

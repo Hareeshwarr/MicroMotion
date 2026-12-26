@@ -72,7 +72,7 @@
     if (method !== "GET") return "passthrough";
     if (url.origin !== origin || url.pathname==='/sw.js') return 'passthrough';
     if (isShellAsset(url))return 'cache-first';
-    if (request.mode==='navigate' && /^\/(?:tools(?:\/[A-Za-z0-9]+)?|simulator|design|sweep|motion|datasets|experiments|notebook|papers|compare)?\/?$/.test(url.pathname))return 'navigate';
+    if (request.mode==='navigate' && /^\/(?:tools(?:\/[A-Za-z0-9]+)?|(?:robots|components)(?:\/[a-z-]+)?|workbench|physics|transport|simulator|design|sweep|motion|datasets|experiments|notebook|papers|compare)?\/?$/.test(url.pathname))return 'navigate';
     return 'passthrough';
   }
 

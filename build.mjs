@@ -13,7 +13,9 @@ async function compile(target,file,extra={}){
 await compile('/app.js','src/app.js',{external:['/offline.js']})
 await compile('/offline.js','src/offline.js')
 await compile('/lab.js','src/lab.js',{format:'iife',alias:{three:'three'}})
-await compile('/physics.js','src/physics-worker.js',{format:'iife'})
+await compile('/physics.js','src/physics-worker.js',{format:'iife',external:['/mujoco.js']})
+routes['/mujoco.js']=[read('node_modules/@mujoco/mujoco/mujoco.js'),'text/javascript']
+routes['/mujoco.wasm']=[fs.readFileSync('node_modules/@mujoco/mujoco/mujoco.wasm').toString('base64'),'application/wasm']
 await compile('/workbench.js','station/pass12/entry.mjs')
 for(const name of ['confound-worker','sweep-worker','experiment-worker'])await compile('/'+name+'.mjs','station/pass12/'+name+'.mjs',{external:['node:worker_threads']})
 routes['/workbench.css']=[['workbench','workbench-v2','workbench-v3','embed'].map(n=>read('station/pass12/'+n+'.css')).join('\n'),'text/css']

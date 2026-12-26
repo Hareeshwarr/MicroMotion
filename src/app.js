@@ -1,4 +1,5 @@
 import '../public/bridge.js'
+import {catalog,matches,benchLink} from './catalog.js'
 import {share,readShare} from './trials.js'
 import {families,faults} from './home.js'
 import {report} from './report.js'
@@ -50,9 +51,9 @@ const instruments={
  Research:['Research guide','Explore research groups, open tools and primary sources.',Library],
  Archive:['Navigation archive','Review the original fixed-channel benchmark.',Landmark]
 }
-const nav=[['Workspace'],['/',Box,'Workbench'],['/tools/Workbench',ChartSpline,'Experiment studio'],['/tools/Atlas',Orbit,'Robot atlas'],['/notebook',NotebookPen,'Trial vault'],
+const nav=[['Workspace'],['/',LayoutDashboard,'Robot library'],['/components',Component,'Component tests'],['/transport',Orbit,'Nano transport'],['/physics',Scale,'Solver comparison'],['/workbench',Box,'3D workbench'],['/tools/Workbench',ChartSpline,'Experiment studio'],['/tools/Atlas',Orbit,'Robot atlas'],['/notebook',NotebookPen,'Trial vault'],
  ['Bench'],['/tools/Tracker',ScanLine,'Video tracker'],['/tools/Logger',AudioLines,'Bench logger'],['/tools/Bench',ChartSpline,'Data bench'],['/tools/Actuator',Waves,'Sequencer'],['/tools/Design',Table2,'Experiment planner'],['/tools/Challenge',Activity,'Fault injection'],['/tools/Runbook',ClipboardCheck,'Runbook'],
- ['Simulation'],['/tools/Lab3D',Box,'3D lab'],['/simulator',Magnet,'Helical swimmer'],['/tools/Capsule',Component,'Capsule dynamics'],['/sweep',Grid2X2,'Parameter sweep'],['/design',Component,'Design search'],['/experiments',FolderOpen,'Experiments'],['/compare',Scale,'Compare'],
+ ['Simulation'],['/simulator',Magnet,'Helical swimmer'],['/tools/Capsule',Component,'Capsule dynamics'],['/sweep',Grid2X2,'Parameter sweep'],['/design',Component,'Design search'],['/experiments',FolderOpen,'Experiments'],['/compare',Scale,'Compare'],
  ['Research'],['/motion',Activity,'Motion lab'],['/datasets',Database,'Datasets'],['/papers',BookOpen,'Literature'],['/tools/Feed',Book,'Monitor'],['/tools/Research',Library,'Research guide'],['/tools',Layers,'All tools']]
 const rowLink=([url,ic,t])=>'<a href="'+url+'">'+icon(ic,17)+t+'</a>'
 const rail=$('navigation')
@@ -199,21 +200,34 @@ function curveCSV(sim){return ['frequency_hz,net_speed_um_s,rotation_hz,step_out
 async function route(){
  const v=++version;if(touring&&location.pathname!=='/tools/Workbench'){touring=false;if(demo)present()}cleanup();cleanup=()=>{};modal.close();window.scrollTo(0,0)
  if(location.pathname!=='/'&&location.pathname.endsWith('/'))history.replaceState({},'',location.pathname.replace(/\/+$/,'')+location.search)
- const path=location.pathname,part=path.split('/')[2];active=path==='/'?'Lab3D':path.startsWith('/tools/')&&Object.hasOwn(instruments,part)?part:'';
+ const path=location.pathname,part=path.split('/')[2];active=path==='/workbench'?'Lab3D':path.startsWith('/tools/')&&Object.hasOwn(instruments,part)?part:'';
  if(innerWidth<=1023){document.body.classList.remove('hide');menuState()}
  document.body.classList.toggle('benchview',active==='Lab3D')
- const highlight=active&&!nav.some(x=>x[0]===path)?'/tools':path
+ const isLibrary=path==='/'||/^\/(robots|components|transport|physics)(\/|$)/.test(path)
+ const highlight=path.startsWith('/robots')?'/':path.startsWith('/components/')?'/components':active==='Lab3D'?'/workbench':active&&!nav.some(x=>x[0]===path)?'/tools':path
  document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('active',a.pathname===highlight))
  rail.querySelector('a.active')?.closest('details')?.setAttribute('open','')
- $('where').textContent=path==='/'?'Workbench':active?instruments[active][0]:nav.find(a=>a[0]===highlight)?.[2]||'Simulator'
+ $('where').textContent=isLibrary?(matches().find(a=>a[1]===path)?.[0]||nav.find(a=>a[0]===highlight)?.[2]):active?instruments[active][0]:nav.find(a=>a[0]===highlight)?.[2]||'Simulator'
  document.title=$('where').textContent+' · MicroMotion'
  $page.hidden=!!active;$('tools').hidden=!active
  for(let [k,f] of frames){f.hidden=k!==active;send(k,'active',k===active)}
  $page.innerHTML='<div class="shimmer listload" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i></div>'
  try{
+  if(isLibrary){cleanup=catalog({root:$page,icon,save,go,toast,download})||(()=>{});return}
+  const query=new URLSearchParams(location.search)
+  if(active==='Lab3D'&&Object.hasOwn(families,query.get('family'))){
+   const family=query.get('family')
+   setFamily(family)
+   const settings={family,mode:query.get('mode')}
+   for(const [key,value] of query)if(['field','frequency','viscosity','pitch','radius','flow','amplitude'].includes(key)&&Number.isFinite(+value))settings[key]=+value
+   pending={name:'Lab3D',data:{kind:'sharedControls',settings}}
+  }
   if(active){await openTool(active);return}
 
-  if(path==='/simulator'){studio();return}
+  if(path==='/simulator'){
+   for(const [k,v] of query)if(Object.hasOwn(fields,k)&&+v>=fields[k][1]&&+v<=fields[k][2])params[k]=+v
+   studio();return
+  }
   if(['/experiments','/notebook','/compare','/datasets'].includes(path))await sync();if(version!==v)return
   switch(path){
    case '/tools':directory();break;
@@ -239,7 +253,7 @@ document.addEventListener('click',e=>{
 
 $('find').onclick=()=>{
  dialog('Find tools and trials','<input id="quick" type="search" placeholder="Search tools, families, faults and saved trials" aria-label="Search the workbench"><div class="searchlist" id="matches"></div>')
- const entries=[[ChartSpline,'Bench overlay',()=>go('/tools/Workbench?view=overlay')],[Waves,'Pneumatic sequencer',()=>go('/tools/Workbench?view=actuator')],[Play,'Guided tour',()=>go('/tools/Workbench?view=tour')],...nav.filter(a=>a[1]).map(([url,i,n])=>[i,n,()=>go(url)]),...Object.entries(instruments).filter(([k])=>!nav.some(t=>t[0]==='/tools/'+k)).map(([k,[n,d,i]])=>[i,n,()=>go('/tools/'+k)]),...Object.entries(families).map(([k,n])=>[Orbit,'Robot · '+n,()=>loadFamily(k)]),...Object.entries(faults).map(([k,n])=>[Activity,'Fault · '+n,()=>{if(['friction','spasm'].includes(k))setFamily('capsule');transfer('Lab3D',{kind:'fault',key:k})}]),...records.map(r=>[BookMarked,'Trial · '+r.title,()=>showRecord(r.id)])]
+ const entries=[[ChartSpline,'Bench overlay',()=>go('/tools/Workbench?view=overlay')],[Waves,'Pneumatic sequencer',()=>go('/tools/Workbench?view=actuator')],[Play,'Guided tour',()=>go('/tools/Workbench?view=tour')],...matches().map(([n,url])=>[Component,n,()=>go(url)]),...nav.filter(a=>a[1]).map(([url,i,n])=>[i,n,()=>go(url)]),...Object.entries(instruments).filter(([k])=>!nav.some(t=>t[0]==='/tools/'+k)).map(([k,[n,d,i]])=>[i,n,()=>go('/tools/'+k)]),...Object.entries(families).map(([k,n])=>[Orbit,'Robot · '+n,()=>loadFamily(k)]),...Object.entries(faults).map(([k,n])=>[Activity,'Fault · '+n,()=>{if(['friction','spasm'].includes(k))setFamily('capsule');transfer('Lab3D',{kind:'fault',key:k})}]),...records.map(r=>[BookMarked,'Trial · '+r.title,()=>showRecord(r.id)])]
  $('quick').oninput=()=>{
   $('matches').replaceChildren()
   for(let [i,n,action] of entries.filter(a=>a[1].toLowerCase().includes($('quick').value.toLowerCase()))){
@@ -264,7 +278,7 @@ document.addEventListener('keydown',e=>{
  if(free&&active==='Workbench'&&(['F','f'].includes(e.key)||touring&&['Escape','ArrowRight','ArrowLeft'].includes(e.key))){
   e.preventDefault();tourKey(e.key);return
  }
- if(free&&!demo&&location.pathname==='/'&&e.key.toLowerCase()==='f'){go('/tools/Workbench?view=tour');return}
+ if(free&&!demo&&['/','/workbench'].includes(location.pathname)&&e.key.toLowerCase()==='f'){go('/tools/Workbench?view=tour');return}
  if(!e.repeat&&!modal.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&(e.key.toLowerCase()==='f'||demo&&e.key==='Escape'))present();if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();$('find').click()}})
 $('guide').onclick=()=>dialog('Using MicroMotion','<p>Press F in the workbench or in Experiment studio for the 90-second tour. Use the arrow keys to step and Escape to exit. In other instruments F switches presentation mode. Use the sun icon for light mode. Start with a simulated trial in 3D lab. Send virtual measurements to Video tracker, then to Data bench or Fault injection.</p><h3>Simulation</h3><p>Change the magnetic drive and geometry in Simulator. Use Parameter sweep to test 1,620 drive combinations and Design search to explore geometry with uncertain field strength, flow and viscosity. Save two runs to compare their frequency responses.</p><h3>Working with data</h3><p>Use Datasets for trajectories and Motion lab for fault tests. All tools includes the video tracker and original experiments. Videos are processed locally. Sign in to keep records across devices. Guest records stay in this browser profile, separate from signed-in records. Export them before clearing browser storage or using a shared device. Unsaved controls and tool states reset on reload.</p><h3>Scope</h3><p>Educational models and published data for prototype planning. These tools have no clinical or device validation. Press Ctrl or ⌘ + K to find a tool.</p><div class="actions">'+link('/tools',Layers,'All tools')+link('/notebook',NotebookPen,'Trial vault')+'</div>')
 function network(){
@@ -347,16 +361,18 @@ async function sweepLab(v){
 }
 async function showRecord(id){
  const r=await api('records/'+id),p=r.payload
- const restoreRun=['run','sweep','study','design'].includes(r.kind)||r.kind==='snapshot'&&Object.hasOwn(instruments,p.module)
+ const bench=r.kind==='snapshot'&&['ComponentBench','SolverBench','ParticleBench'].includes(p.module)
+ const restoreRun=bench||['run','sweep','study','design'].includes(r.kind)||r.kind==='snapshot'&&Object.hasOwn(instruments,p.module)
  let details=r.kind==='note'?(p.linked&&records.find(a=>a.id===p.linked)?btn('linked',BookMarked,'Open linked record'):''):r.kind==='paper'?'<a href="'+esc(core.safePaperUrl(p.url)||'#')+'" target="_blank" rel="noopener">Europe PMC record</a>':r.kind==='dataset'?'<p>'+p.samples.length+' samples · '+fmt(p.samples.at(-1)[0]-p.samples[0][0],2)+' s</p>'+btn('track',Activity,'View trajectory'):'<pre>'+esc(JSON.stringify(r.kind==='snapshot'?{instrument:p.module,source:p.state?.source,scope:p.state?.scope,settings:p.state?.settings,results:p.state?.results}:r.kind==='design'?{options:p.options,feasible:p.feasible,proposed:p.suggested}:r.kind==='run'?{settings:p.settings,metrics:p.metrics}:r.kind==='sweep'?{settings:p.settings,best:p.best}:r.kind==='study'?{settings:p.settings,rates:p.rates}:p,null,2))+'</pre>'
  dialog(r.title,'<small>'+esc(r.kind)+' · '+when(r.created)+'</small><p class="long" style="white-space:pre-wrap;margin:12px 0">'+esc(r.notes)+'</p>'+details+'<div class="actions">'+(restoreRun?btn('restore',RotateCcw,'Reopen','primary'):'')+(r.kind==='snapshot'?btn('shareCfg',Bookmark,'Share settings'):'')+btn('edit',PenLine,'Edit')+btn('json',Download,'JSON')+btn('outCSV',Table2,'CSV')+btn('outMD',FileText,'Markdown')+btn('outPDF',FileText,'Print / PDF')+bare('remove',Trash2,'Delete record')+'</div>')
  if($('shareCfg'))$('shareCfg').onclick=async()=>{
-  const url=location.origin+'/tools/'+p.module+await share(p)
+  const url=location.origin+(bench?benchLink(p.state.settings):'/tools/'+p.module+await share(p))
   dialog('Share settings','<p>This link opens the instrument with compatible controls. Trial data, files and notes stay out of the link. Use JSON for a full record.</p><input class="wide" readonly id="shareUrl" aria-label="Settings URL">'+btn('copyCfg',Bookmark,'Copy link'))
   $('shareUrl').value=url;$('shareUrl').select()
   $('copyCfg').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('Link copied')}catch{$('shareUrl').select();toast('Select and copy the URL')}}
  }
  if($('restore'))$('restore').onclick=()=>{
+  if(bench)return go(benchLink(p.state.settings))
   if(r.kind==='snapshot'){restore={module:p.module,state:p.state};go('/tools/'+p.module)}
   else if(r.kind==='design'){params={...p.settings};designSettings={...p.options};go('/design')}
   else if(r.kind==='study'){testConfig={...p.settings};go('/motion')}
@@ -555,7 +571,7 @@ window.addEventListener('message',e=>{
   if(!Array.isArray(rows)||rows.length<3||rows.length>20000||!rows.every((r,i)=>Array.isArray(r)&&r.length===2&&r.every(Number.isFinite)&&(!i||r[0]>rows[i-1][0])))return toast('At least three increasing time samples are required.')
   transfer('Workbench',{kind:'importPositions',label:active+' · '+(a.synthetic?'synthetic':'imported')+' positions',data:{t:rows.map(r=>r[0]-rows[0][0]),x:rows.map(r=>r[1]/1000)}})
  }
- if(a.kind==='pressF'){if(location.pathname==='/'&&!demo)go('/tools/Workbench?view=tour');else present()}
+ if(a.kind==='pressF'){if(location.pathname==='/workbench'&&!demo)go('/tools/Workbench?view=tour');else present()}
  if(a.kind==='palette')$('find').click()
  if(a.kind==='loadFamily'&&Object.hasOwn(families,a.family))loadFamily(a.family)
  if(a.kind==='navigate'&&Object.hasOwn(instruments,a.tool))go('/tools/'+a.tool)

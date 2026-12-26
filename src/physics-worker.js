@@ -338,10 +338,20 @@ export async function initialize(){
 }
 if(typeof self!=='undefined'&&typeof self.postMessage==='function'&&typeof document==='undefined'){
  const startup=initialize()
+ let mj
  startup.then(engine=>self.postMessage({type:'ready',engine:engine.wasm?'Rapier3D':'CPU fallback'}))
  self.onmessage=async({data})=>{
   try{
-   const engine=await startup,frame=engine.handle(data)
+   const engine=await startup
+   if(data.type==='benchmark'){
+    if(!engine.wasm)throw Error('Rapier WASM unavailable in this browser.')
+    const {benchmark}=await import('./benchmark.js')
+    const lib=await import('/mujoco.js')
+    mj??=lib.default()
+    self.postMessage({type:'comparison',result:benchmark(await mj,RAPIER,data.values,data.hz)})
+    return
+   }
+   const frame=engine.handle(data)
    if(frame)self.postMessage(frame,frame.b?[frame.a.series.buffer,frame.b.series.buffer]:[frame.a.series.buffer])
   }catch(e){self.postMessage({type:'error',message:e.message})}
  }

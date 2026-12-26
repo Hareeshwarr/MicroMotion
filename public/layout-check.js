@@ -71,7 +71,7 @@ async function run(){
  let passed=0
  try{
   const previous=host.contentDocument
-  host.src='/?layout-check=1&theme='+theme
+  host.src='/workbench?layout-check=1&theme='+theme
   await until(()=>host.contentDocument!==previous,12000)
   await until(()=>host.contentDocument?.querySelector('#tools iframe')?.contentDocument?.querySelector('#play:enabled'),18000)
   for(let i=0;i<rows.length;i++){

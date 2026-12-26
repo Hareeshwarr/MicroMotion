@@ -83,6 +83,11 @@ async function api(req,env,url){
  return json({error:'Unknown API endpoint'},404)
 }
 import {heads} from './generated.js'
+function decode(content){
+ const raw=atob(content),out=new Uint8Array(raw.length)
+ for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i)
+ return out
+}
 export default {async fetch(req,env){
  const url=new URL(req.url),path=url.pathname;
  if(path==='/tools/')return Response.redirect(new URL('/tools',req.url).href,308)
@@ -98,5 +103,5 @@ export default {async fetch(req,env){
   extra['Content-Security-Policy-Report-Only']="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://www.ebi.ac.uk https://europepmc.org blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'"
   if(heads[path])content=content.replace(/<head>.*?(?=<link rel="stylesheet")/s,()=>'<head>'+heads[path])
  }
- return new Response(['font/woff2','image/png','image/webp'].includes(type)?Uint8Array.from(atob(content),c=>c.charCodeAt(0)):content,{headers:{...extra,'Content-Type':type,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cache-Control':'no-cache'}})
+ return new Response(['font/woff2','image/png','image/webp','application/wasm'].includes(type)?decode(content):content,{headers:{...extra,'Content-Type':type,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cache-Control':'no-cache'}})
 }}

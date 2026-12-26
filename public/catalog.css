@@ -1,0 +1,140 @@
+/* The library shares the lab's optical surfaces and fixed-width scales. */
+#page:has(.catalog12){padding:clamp(20px,2.7vw,48px);max-width:1780px;margin:auto}
+.catalog12{font:400 14px/1.5 var(--font-ui);color:var(--g2);min-width:0}
+.catalog12 *{min-width:0}
+.catalog12 :is(.title12,.filters12,.line12,.caption12,.index12,.back,.jump12,.actions12,.refs12 a,.rigs12,.filters12 nav,.search12){display:flex;align-items:center;gap:12px}
+.catalog12 :is(.title12,.line12,.filters12,.caption12,.index12,.refs12 a){justify-content:space-between}
+.catalog12 :is(.line12,.title12,.actions12,.filters12,.rigs12){flex-wrap:wrap}
+.catalog12 h1,.catalog12 h2,.catalog12 strong{color:var(--g1);font-weight:550;margin:0}
+.catalog12 h1{font-size:clamp(25px,2.16vw,35px);letter-spacing:-.04em;line-height:1.23}
+.catalog12 h2{font-size:16px;letter-spacing:-.025em}
+.catalog12 a{color:inherit;text-decoration:none}
+.catalog12 a:hover{color:var(--g1);text-decoration:none}
+.catalog12 .back{font-size:13px;gap:6px;margin-bottom:15px;width:fit-content;color:var(--g3)}
+.catalog12 .jump12{gap:8px;color:var(--g2);font-size:13px;font-weight:500}
+.catalog12 .jump12:hover{color:var(--g1)}
+.catalog12 .filters12{margin:21px 0 22px;border-bottom:1px solid var(--border)}
+.catalog12 .filters12 nav,.catalog12 .rigs12{gap:24px}
+.catalog12 .rigs12{border-bottom:1px solid var(--border);margin:20px 0}
+.catalog12 :is(.filters12 nav,.rigs12)>a{font-size:13px;position:relative;line-height:48px;font-weight:500;color:var(--g3)}
+.catalog12 :is(.filters12,.rigs12) a:is(:hover,[aria-current]){color:var(--g1)}
+.catalog12 :is(.filters12 nav,.rigs12)>a[aria-current]:after{content:'';height:2px;background:var(--g1);position:absolute;bottom:-1px;left:0;right:0}
+.catalog12 .actions12{gap:8px}
+.catalog12 .filters12 .actions12{gap:2px;color:var(--g3)}
+.catalog12 .filters12 .actions12>a{border-radius:5px;padding:8px;display:flex}
+.catalog12 .filters12 .actions12>a[aria-current]{background:var(--raised)}
+.catalog12 .vis12{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.catalog12 .search12{gap:7px;color:var(--g3);margin-right:12px}
+html body #page .catalog12 #filter12{width:156px;min-height:35px;font-size:13px;background:none;box-shadow:none;border:none;padding:0}
+.catalog12 #filter12::placeholder{color:var(--g3)}
+.catalog12 .tiles12{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.catalog12 .specimen,.catalog12 .panel12,.catalog12 .figure12{display:block;position:relative;background:var(--surface);border:1px solid var(--border);border-radius:11px}
+.catalog12 .specimen{overflow:hidden;padding:16px 18px 18px;transition:border-color .16s}
+.catalog12 .specimen:hover,.catalog12 a.figure12:hover{border-color:var(--g4)}
+.catalog12 .index12,.catalog12 .note12,.catalog12 .foot12{font:400 11px/1.4 var(--font-mono);color:var(--g3)}
+.catalog12 .index12{text-transform:uppercase;letter-spacing:.06em}
+.catalog12 .index12 span{letter-spacing:0;text-transform:none}
+.catalog12 .visual{position:relative;aspect-ratio:840/456;margin:4px 0 9px;filter:grayscale(1);transition:transform .24s ease-out}
+.catalog12 .specimen:hover .visual{transform:scale(1.04)}
+.catalog12 .visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.catalog12 .casePic{position:absolute;left:9%;top:17%;width:82%;aspect-ratio:9/4;transform:rotate(-17deg)}
+.catalog12 .caption12{gap:6px}
+.catalog12 .caption12 strong{font-size:clamp(15px,1.23vw,19px);letter-spacing:-.03em}
+.catalog12 .caption12 small,.catalog12 .parts12 span{display:block;font-size:13px;color:var(--g3);margin-top:2px}
+.catalog12 .caption12 svg,.catalog12 .rows12 svg,.catalog12 .parts12 svg{color:var(--g3);flex-shrink:0}
+.catalog12 .specimen:hover svg,.catalog12 .rows12 a:hover svg{color:var(--g1)}
+.catalog12 .foot12{margin:24px 0 4px;font-family:var(--font-ui);font-size:12px}
+.catalog12 .rows12 a,.catalog12 .parts12 a{display:grid;align-items:center;gap:14px;grid-template-columns:95px 1.2fr 1fr 1fr 16px;padding:9px 16px;border-bottom:1px solid var(--border);color:var(--g3);font-size:13px}
+.catalog12 .rows12 .visual{margin:0;width:100%}
+.catalog12 .rows12,.catalog12 .parts12{border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.catalog12 :is(.rows12,.parts12) a:last-child{border-bottom:0}
+.catalog12 :is(.rows12,.parts12) strong{font-size:15px}
+.catalog12 :is(.rows12,.parts12) a:hover{background:var(--hover)}
+.catalog12 .parts12 a{grid-template-columns:22px 1fr auto 16px;padding-block:14px}
+.catalog12 .parts12 [aria-current]{background:var(--surface)}
+.catalog12 .parts12 small{font:12px var(--font-mono)}
+.catalog12 .bench12{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(310px,1fr);gap:20px;margin-top:24px;align-items:start}
+.catalog12 .bench12>div{display:grid;gap:16px}
+.catalog12 .figure12,.catalog12 .panel12{padding:20px}
+.catalog12 .figure12 .visual{max-width:560px;margin:0 auto}
+.catalog12 .actions12 :is(a,button),.catalog12 .line12 button,.catalog12 .line12 select,.catalog12 .line12 label{display:inline-flex;align-items:center;gap:8px;font:500 13px var(--font-ui);min-height:36px;border-radius:6px}
+.catalog12 .line12 select{margin:0;padding:5px 26px 5px 9px}
+.catalog12 .actions12 .primary{padding:8px 15px}
+.catalog12 .line12 button{padding:7px 10px}
+.catalog12 .line12,.catalog12 .panel12 p,.catalog12 .model12 p{color:var(--g3);font-size:13px;line-height:1.6}
+.catalog12 .model12 p{color:var(--g2);max-width:75ch}
+.catalog12 .panel12 p{margin:8px 0}
+.catalog12 .model12{border-top:1px solid var(--border);padding-top:14px}
+.catalog12 summary{cursor:pointer;font-weight:500}
+.catalog12 .refs12 a,.catalog12 #scores12 .line12{padding:14px 4px;border-bottom:1px solid var(--border);font-size:14px}
+.catalog12 .refs12 a:hover{background:var(--surface)}
+.catalog12 output{font:500 14px var(--font-mono);color:var(--g1)}
+.catalog12 #controls12{margin:12px 0 0}
+.catalog12 #controls12 label{display:grid;grid-template-columns:1fr auto;border-top:1px solid var(--border);font-size:13px;padding:14px 0 9px;align-items:center;gap:9px}
+html body #page #controls12 input{appearance:none;grid-column:1/-1;margin:0;background:transparent;width:100%;height:22px;cursor:pointer}
+#controls12 input::-webkit-slider-runnable-track{height:2px;background:var(--edge)}
+#controls12 input::-moz-range-track{height:2px;background:var(--edge)}
+html body #page #controls12 input::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;margin-top:-5px;background:var(--g1);border:0}
+.catalog12 .plot12{margin:16px 0;min-height:90px;aspect-ratio:580/215}
+.catalog12 .plot12 svg{display:block;width:100%;overflow:visible;fill:var(--g1)}
+.catalog12 .plot12 text{font:11px var(--font-mono);fill:var(--g3)}
+.catalog12 .plot12 :is(.gridline,.series,.cursor){fill:none;vector-effect:non-scaling-stroke}
+.catalog12 .plot12 .gridline{stroke:var(--border)}
+.catalog12 .cursor{stroke:var(--g3);stroke-dasharray:3 3}
+.catalog12 .series{stroke:currentColor;stroke-width:1.65}
+.catalog12 .s0{color:var(--trace)}
+.catalog12 .s1{color:var(--g1);stroke-dasharray:6 5}
+.catalog12 .s2{color:var(--g3);stroke-dasharray:1.5 5}
+.catalog12 .s3{color:var(--series-2)}
+.catalog12 #legend12,.catalog12 #delta12,.catalog12 #status12{font:12px/1.6 var(--font-mono);margin-block:10px;display:flex;flex-wrap:wrap;gap:12px}
+.catalog12 #delta12:empty{display:none}
+.catalog12 .sw12:before{content:'';display:inline-block;width:18px;margin:0 5px 3px 0;border-top:2px solid}
+.catalog12 .sw12.s1:before{border-top-style:dashed}
+.catalog12 .sw12.s2:before{border-top-style:dotted}
+@media(min-width:1760px){.catalog12 .tiles12{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1110px){.catalog12 .tiles12{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.catalog12 .bench12{grid-template-columns:minmax(0,1fr);gap:16px}
+.catalog12 .bench12>div{display:contents}
+.catalog12 .figure12{order:0}.catalog12 .parts12{order:1}.catalog12 .panel12:has(#controls12){order:2}
+.catalog12 .panel12:has(.plot12){order:3}.catalog12 #scores12{order:4}.catalog12 .model12{order:5}.catalog12 .refs12{order:6}
+.catalog12 .figure12 .visual{max-width:300px}
+.catalog12 .rows12 a{grid-template-columns:80px 1fr auto 16px}
+.catalog12 .rows12 a span:nth-of-type(1){display:none}}
+@media(max-width:650px){
+ #page:has(.catalog12){padding:19px 14px 30px}
+ .catalog12 .title12{gap:14px}.catalog12 .jump12{font-size:12px}
+ .catalog12 .tiles12{gap:10px}
+ .catalog12 .specimen{padding:11px 10px 13px}
+ .catalog12 .specimen .index12{font-size:10px}
+ .catalog12 .specimen .index12 span{font-size:0}
+ .catalog12 .specimen .visual{margin:12px 0 10px}
+ .catalog12 .specimen .caption12 svg{position:absolute;right:10px;top:10px;width:15px}
+ .catalog12 .caption12 strong{font-size:14px;line-height:1.2;display:block}
+ .catalog12 .caption12 small{font-size:11px;line-height:1.25;margin-top:5px}
+ .catalog12 .filters12{margin:10px 0 14px;gap:0}
+ .catalog12 .filters12 nav{gap:17px}
+ .catalog12 .filters12 nav a{font-size:12px}
+ .catalog12 .filters12 .actions12{display:contents}
+ .catalog12 .filters12 nav{margin-right:auto}
+ .catalog12 .search12{order:-1;flex:1 0 100%;margin:3px 0 0;border-bottom:1px solid var(--border)}
+ html body #page .catalog12 #filter12{width:100%;font-size:16px;min-height:44px}
+ .catalog12 .rows12 a{grid-template-columns:56px 1fr 16px;padding:9px;gap:10px}
+ .catalog12 .rows12 a span:nth-of-type(2){display:none}
+ .catalog12 .panel12,.catalog12 .figure12{padding:14px}
+ .catalog12 .parts12 a{gap:7px;padding-inline:10px;grid-template-columns:18px 1fr auto 12px}
+ .catalog12 .parts12 output{font-size:12px}
+ .catalog12 .parts12 strong,.catalog12 .parts12 span{font-size:13px}
+ .catalog12 .rigs12{gap:8px;justify-content:space-between}
+ .catalog12 .rigs12 a{font-size:11px;line-height:1.4;padding:12px 0;flex:1;text-align:center}
+ .catalog12 .actions12 :is(button,a.primary),.catalog12 .line12 :is(button,select){min-height:44px}
+ .catalog12 #controls12 label{padding-top:12px}
+ html body #page #controls12 input{height:32px}
+ .catalog12 .plot12 text{font-size:16px}
+ .catalog12 .plot12{margin:22px 5px 20px 8px}
+ .catalog12 .line12{gap:7px}
+}
+@media(max-width:359px){.catalog12 .tiles12{grid-template-columns:1fr}.catalog12 .filters12 nav{gap:12px}.catalog12 .jump12{font-size:11px}.catalog12 h1{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.catalog12 .visual{transition:none}.catalog12 .specimen:hover .visual{transform:none}}
+.catalog12 #cloud12{display:block;width:100%;height:auto;margin:10px auto 18px;background:var(--bg);border:1px solid var(--border);border-radius:6px}
+.catalog12 #frame12{flex:1;min-width:60px}
+.catalog12 #seed12{width:145px}
