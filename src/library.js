@@ -1,4 +1,4 @@
-import {solve,defaults} from '../model.js'
+import {coefficients,defaults} from '../model.js'
 // Inputs and output dimensions are specified in display units. Each two-part
 // device shares a set of parameters but exposes two different response curves.
 const pi=Math.PI,vis=['Viscosity','mPa·s',.5,20,.1,2.5],freq=['Drive frequency','Hz',0,80,1,18],field=['Field strength','mT',0,20,.1,6]
@@ -15,7 +15,9 @@ export const robots=[
  inputs:[freq,field,vis,['Helix pitch','µm',9,20,.5,13],['Helix radius','µm',1.5,5,.1,3]],
  parts:[part('propeller','Helical propeller',0,'Swim speed','µm/s','Sweep drive frequency to find the point where the helix falls out of sync.'),part('rotor','Magnetic rotor',1,'Step-out','Hz','Test how much field is required to maintain synchronous rotation.')],
  model:'Axial resistive force theory with four turns, a fixed magnetic moment and no background flow. Wall effects and Brownian rotation are omitted.',
- solve:([frequency,field,viscosity,pitch,radius])=>{const q=solve({...defaults,frequency,field,viscosity,pitch,radius,flow:0}).metrics;return [q.speed,q.stepout]},
+ solve:([frequency,field,viscosity,pitch,radius])=>{const {advance,stepout}=coefficients({...defaults,field,viscosity,pitch,radius})
+  const rate=frequency<=stepout?frequency:stepout**2/(frequency+Math.sqrt(frequency**2-stepout**2))
+  return [advance*rate,stepout]},
  config:([frequency,field,viscosity,pitch,radius])=>({frequency,field,viscosity,pitch,radius,flow:0})},
  {id:'capsule',name:'Vibro-impact capsule',family:'capsule',size:'26 mm',drive:'Linear actuator',scale:'Milli',
  inputs:[['Moving mass','g',.5,5,.1,2],['Spring rate','N/m',10,100,1,46],['Damping ratio','',.02,1,.01,.12],['Drive frequency','Hz',0,100,1,22],['Force','mN',1,25,1,12]],

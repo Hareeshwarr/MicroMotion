@@ -1,5 +1,19 @@
 # MicroMotion • Prototype workbench
 
+## Robot engineering
+
+1. Open /builder and select the helical swimmer. Isolate a part, explode the assembly, and change helix pitch. Save a design. Meshes are illustrative, assembled, and unchecked for fabrication. Use the unit suffix in STL filenames. GLB uses metres. Design JSON can be imported back into the builder.
+2. Select Map. Change drive frequency and field strength together, then pick a point by tapping or using arrow keys. Maximum selects the largest sampled prediction. Export the entire surface or a randomised bench run sheet. Keep fixed settings unchanged, fill y with measurements in the indicated unit and use Open calibration to set up a fit.
+3. Optimise the design under specified bounds and assumed input variation. Compare the prediction and required change for two candidates. Search is finite, with no guarantee of a global optimum. Save an interesting result.
+4. Use Calibration to test an unknown input against a separate group of observations. The default data are synthetic. Inspect residuals and held-out errors before accepting a fit. Reattach private measurement CSVs after reopening. No automatic hardware control.
+5. Compare designs in Design history. Set A to the earlier design and B to the candidate. Bars split the change in predicted output between parameters, averaged over every switch order. Save the comparison or export its two curves. Only designs for the selected robot appear.
+
+Offline installation uses Python 3. Run Start.py from the extracted folder. Saved guest records belong to that browser and origin. Signed-in records are separate.
+
+## Motion forecast
+
+Open /forecast and change the prediction horizon from 40 to 1,000 ms. Compare the average endpoint error across 20 held-out files. Inspect a large error using the Largest ridge error button. The current window, track and unweighted mean errors have different interpretations. Windows overlap, motion is confined and generalisation to another instrument remains unknown. Export one row per forecast origin for independent checks.
+
 ## Robot and component library
 
 The home page now opens the Robot library. The full 3D workbench remains available at /workbench. Model illustrations are concepts and fixed in size. Changing a control updates the numerical outputs.

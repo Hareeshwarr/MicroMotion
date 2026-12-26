@@ -10,7 +10,8 @@ async function compile(target,file,extra={}){
  const r=await build({entryPoints:[file],bundle:true,format:'esm',target:'es2022',minify:true,write:false,...extra})
  routes[target]=[r.outputFiles[0].text,'text/javascript;charset=utf-8']
 }
-await compile('/app.js','src/app.js',{external:['/offline.js']})
+await compile('/app.js','src/app.js',{external:['/offline.js','/assembly.js']})
+await compile('/assembly.js','src/assembly.js')
 await compile('/offline.js','src/offline.js')
 await compile('/lab.js','src/lab.js',{format:'iife',alias:{three:'three'}})
 await compile('/physics.js','src/physics-worker.js',{format:'iife',external:['/mujoco.js']})

@@ -24,7 +24,7 @@ export const SHARE_MAX_ENCODED_CHARS = 64 * 1024;    // fragment length cap befo
 export const MAX_BUNDLE_BYTES = 1024 * 1024;         // metadata bundle cap (Pass 2 §3.2)
 
 export const MODULES = ["Live", "Capsule", "Swarm", "Nano", "Tracker", "Bench", "Design", "Jig", "Challenge",
-  "Study", "Data", "Feed", "Research", "Archive", "Logger", "Actuator", "Stiffness", "Runbook", "Atlas", "Lab3D", "Workbench", "ComponentBench", "SolverBench", "ParticleBench"];
+  "Study", "Data", "Feed", "Research", "Archive", "Logger", "Actuator", "Stiffness", "Runbook", "Atlas", "Lab3D", "Workbench", "ForecastBench", "DesignBench", "ComponentBench", "SolverBench", "ParticleBench"];
 export const FAMILIES = ["helical", "capsule", "swarm", "janus", "bubble", "acoustic", "gripper", "cilia", "shape-memory"];
 
 /* ------------------------------------------------------------------ units -> SI */
@@ -344,7 +344,7 @@ function createVault(db, options) {
     const offset = filter.offset || 0;
     const limit = filter.limit || 200;
     return rows.slice(offset, offset + limit).map((b) => ({
-      trialId: b.trialId, module: b.module, title: b.title, notes: b.notes.slice(0,350), createdAt: b.createdAt, configHash: b.configHash,
+      trialId: b.trialId, module: b.module, bench: ['DesignBench','ComponentBench'].includes(b.module)?b.state?.settings:null, title: b.title, notes: b.notes.slice(0,350), createdAt: b.createdAt, configHash: b.configHash,
       experimentId: b.experimentId, revision: b.lineage.revision, parentTrialId: b.lineage.parentTrialId,
       dataKind: b.provenance.dataKind, reopenFidelity: b.reopenFidelity
     }));

@@ -3,8 +3,8 @@ let connection
 const get=()=>connection??=openVault()
 const idPattern=/^[0-9A-HJKMNP-TV-Z]{26}$/
 // Only public controls go into URL fragments. Files, labels, free text and captured values stay private.
-const names=new Set(('particle input0 input1 input2 input3 input4 base0 base1 base2 base3 base4 component axis rig hz family seed blocks drive wall measure off frequency amplitude pressure phase viscosity stiffness friction wave damping duty field flow mode gain size rate duration speed noise radius temp density mass length pitch turns step frames fps scale zoom resolution trials count repeats interval threshold decay freq cap volume lag torque kPa driveHz minHz maxHz stepHz view tab model channel coupling tol axis power').split(' '))
-const selection=values=>Object.fromEntries(Object.entries(values||{}).filter(([k,v])=>(names.has(k)||/^(sl-(f|muf|mub|f0|gain|delay|noise)|ac-(n|peak|cap|speed|lag|lag-on|duty|period)|tg-(friction|noise|ood)|l3-(time|cut|cut-on)|fs-(track|axis)|cb-align|cmap|fault|punit|source)$/.test(k))&&(typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=1e10||typeof v==='string'&&/^[A-Za-z0-9 .,µ°_+/-]{1,64}$/.test(v))))
+const names=new Set(('track steps window stage robot particle input0 input1 input2 input3 input4 base0 base1 base2 base3 base4 component axis rig hz family seed blocks drive wall measure off frequency amplitude pressure phase viscosity stiffness friction wave damping duty field flow mode gain size rate duration speed noise radius temp density mass length pitch turns step frames fps scale zoom resolution trials count repeats interval threshold decay freq cap volume lag torque kPa driveHz minHz maxHz stepHz view tab model channel coupling tol axis power').split(' '))
+const selection=values=>Object.fromEntries(Object.entries(values||{}).filter(([k,v])=>(names.has(k)||/^(opt|v[A-Z]|map|rev)[a-zA-Z0-9]*$/.test(k)||/^(sl-(f|muf|mub|f0|gain|delay|noise)|ac-(n|peak|cap|speed|lag|lag-on|duty|period)|tg-(friction|noise|ood)|l3-(time|cut|cut-on)|fs-(track|axis)|cb-align|cmap|fault|punit|source)$/.test(k))&&(typeof v==='boolean'||typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=1e10||typeof v==='string'&&/^[A-Za-z0-9 .,µ°_+/-]{1,64}$/.test(v))))
 export function config(p){
  const settings=p.state.settings||{}
  return {schema:CONFIG_SCHEMA,module:p.module,parameters:selection(settings.params||settings)}
@@ -22,7 +22,7 @@ export async function vaultRecords(path,data,method){
  const vault=await get()
  if(!id&&!data){
   const items=await vault.listTrials({limit:1e6})
-  return items.map(r=>({id:r.trialId,kind:'snapshot',title:r.title,notes:r.notes||'',created:r.createdAt}))
+  return items.map(r=>({id:r.trialId,kind:'snapshot',bench:r.bench,title:r.title,notes:r.notes||'',created:r.createdAt}))
  }
  if(method==='DELETE'){await vault.deleteTrial(id);return {ok:true}}
  if(!id){

@@ -1,4 +1,5 @@
 import '../public/bridge.js'
+import {studioPage,stages} from './studio.js'
 import {catalog,matches,benchLink} from './catalog.js'
 import {share,readShare} from './trials.js'
 import {families,faults} from './home.js'
@@ -7,7 +8,7 @@ import {UserRound,LogIn,LogOut,Sun,Moon,LayoutDashboard,ClipboardCheck,AudioLine
 import {initial,limits} from '../design.js'
 import {guestDB} from './guest.js'
 import {PanelLeft,Box,ChartNoAxesCombined,SlidersHorizontal,Scale,FolderOpen,NotebookPen,Database,BookOpen,Grid2X2,Search,CircleHelp,Save,Play,Pause,RotateCcw,Maximize,Minimize,Waves,Plus,Minus,Focus,Activity,Magnet,Gauge,Wind,Axis3d,CircleDot,Download,Trash2,FileText,X,Bookmark,Upload,ScanLine,Network,FlaskConical,Orbit,Layers,Microscope,Settings2,Clock3,Workflow,Component,Video,Landmark,PenLine,ChartSpline,RefreshCw,ArrowDownToLine,Check,Info,Camera,Table2,BookMarked,Expand,ChevronDown,ChartScatter,Waypoints,Cuboid,Library,Book,Move3D} from 'lucide'
-import {viewport} from './view.js'
+import {forecastPage} from './forecast.js'
 import {defaults,fields,solve} from '../model.js'
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[<>&"']/g,m=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'})[m]),fmt=(v,n=1)=>Number(v).toFixed(n),num=(v)=>Number(v.toFixed(3)),pct=x=>fmt(100*x)+'%',when=d=>new Date(d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})
 function icon(i,size=18){return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">'+i[2].map(([t,props])=>'<'+t+' '+Object.entries(props).map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('')+'</svg>'}
@@ -51,7 +52,7 @@ const instruments={
  Research:['Research guide','Explore research groups, open tools and primary sources.',Library],
  Archive:['Navigation archive','Review the original fixed-channel benchmark.',Landmark]
 }
-const nav=[['Workspace'],['/',LayoutDashboard,'Robot library'],['/components',Component,'Component tests'],['/transport',Orbit,'Nano transport'],['/physics',Scale,'Solver comparison'],['/workbench',Box,'3D workbench'],['/tools/Workbench',ChartSpline,'Experiment studio'],['/tools/Atlas',Orbit,'Robot atlas'],['/notebook',NotebookPen,'Trial vault'],
+const nav=[['Workspace'],['/',LayoutDashboard,'Robot library'],['/builder',Cuboid,'Robot builder'],['/map',Grid2X2,'Response map'],['/optimize',Waypoints,'Inverse design'],['/validate',ChartScatter,'Calibration'],['/revisions',Layers,'Design history'],['/components',Component,'Component tests'],['/forecast',ChartSpline,'Motion forecast'],['/transport',Orbit,'Nano transport'],['/physics',Scale,'Solver comparison'],['/workbench',Box,'3D workbench'],['/tools/Workbench',ChartSpline,'Experiment studio'],['/tools/Atlas',Orbit,'Robot atlas'],['/notebook',NotebookPen,'Trial vault'],
  ['Bench'],['/tools/Tracker',ScanLine,'Video tracker'],['/tools/Logger',AudioLines,'Bench logger'],['/tools/Bench',ChartSpline,'Data bench'],['/tools/Actuator',Waves,'Sequencer'],['/tools/Design',Table2,'Experiment planner'],['/tools/Challenge',Activity,'Fault injection'],['/tools/Runbook',ClipboardCheck,'Runbook'],
  ['Simulation'],['/simulator',Magnet,'Helical swimmer'],['/tools/Capsule',Component,'Capsule dynamics'],['/sweep',Grid2X2,'Parameter sweep'],['/design',Component,'Design search'],['/experiments',FolderOpen,'Experiments'],['/compare',Scale,'Compare'],
  ['Research'],['/motion',Activity,'Motion lab'],['/datasets',Database,'Datasets'],['/papers',BookOpen,'Literature'],['/tools/Feed',Book,'Monitor'],['/tools/Research',Library,'Research guide'],['/tools',Layers,'All tools']]
@@ -108,7 +109,7 @@ async function api(path,data,method='POST'){
 async function sync(){
  try{records=await api('records');network()}catch(e){$('network').className='warn';$('network').textContent='Offline';throw e}
 }
-function download(name,str){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([str],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function download(name,str,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([str],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function save(kind,title,payload={},notes='',id=null){
  dialog(id?'Edit record':'Save '+({design:'design search',run:'experiment',snapshot:'snapshot',paper:'paper',note:'note',dataset:'dataset',study:'study',sweep:'sweep'}[kind]),'<form id="saveform"><label class="field">Title<input type="text" id="title" required maxlength="140" value="'+esc(title.slice(0,140))+'"></label><label class="field">Notes<textarea id="notes" maxlength="10000" placeholder="What did you observe?">'+esc(notes)+'</textarea></label>'+(kind==='note'&&!id?'<label class="field">Link a record<select id="related" class="wide"><option value="">None</option>'+records.map(r=>'<option value="'+r.id+'">'+esc(r.title)+'</option>').join('')+'</select></label>':'')+'<button class="primary wide">'+icon(Save)+'Save</button></form>')
  $('saveform').onsubmit=async e=>{
@@ -158,7 +159,7 @@ const runTitle=()=>params.frequency+' Hz · '+params.field+' mT · '+params.visc
 function guide(){
  dialog('Helical swimmer model','<p>A rotating magnetic field drives a helix through a viscous fluid. Change the drive frequency and look for the speed peak. Above the step-out frequency the swimmer slips behind the field.</p><h3>Model and units</h3><p>Low-Reynolds-number resistive force theory with axial force balance and an overdamped magnetic phase model. The steady rotation rate is f below step-out and f − √(f² − fᶜ²) above. Net speed equals rotation rate × advance per turn, minus opposing flow.</p><h3>Fixed assumptions</h3><p>Transverse moment 4 × 10⁻¹³ A m², wire radius 0.62 µm and sphere-equivalent head radius 4.8 µm. Local parallel drag is 2πμ / [ln(2p/a) − 0.5] and normal drag is 4πμ / [ln(2p/a) + 0.5]. The pitch is p and wire radius is a.</p><h3>Limits</h3><p>Unbounded Newtonian fluid with no walls, collisions, inertia or Brownian forcing. The camera follows the body. Tracers illustrate motion and the head is schematic. Distance integrates steady speed since the last input change. This is an exploratory model without hardware validation.</p><div class="actions"><a href="/tools/Research">Explore research sources</a></div>')
 }
-function studio(){
+function studio(viewport){
  $page.innerHTML=head('Helical microswimmer','Magnetic propulsion in a viscous fluid',btn('model',BookOpen,'Model guide')+btn('save',Save,'Save run','primary'))+
  '<div class="lab"><div class="stack"><div class="panel"><div id="scene" class="viewer"><canvas class="ocean"></canvas><canvas class="mesh" title="Drag to rotate the view"></canvas><div class="hud between"><div class="row"><span class="status">Simulating</span><span class="sep"></span><span class="mono clock">0.00 s</span><span class="mono travel"></span></div><div class="actions">'+bare('flow',Waves,'Toggle streamlines')+bare('fit',Focus,'Reset view')+bare('full',Maximize,'Full screen')+'</div></div><div class="between controls"><div class="row">'+bare('play',Pause,'Pause simulation')+bare('reset',RotateCcw,'Restart simulation')+'<select aria-label="Playback speed" id="speed"><option value=".02">0.02×</option><option value=".05">0.05×</option><option value=".1" selected>0.1×</option><option value=".25">0.25×</option><option value="1">1×</option></select></div><div class="scale"><span></span><i></i></div><div class="row">'+bare('out',Minus,'Zoom out')+bare('in',Plus,'Zoom in')+'</div></div></div><div class="metrics" id="metrics"></div></div><div class="panel pad chartcard"><div class="between"><h2>Frequency response</h2>'+bare('csv',Download,'Download response CSV')+'</div><div id="chart"></div></div></div><div class="stack"><div class="panel params"><div class="between"><h2>Parameters</h2>'+bare('defaults',RotateCcw,'Reset parameters')+'</div><div class="tabs"><button id="drive" class="chosen">Actuation</button><button id="geometry">Geometry</button></div><div id="inputs"></div>'+link('/sweep',Grid2X2,'Parameter sweep','wide')+'</div><div class="panel pad"><div class="between"><h3>Rotation regime</h3><span id="regime" class="tag"></span></div><p id="remark" class="desc"></p></div></div></div>'
  const view=viewport($('scene'));let timeout,seq=0,tab=0;
@@ -213,6 +214,12 @@ async function route(){
  for(let [k,f] of frames){f.hidden=k!==active;send(k,'active',k===active)}
  $page.innerHTML='<div class="shimmer listload" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i></div>'
  try{
+  if(Object.hasOwn(stages,path.slice(1))){cleanup=studioPage({root:$page,icon,save,go,toast,download,api})||(()=>{});return}
+  if(path==='/forecast'){
+   const tracks=await api('tracks')
+   if(v===version)forecastPage({root:$page,tracks,download,save})
+   return
+  }
   if(isLibrary){cleanup=catalog({root:$page,icon,save,go,toast,download})||(()=>{});return}
   const query=new URLSearchParams(location.search)
   if(active==='Lab3D'&&Object.hasOwn(families,query.get('family'))){
@@ -225,7 +232,9 @@ async function route(){
 
   if(path==='/simulator'){
    for(const [k,v] of query)if(Object.hasOwn(fields,k)&&+v>=fields[k][1]&&+v<=fields[k][2])params[k]=+v
-   studio();return
+   const {viewport}=await import('/assembly.js')
+   if(v===version)studio(viewport)
+   return
   }
   if(['/experiments','/notebook','/compare','/datasets'].includes(path))await sync();if(version!==v)return
   switch(path){
@@ -360,7 +369,7 @@ async function sweepLab(v){
 }
 async function showRecord(id){
  const r=await api('records/'+id),p=r.payload
- const bench=r.kind==='snapshot'&&['ComponentBench','SolverBench','ParticleBench'].includes(p.module)
+ const bench=r.kind==='snapshot'&&['ForecastBench','DesignBench','ComponentBench','SolverBench','ParticleBench'].includes(p.module)
  const restoreRun=bench||['run','sweep','study','design'].includes(r.kind)||r.kind==='snapshot'&&Object.hasOwn(instruments,p.module)
  let details=r.kind==='note'?(p.linked&&records.find(a=>a.id===p.linked)?btn('linked',BookMarked,'Open linked record'):''):r.kind==='paper'?'<a href="'+esc(core.safePaperUrl(p.url)||'#')+'" target="_blank" rel="noopener">Europe PMC record</a>':r.kind==='dataset'?'<p>'+p.samples.length+' samples · '+fmt(p.samples.at(-1)[0]-p.samples[0][0],2)+' s</p>'+btn('track',Activity,'View trajectory'):'<pre>'+esc(JSON.stringify(r.kind==='snapshot'?{instrument:p.module,source:p.state?.source,scope:p.state?.scope,settings:p.state?.settings,results:p.state?.results}:r.kind==='design'?{options:p.options,feasible:p.feasible,proposed:p.suggested}:r.kind==='run'?{settings:p.settings,metrics:p.metrics}:r.kind==='sweep'?{settings:p.settings,best:p.best}:r.kind==='study'?{settings:p.settings,rates:p.rates}:p,null,2))+'</pre>'
  dialog(r.title,'<small>'+esc(r.kind)+' · '+when(r.created)+'</small><p class="long" style="white-space:pre-wrap;margin:12px 0">'+esc(r.notes)+'</p>'+details+'<div class="actions">'+(restoreRun?btn('restore',RotateCcw,'Reopen','primary'):'')+(r.kind==='snapshot'?btn('shareCfg',Bookmark,'Share settings'):'')+btn('edit',PenLine,'Edit')+btn('json',Download,'JSON')+btn('outCSV',Table2,'CSV')+btn('outMD',FileText,'Markdown')+btn('outPDF',FileText,'Print / PDF')+bare('remove',Trash2,'Delete record')+'</div>')
@@ -456,7 +465,7 @@ function trackView(title,samples){
 async function datasets(v){
  const data=await api('tracks');if(v!==version)return
  const user=records.filter(r=>r.kind==='dataset')
- $page.innerHTML=head('Datasets','Inspect published motion or upload a calibrated trajectory.',link('/tools/Bench',Activity,'Data bench')+btn('import',Upload,'Import CSV','primary'))+
+ $page.innerHTML=head('Datasets','Inspect published motion or upload a calibrated trajectory.',link('/forecast',ChartSpline,'Forecast')+link('/tools/Bench',Activity,'Data bench')+btn('import',Upload,'Import CSV','primary'))+
  '<div class="stack">'+(user.length?'<h2>My trajectories</h2>'+table(['Name','Added',''],user.map(r=>[esc(r.title),when(r.created),'<button data-open="'+r.id+'">Inspect</button>'])):'')+
  '<div class="panel pad"><div class="between"><h2>Confined microswimmers</h2><span class="tag info">CC0 · 20 tracks</span></div><p class="desc">Smita Sontakke · Figshare · <a href="https://doi.org/10.6084/m9.figshare.33424420.v2" target="_blank" rel="noopener">P2.8</a> and <a href="https://doi.org/10.6084/m9.figshare.33389575.v1" target="_blank" rel="noopener">P5</a>. Positions converted at 0.2802 µm per pixel. The fault study uses only complete 25-frame blocks. Open the earlier eight files in the trajectory explorer.</p><div class="actions split">'+link('/motion',Activity,'Motion lab')+link('/tools/Data',ChartScatter,'Trajectory explorer')+'</div></div>'+
  table(['File','Samples','Duration','Blocks',''],data.map((d,i)=>[esc(d.name),d.samples.length,fmt((d.samples.length-1)/25,2)+' s',d.blocks,'<button data-track="'+i+'">Inspect</button>']))+'</div>'

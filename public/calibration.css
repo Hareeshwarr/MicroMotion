@@ -1,0 +1,49 @@
+/* Calibration instruments use the same display tokens as the workbench. */
+.catalog12 .cal14{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,33%);align-items:start;gap:18px;
+ overflow-wrap:anywhere
+}
+.cal14 .calSettings{grid-column:2;grid-row:1}
+.cal14 .calResults{grid-column:1;grid-row:1;display:grid;gap:16px}
+.cal14 .calSettings h2{margin-bottom:12px}
+.cal14 .calSettings h2:not(:first-child){margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.catalog12 .cal14 label{display:grid;gap:6px;margin:12px 0;font-size:14px;color:var(--g2)}
+html body #page .catalog12 .cal14 select{width:100%;margin:0;padding:8px 30px 8px 10px;font-size:14px;min-height:44px;text-overflow:ellipsis}
+.cal14 .calActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+html body #page .cal14 .calActions :is(button,.button){
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  font-size:14px;min-height:44px;border-radius:6px;padding:8px 12px
+}
+.cal14 input[hidden],.cal14 p:empty{display:none}
+.cal14 .calSettings p[role=alert],.cal14 .calResults p.calWarning{color:var(--alert)}
+.cal14 .panel12 details{margin-top:16px;border-top:1px solid var(--border);padding-top:12px}
+.cal14 .panel12 summary{padding-block:6px}
+.cal14 .calScores{display:grid;font-size:14px;padding:8px 0}
+.cal14 .calScores>div{display:grid;gap:6px;grid-template-columns:1.4fr 1fr 1fr;align-items:center;border-bottom:1px solid var(--border);padding:9px 0}
+.cal14 .calScores>div:first-child{font-size:13px;color:var(--g3)}
+.cal14 .calScores>div>:not(:first-child){text-align:right}
+.cal14 .calLegend{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;font-size:13px;margin:16px 0 8px}
+.cal14 .calLegend .calBase:before,.cal14 .calLegend .calPred:before{content:'';display:inline-block;width:20px;margin:0 7px 3px 0;border-top:2px dashed var(--g3)}
+.cal14 .calLegend .calPred:before{border-top:2px solid var(--trace)}
+.cal14 .calChart svg{width:100%;display:block;overflow:visible}
+.cal14 .calChart text{font:12px var(--font-mono);fill:var(--g3)}
+.cal14 .calChart .calRule{stroke:var(--border)}
+.cal14 .calCurve{fill:none;stroke:var(--trace);stroke-width:2px}
+.cal14 .calCurve.base{stroke:var(--g3);stroke-dasharray:5 5;stroke-width:1.5px}
+.cal14 .calChart circle{fill:var(--g1)}
+.cal14 .calDiamond{fill:var(--surface);stroke:var(--g1);stroke-width:1.6px}
+.cal14 .calLabel,.cal14 .calResidual{font-size:13px;text-align:center;color:var(--g2);margin-top:10px}
+.cal14 .calResidual{text-align:left;border-top:1px solid var(--border);margin-top:16px;padding-top:14px}
+@media(max-width:1020px){
+ .catalog12 .cal14{grid-template-columns:minmax(0,1fr)}
+ .cal14 .calSettings,.cal14 .calResults{grid-column:auto;grid-row:auto}
+ .cal14 .calSettings{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ .cal14 .calSettings>:not(label){grid-column:1/-1}
+ .catalog12 .cal14 .calSettings label,.catalog12 .cal14 .calSettings :is(h2,p,details,.calActions){margin:0}
+}
+@media(max-width:540px){
+ .cal14 .calSettings{grid-template-columns:minmax(0,1fr)}
+ html body #page .catalog12 .cal14 select{font-size:16px}
+ .cal14 .calActions>*{flex:auto}
+ .catalog12 .cal14 .calScores :is(span,output){font-size:12px}
+}

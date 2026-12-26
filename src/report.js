@@ -8,7 +8,7 @@ function flatten(item,key='',out=[]){
 }
 function samples(r){
  const p=r.payload,s=p.state||p
- if(['ComponentBench','SolverBench','ParticleBench'].includes(p.module)&&Array.isArray(s.table))return s.table
+ if(['ForecastBench','DesignBench','ComponentBench','SolverBench','ParticleBench'].includes(p.module)&&Array.isArray(s.table))return s.table
  if(p.module==='Workbench'){
   if(s.settings.tab==='logger'&&s.logger?.samples?.length)return [['time_ms','pressure_kpa','displacement_mm','imu_g','current_ma'],...s.logger.samples.map(r=>[r.t_ms,r.pressure_kpa,r.disp_mm,r.imu_g,r.current_ma])]
   if(s.sweep?.length)return [['frequency_hz','mean_speed_m_s','direction','regime','period','impacts_per_period','stick_duty'],...s.sweep.map(r=>[r.f,r.vMean,r.direction,r.regime,r.period,r.impactsPerPeriod,r.stickDuty])]

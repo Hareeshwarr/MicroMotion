@@ -49,8 +49,8 @@ async function api(req,env,url){
   if(path==='tracks')return json(motion().map(({delta,...rest})=>rest));
   if(path==='papers'){try{return await papers(url)}catch{return json({error:'Europe PMC is unavailable. The bundled collection is still available.'},503)}}
   if(path==='records'){
-   const r=await env.DB.prepare("SELECT id,kind,title,substr(notes,1,350) AS notes,created,json_extract(payload,'$.metrics') AS metrics FROM records WHERE owner=? ORDER BY created DESC").bind(owner).all();
-   return json(r.results.map(x=>({...x,metrics:x.metrics?JSON.parse(x.metrics):null})));
+   const r=await env.DB.prepare("SELECT id,kind,title,substr(notes,1,350) AS notes,created,json_extract(payload,'$.metrics') AS metrics, CASE WHEN json_extract(payload,'$.module') IN ('DesignBench','ComponentBench') THEN json_extract(payload,'$.state.settings') END AS bench FROM records WHERE owner=? ORDER BY created DESC").bind(owner).all();
+   return json(r.results.map(x=>({...x,bench:typeof x.bench==='string'&&x.bench.startsWith('{')?JSON.parse(x.bench):null,metrics:x.metrics?JSON.parse(x.metrics):null})));
   }
   if(path.startsWith('records/')){
    let r=await env.DB.prepare('SELECT id,kind,title,notes,created,payload FROM records WHERE owner=? AND id=?').bind(owner,path.slice(8)).first();

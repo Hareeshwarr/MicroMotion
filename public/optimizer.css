@@ -1,0 +1,59 @@
+.catalog12 .opt14{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(330px,1fr);align-items:start;gap:18px;container-type:inline-size;position:relative}
+.catalog12 .opt14 .searchResults14{display:grid;gap:16px;grid-row:1;grid-column:1}
+.catalog12 .opt14 #op-controls{grid-column:2;grid-row:1}
+.catalog12 .opt14 #op-controls>label,.catalog12 .opt14 .bound14,.catalog12 .opt14 .compare14{display:grid;grid-template-columns:1fr minmax(0,60%);gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px;line-height:1.35}
+.catalog12 .opt14 #op-controls>label{grid-template-columns:minmax(0,1fr) auto}
+.catalog12 .opt14 #op-controls>label:nth-child(2){margin-top:12px}
+.catalog12 .opt14 .line12,.catalog12 .opt14 .legend14,.catalog12 .opt14 small{font-size:13px;color:var(--g3)}
+.catalog12 .opt14 .bound14{grid-template-columns:minmax(0,1fr) repeat(2,minmax(60px,23%))}
+.catalog12 .opt14 .bound14>span,.catalog12 .opt14 .compare14>span:not(:first-child){color:var(--g3);font-size:13px}
+.catalog12 .opt14 :is(.bound14,.compare14,.row14)>span:not(:first-child){text-align:right}
+.catalog12 .opt14 .bound14 label{display:flex;align-items:center;gap:9px;cursor:pointer;overflow-wrap:anywhere}
+.catalog12 .opt14 .bound14 small{font:12px/1.5 var(--font-mono);display:block;margin-top:3px}
+html body #page .opt14 .bound14 input[type=checkbox]{appearance:auto;width:17px;height:17px;min-height:0;min-width:17px;padding:0;margin:0;flex-shrink:0;cursor:pointer}
+html body #page .opt14 input[type=number],html body #page .opt14 select{font-size:14px;min-height:38px;margin:0;max-width:100%;border-radius:6px}
+html body #page .opt14 select{max-width:215px}
+html body #page .opt14 input[type=number]{appearance:textfield;width:112px;padding:5px 8px;cursor:text}
+html body #page .opt14 input[type=number]::-webkit-inner-spin-button{appearance:none}
+html body #page .opt14 .bound14 input[type=number]{width:100%}
+html body #page .opt14 input:disabled{opacity:.4}
+.catalog12 .opt14 #op-warning:not(:empty){margin-top:12px;color:var(--alert);font-size:14px}
+.catalog12 .opt14 #op-controls .primary{display:block;width:100%;margin-top:18px;height:44px;font-size:14px}
+.catalog12 .opt14 #op-map{margin:14px 0 3px}
+.catalog12 .opt14 #op-map svg{display:block;width:100%;height:auto;cursor:crosshair;fill:var(--g3)}
+.catalog12 .opt14 #op-map text{font:13px var(--font-mono)}
+.catalog12 .opt14 #op-map .rules{fill:none;stroke:var(--border)}
+.catalog12 .opt14 #op-map polyline{fill:none;stroke:var(--trace);stroke-width:1.4px;stroke-linejoin:round}
+.catalog12 .opt14 #op-map circle{opacity:.35}
+.catalog12 .opt14 #op-map .edge{fill:var(--trace);opacity:1}
+.catalog12 .opt14 #op-map .mark{fill:none;stroke:var(--g1);stroke-width:2px;opacity:1}
+.catalog12 .opt14 #op-map .base{fill:var(--surface);stroke:var(--g1);stroke-width:2px}
+.catalog12 .opt14 .legend14{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.catalog12 .opt14 .legend14 span:nth-child(2){color:var(--trace)}
+.catalog12 .opt14 .compare14{grid-template-columns:minmax(0,1.75fr) repeat(2,minmax(68px,1fr));overflow-wrap:anywhere}
+.catalog12 .opt14 .compare14:first-child{padding-top:18px}
+.catalog12 .opt14 .compare14:nth-child(2) output:last-child{color:var(--trace)}
+.catalog12 .opt14 .compare14 output{font-size:14px;justify-self:end}
+.catalog12 .opt14 #op-choice .actions12,.catalog12 .opt14 #op-list+.line12+.line12{margin-top:16px}
+.catalog12 .opt14 #op-choice .actions12 :is(a,button){min-height:42px;font-size:14px}
+.catalog12 .opt14 #op-list{margin:10px 0}
+html body #page .opt14 .row14{display:grid;align-items:center;grid-template-columns:minmax(32px,14%) repeat(3,1fr);gap:6px;line-height:1.4;white-space:normal;font-size:13px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--border);border-radius:0;padding:10px 5px;color:var(--g3);cursor:default}
+html body #page .opt14 button.row14{font:14px var(--font-mono);cursor:pointer;color:var(--g2)}
+html body #page .opt14 button.row14:is(:hover,[aria-pressed=true]){background:var(--hover);color:var(--g1)}
+.catalog12 .opt14 .model12 p{font-size:15px}
+@media(max-width:1000px){.catalog12 .opt14{grid-template-columns:minmax(0,1fr)}.catalog12 .opt14 #op-controls,.catalog12 .opt14 .searchResults14{grid-column:auto;grid-row:auto}}
+@container (max-width:520px){
+ .catalog12 .opt14 .legend14,.catalog12 .opt14 .compare14 output{font-size:12px}
+ .catalog12 .opt14 #op-map text{font-size:18px}
+ .catalog12 .opt14 #op-map .mark{r:10px;stroke-width:3px}
+ html body #page .opt14 button.row14{font-size:12px;min-height:44px;overflow-wrap:anywhere}
+ html body #page .opt14 select{max-width:180px}
+ html body #page .opt14 input[type=number],html body #page .opt14 select{font-size:16px;min-height:44px}
+ .catalog12 .opt14 .bound14{grid-template-columns:minmax(0,1fr) 26% 26%}
+ .catalog12 .opt14 #op-choice .actions12 :is(a,button){min-height:44px}
+}
+@container (max-width:345px){
+ .catalog12 .opt14 #op-controls>label:nth-child(2){grid-template-columns:1fr}
+ html body #page .opt14 #op-output{max-width:100%;width:100%}
+ .catalog12 .opt14 .compare14{grid-template-columns:minmax(0,1fr) 63px 63px}
+}
