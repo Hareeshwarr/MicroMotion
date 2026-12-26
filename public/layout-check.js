@@ -42,6 +42,7 @@ async function inspect(i){
  await until(()=>host.contentWindow.innerWidth===w&&host.contentWindow.innerHeight===h,1800)
  await sleep(140)
  const errors=[]
+ if(!q('#measurements')||!root.querySelector('.mobilebrand'))errors.push('Stale version')
  if(!fits(root)||!fits(doc)||!onScreen(lab))errors.push('Page overflow')
  const section=q('#view'),art=q('#assembly img'),stage=rect(section),box=rect(art)
  if(!art.naturalWidth||box.width<112||box.left<stage.left-1||box.right>stage.right+1||box.top<stage.top-1||box.bottom>stage.bottom+1)errors.push('Capsule bounds')
@@ -66,7 +67,9 @@ async function run(){
  select(0);$('outcome').textContent='Loading workbench…'
  let passed=0
  try{
+  const previous=host.contentDocument
   host.src='/?layout-check=1'
+  await until(()=>host.contentDocument!==previous,12000)
   await until(()=>host.contentDocument?.querySelector('#tools iframe')?.contentDocument?.querySelector('#play:enabled'),18000)
   for(let i=0;i<rows.length;i++){
    mark(i,'Checking…');$('outcome').textContent='Checking '+(i+1)+' of '+rows.length

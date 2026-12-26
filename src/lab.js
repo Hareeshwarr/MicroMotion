@@ -36,11 +36,18 @@ function refreshProjection(){
  dirty=true
 }
 function sizePlate(){
- const w=$('view').clientWidth,h=$('view').clientHeight,key=w+'/'+h
+ const w=$('view').clientWidth,h=$('view').clientHeight
+ const toolbar=$('view').querySelector('.overlay').offsetTop
+ const centre=$('view').querySelector('.projection').offsetTop
+ const key=[w,h,toolbar,centre].join('/')
  if(!w||!h||key===lastSize)return
  lastSize=key
  const reserve=h<300?76:w<=540?143:92
- const width=Math.min(w*(w<=540 ? .8 : .66),Math.max(72,(h-reserve)*1.46),1220)
+ // Fit the entire rotated image, even the transparent corners, above the controls.
+ const angle=17*Math.PI/180
+ const extent=(Math.sin(angle)+(4/9)*Math.cos(angle))/2
+ const available=toolbar>centre?Math.max(0,toolbar-centre-9)/extent:Infinity
+ const width=Math.min(w*(w<=540 ? .8 : .66),Math.max(72,(h-reserve)*1.46),available,1220)
  const plate=$('plate').style
  plate.setProperty('--size',width+'px')
  plate.setProperty('--scale',width/26.1+'px')
@@ -49,7 +56,9 @@ function sizePlate(){
  $('leaders').style.visibility=$('labels').hidden?'hidden':'visible'
  dirty=true
 }
-new ResizeObserver(sizePlate).observe($('view'))
+const geometryObserver=new ResizeObserver(sizePlate)
+geometryObserver.observe($('view'))
+geometryObserver.observe($('view').querySelector('.overlay'))
 $('saveView').onclick=()=>post({kind:'saveView'})
 $('saveView').hidden=window===parent
 $('orbit').onclick=()=>{

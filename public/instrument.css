@@ -230,3 +230,7 @@ input[type=number]{width:100px;background:var(--sunken);box-shadow:var(--well)}
  .tele h2{font-size:12px}
  .rail #clock{font-size:10px}
 }
+
+@media(min-width:541px) and (max-width:850px) and (min-height:481px){.projection{top:46%}}
+@media(max-height:480px) and (min-width:541px) and (max-width:1023px){.projection{top:39%}}
+@media(max-width:540px) and (max-height:620px){.projection{top:44%}}
