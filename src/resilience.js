@@ -4,7 +4,7 @@ const $=k=>document.getElementById('rt'+k)
 const fmt=(x,n=4)=>String(+x.toPrecision(n))
 const id=i=>String(i+1).padStart(3,'0')
 const row=(label,a,b)=>`<div class="rt-row"><span>${label}</span><output>${a}</output><output>${b}</output></div>`
-const field=(k,label,x,min,max,step='any')=>`<label class="control15">${label}<input name="${k}" type="number" min="${min}" max="${max}" value="${x}" required step="${step}"></label>`
+const field=(label,k,x,min,max,step='any')=>`<label class="control15">${label}<input name="${k}" type="number" min="${min}" max="${max}" value="${x}" required step="${step}"></label>`
 const path=(rows,x,y,key)=>rows.map((p,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(p[key]).toFixed(2)).join('')
 const bound=(rows,k)=>rows.reduce((a,t)=>Math.max(a,Math.abs(t[k])),0)
 function scope(tr,event,mode,width){
