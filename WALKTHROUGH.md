@@ -1,5 +1,29 @@
 # MicroMotion • Prototype workbench
 
+## Studio 18 · automated design
+
+Start at /loop. The default capsule search varies the drive, suspension and mass to target 0.943219 mm of free stroke. It uses a linear oscillator model. Contact, tissue, clinical performance and fabrication constraints need separate tests. Lock any inputs you cannot change. A locked input still has simulated variability. The displayed yield is a model estimate.
+
+### Reproduce the study
+
+1. Open /design-study. Select the capsule stroke row and seed 8388. Three independent searches run in browser workers. Combined, these score 2,269 candidates, including repeat configurations across searches. Each configuration faces 256 perturbations within its input tolerances. The best of each search and the starting point face another 1,024 draws. The final 4,096 paired draws are reserved for evaluating the selected design and baseline. The interval is approximate and conditional on these assumptions.
+2. Check the proposed settings, the held-out yield histogram, and the most extreme response. Open 3D assembly to inspect the concept or select Edit design to change it. This drawing does not certify fit.
+3. Download the bench sheet for a randomised two-condition comparison. Record one value per row under measurement after checking operating limits and units with the lab. Retain the header, order and original fields. Use decimal points and plain numeric cells. Start with both members of a block. Import on the same design to compare observations with predictions. Include an instrument reset between runs and account for drift. No commands are sent to hardware.
+4. For a separate acceptance study, specify the threshold and sample size before collecting measurements. Keep a fresh sample for this step. The simulated yield, a paired pilot experiment and a fixed-sample acceptance study answer different questions.
+5. At /servo, compare the controller with the manual settings under load and sensor freeze. The feedback controller uses a fixed shell and a step target. Its actuator replaces the sinusoidal drive used in the stroke study.
+6. At /replication, replay all four strokes and reverse their order. Retracing the path is a negative control. Check the difference between the computed displacement and the primary source. This compares two theoretical calculations.
+
+### Offline batch runner
+
+Use Node.js 22 or newer in the source or batch kit. No npm install is needed for this runner. From the extracted folder, run the following commands.
+
+    node batch.mjs all results 2 5
+    node batch.mjs design-capsule.json custom 2 3
+
+The first reproduces the reference study. The second accepts a JSON export from Automated design. The last two numbers set the maximum worker count and the number of seeds. Seeds advance by 7,919 from the initial seed. Every run contains a paired CSV, a randomised plan and the search history. Import summary.csv at /design-study. Existing matching jobs resume from run.json. Use a fresh directory after a model revision.
+
+For separate computers append 1/2 or 2/2 to the command to split the jobs into nonoverlapping shards. Import the resulting summaries separately or concatenate them with only the first header. No shared cloud queue or file transfer is required.
+
 ## Studio 17 · prototype development
 
 Open /projects to start with a research question. Each template links to tools. Save a trial inside a tool, return to Projects and attach its settings. The project lives in local browser storage. Export JSON for a colleague to import as an independent copy. Bundles include your project notes and annotations. Review them before sharing. Signed-in users can back up a copy to the account vault. The optional Europe PMC watch checks every 15 minutes while the project is visible. Offline sessions use the bundled library.

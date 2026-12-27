@@ -1,0 +1,43 @@
+.sv18 .grid15{margin-top:20px;grid-template-columns:minmax(0,2fr) minmax(310px,1fr)}
+.sv18 .svKey,.sv18 .svBar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:12px 0;font-size:14px}
+.sv18 .svKey span:before{content:'';display:inline-block;width:17px;margin-right:6px;border-top:2px dashed currentColor;vertical-align:middle}
+.sv18 .svKey span:first-child{color:var(--g3)}
+.sv18 .svKey span:first-child:before{border-top-style:dotted}
+.sv18 .svKey span:nth-child(3){color:var(--ice)}
+.sv18 .svKey span:nth-child(3):before{border-top-style:solid}
+.sv18 .svKey label{margin-left:auto;display:flex;gap:6px;align-items:center}
+#svScope{aspect-ratio:640/357;cursor:crosshair}
+#svScope svg{display:block;width:100%;font:14px var(--font-mono);fill:var(--g3)}
+#svScope .svTrace{vector-effect:non-scaling-stroke;stroke:var(--g1);fill:none;stroke-width:1.6;stroke-linejoin:round}
+#svScope .svB{stroke:var(--ice);stroke-width:2}
+#svScope .svA{stroke-dasharray:6 4}
+#svScope .svRef{stroke:var(--g3);stroke-dasharray:2 3}
+#svScope .svSensor{stroke:var(--ice);stroke-dasharray:2 3}
+#svPlay{width:78px}
+#svClock{width:65px;font:14px var(--font-mono);text-align:end}
+#svTime{flex:1;min-width:62px;accent-color:var(--g1)}
+#svValues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:14px;gap:12px;margin:15px 0}
+#svValues output{display:block;margin-top:5px;font:14px var(--font-mono);overflow-wrap:anywhere}
+html body #page .sv18 .svRow{display:grid;width:100%;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);font-size:14px;align-items:center;gap:7px;border:0;border-bottom:1px solid var(--border);overflow-wrap:anywhere;border-radius:0;padding:10px 0;text-align:left;background:transparent;color:var(--g2)}
+#page .sv18 .svRow>:not(:first-child){text-align:right;font:14px var(--font-mono)}
+#page .sv18 .svRow>:last-child{color:var(--ice)}
+html body #page .sv18 button.svRow:is(:hover,[aria-pressed=true]){background:var(--raised);color:var(--g1)}
+#svAdopt{width:100%;margin-top:14px}
+html body #page #svForm input{width:100%;min-height:44px;text-align:right;font:14px var(--font-mono);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px 8px;color:var(--g1)}
+#svForm summary{font-size:14px;cursor:pointer;padding:14px 0}
+#svForm .tools15{margin-top:6px}
+#svTune{flex:1}
+@media(max-width:940px){
+ .sv18 .grid15{grid-template-columns:100%}
+ .sv18 .left15,.sv18 .right15{display:contents}
+ .sv18 .left15>details{order:4}
+ .sv18 .right15>section:first-child{order:1}
+ .sv18 .right15>section:nth-child(2){order:2}
+ .sv18 .refs12{order:3}
+}
+@media(max-width:680px){
+
+ #svValues{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sv18 .svKey label{margin-left:0}
+ html body #page #svForm input{font-size:16px}
+}

@@ -19,7 +19,7 @@ export function studioPage({root,go,icon,download,toast,save,api}){
  const q=new URLSearchParams(location.search),stage=location.pathname.slice(1)
  const robot=robots.find(x=>x.id===q.get('robot'))||robots[0],values=unpack(robot,q)
  const href=(page,v,other={})=>page==='components'?'/components/'+robot.parts[0].key+'?'+new URLSearchParams(pack(v)):'/'+page+'?'+new URLSearchParams({robot:robot.id,...pack(v),...other})
- const tabs={builder:'Build',map:'Map',optimize:'Optimise',validate:'Calibrate',revisions:'Compare'}
+ const tabs={builder:'Build',map:'Map',optimize:'Optimise',validate:'Calibrate',revisions:'Compare',loop:'Automate'}
  root.innerHTML=`<div class="catalog12 studio14"><div class="title12"><h1>${stages[stage]}</h1><select id="robot14" aria-label="Robot">${options(robots.map(r=>r.name),robots.indexOf(robot))}</select></div>
  <nav aria-label="Design workflow" class="flow14">${Object.keys(tabs).map(k=>`<a data-stage="${k}" ${stage===k?'aria-current="page"':''}>${tabs[k]}</a>`).join('')}</nav>
  <div id="body14"></div></div>`
