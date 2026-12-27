@@ -1,21 +1,4 @@
-import {resiliencePage} from './resilience.js'
-import {identifyPage} from './identify.js'
-import {pairedPage} from './paired.js'
-import {designStudyPage} from './design-study.js'
-import {loopPage} from './loop.js'
-import {servoPage} from './servo.js'
-import {replicationPage} from './replication.js'
-import {projectsPage} from './projects.js'
-import {matchPage} from './match.js'
-import {tolerancePage} from './tolerances.js'
-import {adaptivePage} from './adaptive.js'
-import {twinPage} from './twin.js'
-import {acceptancePage} from './acceptance.js'
-import {compliancePage} from './compliance.js'
-import {impactPage} from './impact.js'
-import {trackBenchmarkPage} from './track-benchmark.js'
 import '../public/bridge.js'
-import {studioPage,stages} from './studio.js'
 import {catalog,matches,benchLink} from './catalog.js'
 import {share,readShare} from './trials.js'
 import {families,faults} from './home.js'
@@ -24,9 +7,6 @@ import {UserRound,LogIn,LogOut,Sun,Moon,LayoutDashboard,ClipboardCheck,AudioLine
 import {initial,limits} from '../design.js'
 import {guestDB} from './guest.js'
 import {PanelLeft,Box,ChartNoAxesCombined,SlidersHorizontal,Scale,FolderOpen,NotebookPen,Database,BookOpen,Grid2X2,Search,CircleHelp,Save,Play,Pause,RotateCcw,Maximize,Minimize,Waves,Plus,Minus,Focus,Activity,Magnet,Gauge,Wind,Axis3d,CircleDot,Download,Trash2,FileText,X,Bookmark,Upload,ScanLine,Network,FlaskConical,Orbit,Layers,Microscope,Settings2,Clock3,Workflow,Component,Video,Landmark,PenLine,ChartSpline,RefreshCw,ArrowDownToLine,Check,Info,Camera,Table2,BookMarked,Expand,ChevronDown,ChartScatter,Waypoints,Cuboid,Library,Book,Move3D} from 'lucide'
-import {openArena} from './arena.js'
-import {trackPage} from './track-page.js'
-import {forecastPage} from './forecast.js'
 import {defaults,fields,solve} from '../model.js'
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[<>&"']/g,m=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'})[m]),fmt=(v,n=1)=>Number(v).toFixed(n),num=(v)=>Number(v.toFixed(3)),pct=x=>fmt(100*x)+'%',when=d=>new Date(d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})
 function icon(i,size=18){return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">'+i[2].map(([t,props])=>'<'+t+' '+Object.entries(props).map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('')+'</svg>'}
@@ -71,7 +51,7 @@ const instruments={
  Archive:['Navigation archive','Review the original fixed-channel benchmark.',Landmark]
 }
 const nav=[
- ['Workspace'],['/',LayoutDashboard,'Robot library'],['/loop',Workflow,'Automated design'],['/builder',Cuboid,'Robot builder'],['/workbench',Box,'3D workbench'],['/projects',FolderOpen,'Research projects'],['/notebook',NotebookPen,'Trial vault'],
+ ['Workspace'],['/robots',LayoutDashboard,'Robot library'],['/my-lab',FolderOpen,'My lab'],['/research',BookOpen,'Research'],['/guides',Book,'Guides'],['/loop',Workflow,'Automated design'],['/builder',Cuboid,'Robot builder'],['/workbench',Box,'3D workbench'],['/projects',FolderOpen,'Research projects'],['/notebook',NotebookPen,'Trial vault'],
  ['Prototype testing'],['/match',Gauge,'Speed matching'],['/tolerances',SlidersHorizontal,'Tolerance analysis'],['/adaptive',Waypoints,'Adaptive experiments'],['/resilience',Activity,'Fault testing'],['/twin',AudioLines,'Sensor twin'],['/acceptance',ClipboardCheck,'Bench verification'],
  ['Control systems'],['/servo',Activity,'Shuttle control'],['/identify',ChartSpline,'System identification'],['/paired',Scale,'Paired trials'],
  ['Design'],['/components',Component,'Component tests'],['/map',Grid2X2,'Response map'],['/optimize',Waypoints,'Inverse design'],['/validate',ChartScatter,'Calibration'],['/revisions',Layers,'Design history'],['/tools/Atlas',Orbit,'Robot atlas'],
@@ -81,37 +61,33 @@ const nav=[
  ['Bench'],['/tools/Workbench',ChartSpline,'Experiment studio'],['/tools/Tracker',ScanLine,'Video tracker'],['/tools/Logger',AudioLines,'Bench logger'],['/tools/Bench',ChartSpline,'Data bench'],['/tools/Actuator',Waves,'Sequencer'],['/tools/Design',Table2,'Experiment planner'],['/tools/Challenge',Activity,'Fault injection'],['/tools/Runbook',ClipboardCheck,'Runbook'],
  ['Experiments'],['/sweep',Grid2X2,'Parameter sweep'],['/design',Component,'Design search'],['/experiments',FolderOpen,'Experiments'],['/compare',Scale,'Compare'],
  ['Research'],['/design-study',ChartScatter,'Design benchmark'],['/replication',Waves,'Three-sphere swimmer'],['/papers',BookOpen,'Literature'],['/tools/Feed',Book,'Monitor'],['/tools/Research',Library,'Research guide'],['/tools',Layers,'All tools']]
-const groups={'Control systems':AudioLines,'Design':Component,'Swarm control':Network,'Physics':Waves,'Motion analysis':ChartSpline,Bench:FlaskConical,Experiments:Workflow,Research:Library}
-const rowLink=([url,ic,t])=>'<a href="'+url+'">'+icon(ic,17)+t+'</a>'
-const rail=$('navigation')
-for(let [name,ic,t] of nav){
- if(!ic){
-  const fold=Object.hasOwn(groups,name)
-  const group=document.createElement(fold?'details':'section')
-  group.innerHTML=fold?'<summary>'+icon(groups[name],17)+name+icon(ChevronDown,15)+'</summary>':'<h4>'+name+'</h4>'
-  rail.append(group)
- }else (name==='/tools'?rail:rail.lastElementChild).insertAdjacentHTML('beforeend',rowLink([name,ic,t]))
+$('find').innerHTML=icon(Search,18)
+$('guide').innerHTML=icon(CircleHelp,17)
+$('menu').innerHTML=icon(PanelLeft,18)
+const menuState=()=>{$('menu').setAttribute('aria-expanded',$('studioLinks').classList.contains('open'))}
+$('menu').onclick=()=>{$('studioLinks').classList.toggle('open');menuState()}
+function closeMenu(){$('studioLinks').classList.remove('open');menuState()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()})
+function positionUnits(){
+ const parent=innerWidth<=420?$('studioLinks'):$('theme').parentElement
+ if($('units').parentElement!==parent)parent.insertBefore($('units'),innerWidth<=420?null:$('theme'))
 }
-$('find').innerHTML=icon(Search,15)+'<span>Search tools and trials</span><kbd>⌘ K</kbd>'
-$('tourLink').innerHTML=icon(Play,15)+'Guided tour<kbd>F</kbd>'
-$('guide').innerHTML=icon(CircleHelp,17);$('menu').innerHTML=icon(PanelLeft,17)
-const drawer=document.createElement('label')
-drawer.className='mobileunits'
-drawer.textContent='Display units'
-const u=$('units').cloneNode(true);u.id='mobileUnits';u.value=$('units').value
-drawer.append(u);rail.append(drawer)
-u.onchange=()=>{$('units').value=u.value;$('units').onchange()}
-$('units').addEventListener('change',()=>u.value=$('units').value)
-function menuState(){
- const small=window.innerWidth<=1023,opened=document.body.classList.contains('hide')
- $('menu').setAttribute('aria-expanded',String(small===opened))
- document.querySelector('.content').inert=small&&opened
+positionUnits()
+window.addEventListener('resize',()=>{closeMenu();positionUnits()})
+closeMenu()
+function isFront(path){return /^\/(?:robots|research|tools|my-lab|about|guides(?:\/[a-z-]+)?|labs\/[a-z-]+)?$/.test(path)}
+const cssRoutes={builder:'optimizer calibration',map:'optimizer calibration',validate:'optimizer calibration',optimize:'optimizer calibration',revisions:'optimizer calibration',arena:'policy',policy:'policy',campaigns:'policy','swarm-study':'policy',adaptive:'twin', 'design-study':'loop', 'trajectory-fit':'track-benchmark',forecast:'track-benchmark'}
+for(const name of 'projects match tolerances twin acceptance compliance impact track-benchmark loop servo replication resilience identify paired'.split(' '))cssRoutes[name]=name
+function pageStyles(path){
+ const key=path.slice(1)
+ if(!Object.hasOwn(cssRoutes,key))return
+ for(const file of cssRoutes[key].split(' ')){
+  if(document.getElementById('style-'+file))continue
+  const node=document.createElement('link')
+  node.id='style-'+file;node.rel='stylesheet';node.href='/'+file+'.css'
+  document.head.append(node)
+ }
 }
-$('menu').onclick=()=>{document.body.classList.toggle('hide');menuState();if(window.innerWidth<=1023)$('rail').querySelector('.brand').focus()}
-$('scrim').onclick=()=>{document.body.classList.remove('hide');menuState();$('menu').focus()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open&&window.innerWidth<=1023&&document.body.classList.contains('hide'))$('scrim').click()})
-window.addEventListener('resize',menuState)
-menuState()
 function toast(msg){clearTimeout(timer);$('toast').hidden=false;$('toast').textContent=msg;timer=setTimeout(()=>$('toast').hidden=true,4000)}
 function dialog(title,body){modal.innerHTML='<div class="between"><h2>'+esc(title)+'</h2>'+bare('close',X,'Close')+'</div>'+body+'<div class="err" id="error"></div>';$('close').onclick=()=>modal.close();if(!modal.open)modal.showModal()}
 function fail(e){if(modal.open)$('error').textContent=e.message;else toast(e.message)}
@@ -228,25 +204,44 @@ async function route(){
  const v=++version;if(touring&&location.pathname!=='/tools/Workbench'){touring=false;if(demo)present()}cleanup();cleanup=()=>{};modal.close();window.scrollTo(0,0)
  if(location.pathname!=='/'&&location.pathname.endsWith('/'))history.replaceState({},'',location.pathname.replace(/\/+$/,'')+location.search)
  const path=location.pathname,part=path.split('/')[2];active=path==='/workbench'?'Lab3D':path.startsWith('/tools/')&&Object.hasOwn(instruments,part)?part:'';
- if(innerWidth<=1023){document.body.classList.remove('hide');menuState()}
+ closeMenu();pageStyles(path)
  document.body.classList.toggle('benchview',active==='Lab3D')
  const isLibrary=path==='/'||/^\/(robots|components|transport|physics)(\/|$)/.test(path)
  const highlight=path.startsWith('/robots')?'/':path.startsWith('/components/')?'/components':active==='Lab3D'?'/workbench':active&&!nav.some(x=>x[0]===path)?'/tools':path
- document.querySelectorAll('aside a').forEach(a=>a.classList.toggle('active',a.pathname===highlight))
- rail.querySelector('a.active')?.closest('details')?.setAttribute('open','')
  $('where').textContent=isLibrary?(matches().find(a=>a[1]===path)?.[0]||nav.find(a=>a[0]===highlight)?.[2]):active?instruments[active][0]:nav.find(a=>a[0]===highlight)?.[2]||'Simulator'
+ try{
+  const history=JSON.parse(localStorage.getItem('mm-recent')||'[]')
+  localStorage.setItem('mm-recent',JSON.stringify([path,...history.filter(p=>p!==path)].slice(0,5)))
+ }catch{}
  document.title=$('where').textContent+' · MicroMotion'
  $page.hidden=!!active;$('tools').hidden=!active
  for(let [k,f] of frames){f.hidden=k!==active;send(k,'active',k===active)}
  $page.innerHTML='<div class="shimmer listload" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i></div>'
  try{
-  const extensions={resilience:resiliencePage,identify:identifyPage,paired:pairedPage,'design-study':designStudyPage,loop:loopPage,servo:servoPage,replication:replicationPage,match:matchPage,tolerances:tolerancePage,compliance:compliancePage,impact:impactPage,acceptance:acceptancePage,projects:projectsPage,adaptive:adaptivePage,twin:twinPage}
-  if(Object.hasOwn(extensions,path.slice(1))){cleanup=extensions[path.slice(1)]({root:$page,download,save,go,toast,api,session})||(()=>{});return}
-  if(Object.hasOwn(stages,path.slice(1))){cleanup=studioPage({root:$page,icon,save,go,toast,download,api})||(()=>{});return}
-  if(['/arena','/policy','/campaigns','/swarm-study'].includes(path)){cleanup=openArena({root:$page,icon,save,go,toast,download});return}
+  const extensions={resilience:()=>import('./resilience.js').then(m=>m.resiliencePage),
+   identify:()=>import('./identify.js').then(m=>m.identifyPage),
+   paired:()=>import('./paired.js').then(m=>m.pairedPage),
+   'design-study':()=>import('./design-study.js').then(m=>m.designStudyPage),
+   loop:()=>import('./loop.js').then(m=>m.loopPage),
+   servo:()=>import('./servo.js').then(m=>m.servoPage),
+   replication:()=>import('./replication.js').then(m=>m.replicationPage),
+   match:()=>import('./match.js').then(m=>m.matchPage),
+   tolerances:()=>import('./tolerances.js').then(m=>m.tolerancePage),
+   compliance:()=>import('./compliance.js').then(m=>m.compliancePage),
+   impact:()=>import('./impact.js').then(m=>m.impactPage),
+   acceptance:()=>import('./acceptance.js').then(m=>m.acceptancePage),
+   projects:()=>import('./projects.js').then(m=>m.projectsPage),
+   adaptive:()=>import('./adaptive.js').then(m=>m.adaptivePage),
+   twin:()=>import('./twin.js').then(m=>m.twinPage),
+   'track-benchmark':()=>import('./track-benchmark.js').then(m=>m.trackBenchmarkPage),
+   'trajectory-fit':()=>import('./track-page.js').then(m=>m.trackPage),
+   forecast:()=>import('./forecast.js').then(m=>m.forecastPage)}
+  if(Object.hasOwn(extensions,path.slice(1))&&!['/trajectory-fit','/forecast','/track-benchmark'].includes(path)){const render=await extensions[path.slice(1)]();if(v!==version)return;cleanup=render({root:$page,download,save,go,toast,api,session})||(()=>{});return}
+  if(['builder','map','optimize','validate','revisions'].includes(path.slice(1))){const {studioPage}=await import('./studio.js');if(v!==version)return;cleanup=studioPage({root:$page,icon,save,go,toast,download,api})||(()=>{});return}
+  if(['/arena','/policy','/campaigns','/swarm-study'].includes(path)){const {openArena}=await import('./arena.js');if(v!==version)return;cleanup=openArena({root:$page,icon,save,go,toast,download});return}
   if(['/trajectory-fit','/forecast','/track-benchmark'].includes(path)){
-   const tracks=await api('tracks')
-   if(v===version)cleanup=(path==='/track-benchmark'?trackBenchmarkPage:path==='/trajectory-fit'?trackPage:forecastPage)({root:$page,tracks,download,save,go,toast})||(()=>{})
+   const [tracks,render]=await Promise.all([api('tracks'),extensions[path.slice(1)]()])
+   if(v===version)cleanup=render({root:$page,tracks,download,save,go,toast})||(()=>{})
    return
   }
   if(isLibrary){cleanup=catalog({root:$page,icon,save,go,toast,download})||(()=>{});return}
@@ -280,12 +275,12 @@ async function route(){
   }
  }catch(e){if(v===version)$page.innerHTML=empty('Could not load this view',esc(e.message),link('/simulator',Box,'Simulator'));console.error(e)}
 }
-function go(url){history.pushState({},'',url);route()}
+function go(url){if(isFront(new URL(url,location.href).pathname)){location.assign(url);return}history.pushState({},'',url);route()}
 document.addEventListener('click',e=>{
  const item=e.target.closest('tr:has([data-open]),article.paper')
  if(item&&!e.target.closest('a,button,input,select')&&!window.getSelection()?.toString()){item.querySelector('[data-open],a')?.click();return}
- const a=e.target.closest('a');if(a&&a.origin===location.origin&&!a.target&&!a.download&&!e.ctrlKey&&!e.metaKey&&a.protocol!=='blob:'){e.preventDefault();go(a.pathname+a.search+a.hash)}
- if(innerWidth<=1023&&(!e.target.closest('aside,#menu')||a)){document.body.classList.remove('hide');menuState()}
+ const a=e.target.closest('a');if(a&&!isFront(a.pathname)&&a.origin===location.origin&&!a.target&&!a.download&&!e.ctrlKey&&!e.metaKey&&a.protocol!=='blob:'){e.preventDefault();go(a.pathname+a.search+a.hash)}
+ if(!e.target.closest('#menu,#studioLinks'))closeMenu()
 })
 
 $('find').onclick=()=>{
@@ -343,12 +338,7 @@ function present(){
 }
 $('present').innerHTML=icon(Expand);$('present').onclick=$('leave').onclick=present
 style()
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('cache').textContent='Offline assets ready'}).catch(()=>{$('cache').textContent='Local backup recommended'})
-session=api('session').then(profile=>{
- const signed=profile.signedIn
- $('account').innerHTML='<a target="_top" title="'+(signed?'Sign out':'Sign in with ChatGPT')+'" href="'+(signed?'/signout-with-chatgpt':'/signin-with-chatgpt')+'">'+icon(UserRound,17)+(signed?'My account':'Sign in')+icon(signed?LogOut:LogIn,16)+'</a>'
- return profile
-})
+session=api('session')
 async function entry(){
  if(location.hash.startsWith('#trial=')){
   try{

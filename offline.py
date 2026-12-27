@@ -7,7 +7,10 @@ class Local(SimpleHTTPRequestHandler):
     def do_GET(self):
         p=urlsplit(self.path).path
         if p=='/favicon.ico':self.path='/brand.svg'
-        elif p not in ('/api/library','/api/tracks') and '.' not in p:self.path='/index.html'
+        elif p not in ('/api/library','/api/tracks') and '.' not in p:
+            slug=p.strip('/')
+            doc='pages/'+slug+'.html'
+            self.path='/index.html' if not slug else '/'+doc if Path(doc).is_file() else '/studio.html'
         return super().do_GET()
     def guess_type(self,path):
         if path.endswith(('.js','.mjs')):return 'text/javascript'

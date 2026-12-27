@@ -1,20 +1,4 @@
-/*!
- * MicroMotion Robotics Lab - offline-first Service Worker (Pass 9)
- * sw.js  ·  serve from the site root so its scope is "/".
- *
- * Strategies
- *   precache (install)          shell: /, /index.html, /micromotion-sota.css, /bridge.js, /vault.js,
- *                               /brand.svg, /manifest.webmanifest, icons, offline Feed fallback
- *   stale-while-revalidate      /instruments/*.html  (and SPA tool routes /tools/*)
- *   cache-first                 versioned .mjs / .js / .css / .wasm / .onnx
- *                               (/assets/*, content-hashed names, or ?v= / ?h= query)
- *   network-only + JSON fallback Europe PMC Feed requests (www.ebi.ac.uk, europepmc.org)
- *   network-first               navigations, falling back to the cached shell when offline
- *   activate                    delete every older micromotion-* cache
- *
- * The pure routing logic is exported for Node tests (module.exports) and only wires
- * event listeners when running inside a ServiceWorkerGlobalScope.
- */
+// Full lab cache. Registration is opt-in on My lab.
 (function (root) {
   "use strict";
 
@@ -26,6 +10,7 @@
   var CURRENT_CACHES = [SHELL_CACHE, PAGES_CACHE, ASSETS_CACHE];
 
   var OFFLINE_FEED_PATH = "/offline/feed-offline.json";
+  const pages=PAGE_PATHS;
   const files=PUBLIC_FILES,PRECACHE_URLS=files;
   var FEED_HOSTS = ["www.ebi.ac.uk", "ebi.ac.uk", "europepmc.org", "www.europepmc.org"];
   var VERSIONED_EXT = /\.(mjs|js|css|wasm|onnx)$/i;
@@ -72,7 +57,7 @@
     if (method !== "GET") return "passthrough";
     if (url.origin !== origin || url.pathname==='/sw.js') return 'passthrough';
     if (isShellAsset(url))return 'cache-first';
-    if (request.mode==='navigate' && /^\/(?:tools(?:\/[A-Za-z0-9]+)?|(?:robots|components)(?:\/[a-z-]+)?|workbench|physics|transport|simulator|design|sweep|motion|datasets|experiments|notebook|papers|compare)?\/?$/.test(url.pathname))return 'navigate';
+    if(request.mode==='navigate'&&!url.pathname.includes('.')&&!/^\/(api\/|signin-with-chatgpt|signout-with-chatgpt)/.test(url.pathname))return 'navigate';
     return 'passthrough';
   }
 
@@ -133,7 +118,7 @@
   sw.addEventListener('fetch',e=>{
     const mode=routeStrategy(e.request,sw.location.origin)
     if(mode==='passthrough')return
-    const url=new URL(e.request.url),key=mode==='navigate'?'/':url.pathname
+    const url=new URL(e.request.url),key=mode==='navigate'?(pages[url.pathname.replace(/\/+$/,'')||'/']||'/studio.html'):url.pathname
     e.respondWith(caches.open(SHELL_CACHE).then(async c=>(await c.match(key))||fetch(e.request)))
   })
 })(typeof self!=='undefined'?self:globalThis);

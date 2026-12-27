@@ -86,7 +86,7 @@ async function api(req,env,url){
  }
  return json({error:'Unknown API endpoint'},404)
 }
-import {heads} from './generated.js'
+import {heads,pages} from './generated.js'
 function decode(content){
  const raw=atob(content),out=new Uint8Array(raw.length)
  for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i)
@@ -94,18 +94,19 @@ function decode(content){
 }
 export default {async fetch(req,env){
  const url=new URL(req.url),path=url.pathname;
- if(path==='/tools/')return Response.redirect(new URL('/tools',req.url).href,308)
+ if(path.length>1&&path.endsWith('/')&&!path.startsWith('/api/')){url.pathname=path.replace(/\/+$/,'');return Response.redirect(url.href,308)}
  if(path==='/favicon.ico')return new Response(asset('/brand.svg')[0],{headers:{'Content-Type':'image/svg+xml'}})
  if(path.startsWith('/api/')){
   try{return await api(req,env,url)}catch(e){return json({error:e.message.includes('D1_')?'Database unavailable':e.message},400)}
  }
- const file=asset(path)||(!path.includes('.')&&asset('/index.html'));
+ const doc=Object.hasOwn(pages,path)?pages[path]:null
+ const file=asset(doc||path)||(!path.includes('.')&&asset('/studio.html'));
  if(!file)return new Response('Missing file',{status:404});
  let [content,type]=file
  const extra=type==='font/woff2'?{'Access-Control-Allow-Origin':'*'}:{}
  if(type.startsWith('text/html')){
   extra['Content-Security-Policy-Report-Only']="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://www.ebi.ac.uk https://europepmc.org blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'"
-  if(heads[path])content=content.replace(/<head>.*?(?=<link rel="stylesheet")/s,()=>'<head>'+heads[path])
+  if(!doc&&heads[path])content=content.replace(/<head>.*?(?=<link rel="stylesheet")/s,()=>'<head>'+heads[path])
  }
  return new Response(['font/woff2','image/png','image/webp','application/wasm'].includes(type)?decode(content):content,{headers:{...extra,'Content-Type':type,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cache-Control':'no-cache'}})
 }}
