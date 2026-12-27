@@ -19,7 +19,7 @@ for(const [layout,obs] of layouts)for(const flow of [-20,-10,0,12,20]){
    const {direct,guided,timeA,timeB}=res.result
    const add=(label,s,t)=>{
     byMode[label].push([s.hit,s.contacts,t])
-    matrix.push([layout,flow,c.seed,label,s.hit,s.contacts,t,'https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site'+link('arena',c,{cursor:120})])
+    matrix.push([layout,flow,c.seed,label,s.hit,s.contacts,t,'https://micromotion-lab-studio.hareeshwarr.chatgpt.site'+link('arena',c,{cursor:120})])
    }
    if(controller==='guided')add('Direct',direct,timeA)
    else assert.deepEqual(byMode.Direct[i],[direct.hit,direct.contacts,timeA])

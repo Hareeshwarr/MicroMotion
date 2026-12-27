@@ -33,7 +33,7 @@ export const FIGSHARE_ATTRIBUTION = Object.freeze({
   deposits: Object.freeze([{"doi":"10.6084/m9.figshare.33424420.v2","calibrationFile":"https://ndownloader.figshare.com/files/68165641","group":"P2.8","tracks":["P2.8_data1.txt","P2.8_data2.txt","P2.8_data3.txt","P2.8_data4.txt"]},{"doi":"10.6084/m9.figshare.33389575.v1","calibrationFile":"https://ndownloader.figshare.com/files/68164420","group":"P5","tracks":["P5_data_1.txt","P5_data_2.txt","P5_data_3.txt","P5_data_4.txt"]}].map(Object.freeze)),
   citation: "Smita Sontakke (2026), Figshare, CC0 1.0. DOIs 10.6084/m9.figshare.33424420.v2 and 10.6084/m9.figshare.33389575.v1.",
   scopeNote: "Artificial microswimmer tracks in microchannels; not capsule tests. Illustrates trajectory analysis on real data and cannot validate a different robot.",
-  servedBy: "https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/instruments/Data.html",
+  servedBy: "https://micromotion-lab-studio.hareeshwarr.chatgpt.site/instruments/Data.html",
 });
 
 const UM_PER_PX = 0.2802;

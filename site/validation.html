@@ -1,0 +1,124 @@
+<section class="pane" id="view1" hidden><div id="mm25">
+
+<div class="viz-controls"><label class="form-label">Variation profile<select class="form-select" id="scenario"><option value="0">All inputs ±5%</option><option value="1">Controlled drive</option><option value="2">Damping dominates</option><option value="3" disabled>Custom</option></select></label>
+<label class="form-label">Sample seed<select id="seed" class="form-select"><option value="8388">8388 · reference</option><option value="21">21 · independent check</option></select></label></div>
+<div class="spread"><label class="form-label"><span class="key">Mass <output class="num" id="v0"></output></span><input class="form-range" id="s0" type="range" value="5" min="0" max="20" step=".1"></label><label class="form-label"><span class="key">Spring rate <output class="num" id="v1"></output></span><input class="form-range" id="s1" type="range" value="5" min="0" max="20" step=".1"></label><label class="form-label"><span class="key">Damping ratio <output class="num" id="v2"></output></span><input class="form-range" id="s2" type="range" value="5" min="0" max="20" step=".1"></label><label class="form-label"><span class="key">Drive frequency <output class="num" id="v3"></output></span><input class="form-range" id="s3" type="range" value="5" min="0" max="20" step=".1"></label><label class="form-label"><span class="key">Force <output class="num" id="v4"></output></span><input class="form-range" id="s4" type="range" value="5" min="0" max="20" step=".1"></label></div>
+<hr>
+<h3>Simulated stroke within band</h3>
+<div class="target">Free stroke &nbsp; 0.943219 ± 0.09432 mm</div><div id="rates" aria-live="polite"></div>
+<div class="line" id="uncertainty"></div>
+<details><summary>Which input should I control first?</summary>
+<div class="text-small line">Improvement in percentage points if that input were held exactly at its nominal value. Other variation stays fixed.</div>
+<table class="table table-sm"><thead><tr><th>Input</th><th class="text-end">A</th><th class="text-end">B</th></tr></thead><tbody id="ranks"></tbody></table></details>
+<hr>
+<h3>Search for a third design</h3>
+<div class="line text-small">12,870 settings · maximise the lowest yield across all three profiles and your current settings.</div>
+<button id="solve" class="btn btn-primary" type="button">Search designs</button>
+<div id="opt" aria-live="polite"></div><button id="searchSim" class="outline" hidden>Simulate selected design →</button>
+</div>
+</section><section class="pane" id="view2" hidden><details id="devicePanel" open><summary>Capture a recording or import CSV</summary><div id="device"></div></details><div id="mm25trace">
+
+<div class="fitcontrols">
+<label class="form-label">Signal source<select id="src" class="form-select"><option value="clean">Synthetic · 21 Hz</option><option value="off">Wrong drive · 22 Hz</option><option value="fade">Decaying signal</option><option value="clip">Clipped sensor</option><option value="distorted">Second harmonic</option><option value="flat">Frozen sensor</option><option value="paste">Paste bench CSV</option></select></label>
+<label class="form-label">Fit frequency (Hz)<input id="freq" type="number" class="form-control" value="21" min="0.01" max="5000" step="any"></label>
+</div>
+<div id="custom" hidden><label class="form-label">Relative position CSV · seconds and millimetres<textarea class="form-control" id="raw" rows="5" spellcheck="false" maxlength="2000000" placeholder="time_s,position_mm"></textarea></label>
+<div class="viz-row"><button class="btn btn-primary" id="apply">Fit recording</button><button class="outline" id="keepTrace">Save recording CSV</button></div></div>
+<div class="fitline" id="status" role="status"></div>
+<div id="fitout">
+<div class="fitkey"><span>Position (mm)</span><span>Drive fit</span></div>
+<div id="wave"></div>
+<table class="table table-sm"><tbody id="metrics"></tbody></table>
+<details><summary class="cursor-interaction">Screening rules and record</summary>
+<div class="text-small fitline">Least squares fits an offset, linear drift and a sinusoid at the specified frequency. Review if the fit explains less than 95% of detrended variation, the two half amplitudes differ by more than 10% of their mean, residual RMS exceeds 15% of peak amplitude, a local error exceeds 55% of amplitude, or a linear span of at least four samples lasts a tenth of a cycle. These are screening thresholds. Confirm sensor scale, sampling and drive synchronisation separately.</div>
+<label class="form-label">Fit record<textarea class="form-control" id="record" rows="5" readonly></textarea></label>
+</details>
+</div>
+</div><div id="transfer" hidden>
+<div class="viz-controls"><label class="form-label">Matched block<input id="pair" class="form-control" type="number" min="1" value="1"></label><label class="form-label">Recording ID<input id="sampleID" class="form-control" maxlength="48"></label></div>
+<div class="section"><button id="handoff" class="btn">Add fit to bench trials</button></div>
+<div id="transfermsg" role="status"></div></div></section><section class="pane" id="view3" hidden><div class="viz-row"><label class="outline upload">Open result JSON<input type="file" id="uploadResult" accept=".json,application/json"></label><a class="outline" href="/compute?study=capsule">Batch design ↗</a></div><div id="mm25gpu">
+
+<label class="form-label">Colab result<select class="form-select" id="source"><option value="demo">Reconstructed reference</option><option value="own">Paste result JSON</option></select></label>
+<div id="entry" hidden><label class="form-label">micromotion-capsule-result.json<textarea id="result" class="form-control" rows="5" spellcheck="false" maxlength="150000"></textarea></label>
+<button class="btn btn-primary" id="audit">Check result</button></div>
+<div id="verdict" class="rblock" role="status"></div>
+<div id="summary">
+<div id="match" class="rblock"></div>
+<div class="pair"><span>Reported training hits</span><output id="declared"></output></div>
+<div class="pair"><span>Replayed training hits</span><output id="replayed"></output></div>
+<div id="settings" class="rblock"></div>
+<div class="pair"><span>Starting design · holdout</span><output id="base"></output></div>
+<div class="track"><div id="barA"></div></div>
+<div class="pair"><span>Selected design · holdout</span><output id="test"></output></div>
+<div class="track"><div style="background:var(--viz-series-2)" id="barB"></div></div>
+<div class="rblock" id="gain"></div>
+<details><summary class="cursor-interaction">Reproducibility record</summary>
+<div class="text-small rblock">The browser regenerates one indexed candidate and its training draws. It compares that design with the baseline using a second random stream. This checks the score, without proving global optimality, runtime or hardware performance.</div>
+<label class="form-label">Audit JSON<textarea id="log" class="form-control" rows="7" readonly></textarea></label>
+</details>
+</div>
+</div></section><section class="pane" id="view4" hidden><div class="viz-row"><button class="outline" id="exportSheet">Download plan</button><label class="outline upload">Import results<input id="uploadBench" type="file" accept=".csv,text/csv"></label></div><p class="text-small">A, B and C use the reference designs. Enter peak displacement in mm, FAIL for a confirmed failure or NA for an unresolved reading.</p><div id="mm25bench">
+
+<div class="split">
+<label class="form-label">Blocks<select id="blocks" class="form-select"><option>6</option><option selected>12</option><option>24</option><option>60</option><option>120</option></select></label>
+<label class="form-label">Order seed<select id="rng" class="form-select"><option>8388</option><option>21</option><option>1001</option></select></label>
+</div>
+<div class="step" id="count"></div>
+<div class="step"><label class="form-label">Blank plan · copy as CSV<textarea class="form-control" rows="5" id="sheet" readonly></textarea></label></div>
+<div class="step"><label class="form-label">Results<select class="form-select" id="mode"><option value="example">Synthetic demonstration</option><option value="own">Paste completed plan</option></select></label></div>
+<div class="step" id="importer" hidden>
+<label class="form-label">Completed CSV · use the A, B and C columns regardless of run order<textarea class="form-control" id="rawsheet" rows="5" spellcheck="false" maxlength="50000"></textarea></label>
+<button class="btn btn-primary" id="check">Check all blocks</button></div>
+<div role="status" class="step" id="checkstatus"></div>
+<div id="tablearea">
+<table class="table table-sm"><thead><tr><th>Design</th><th class="text-end">Hits</th><th class="text-end">Fail</th><th class="text-end">NA</th><th class="text-end">Yield range</th></tr></thead><tbody id="totals"></tbody></table>
+<div class="step text-small">The lower bound counts every NA as a miss. The upper bound counts every NA as a hit. Confirmed failures count as misses in both.</div>
+<table class="table table-sm"><thead><tr><th>Pair</th><th class="text-end">Blocks</th><th class="text-end">Wins / losses</th><th class="text-end">Adj. p</th></tr></thead><tbody id="pairs"></tbody></table>
+<details><summary class="cursor-interaction">Paired analysis and record</summary>
+<div class="step text-small">A win means only the first design reached the band in that block. Complete pairs contribute to the two-sided exact McNemar test, with Bonferroni correction for three comparisons. Missing measurements may bias this test. A large p-value does not establish equivalence. Block counts are planning choices, without a power calculation.</div>
+<label class="form-label">Summary JSON<textarea class="form-control" id="recordplan" rows="5" readonly></textarea></label></details>
+</div>
+</div></section><section class="pane" id="view5" hidden><p class="text-small">Reference peak from <a href="https://doi.org/10.3390/mi14071320" target="_blank" rel="noopener">Zhang, Ma & Xu (2023), Fig. 2 ↗</a>. The model curve is illustrative.</p><div id="mm25helix">
+
+<label class="form-label">Frequency response<select class="form-select" id="kind"><option value="paper">Published peak · explore model</option><option value="demo">Synthetic sweep · fit step-out</option><option value="csv">Paste measured sweep</option></select></label>
+<div id="sweep" hidden>
+<label class="form-label">CSV · increasing positive frequencies, speed magnitudes<textarea id="data" rows="5" maxlength="80000" spellcheck="false" placeholder="frequency_Hz,speed_um_s" class="form-control"></textarea></label>
+<button class="btn btn-primary" id="fit">Fit sweep</button>
+</div>
+<div id="params">
+<div class="stack"><label class="form-label"><span class="lab">Field<output id="bv"></output></span><input type="range" id="field" min="2" max="12" step=".5" value="8" class="form-range"></label>
+<label class="form-label"><span class="lab">Viscosity<output id="etav"></output></span><input type="range" id="eta" min="1" max="10" step=".1" value="2.5" class="form-range"></label></div>
+</div>
+<div class="gap" role="status" id="msg"></div>
+<div id="helout">
+<div id="chart"></div>
+<div id="label" class="text-small gap"></div>
+<label class="form-label"><span class="lab">Drive frequency<output id="fread"></output></span><input id="drive" type="range" class="form-range" min="0" max="90" step=".1" value="43.7"></label>
+<div class="gap lab"><span>Model speed</span><output id="pred"></output></div>
+<div id="stats" class="gap"></div>
+<details><summary class="cursor-interaction">Model assumptions and fit</summary>
+<div class="gap text-small">Below step-out the swimmer locks to the drive. Above it the mean rotation rate is f − √(f² − f₍c₎²). Speed is proportional to this rate. The reference uses a single published peak to set the proportionality and step-out. Varying field and viscosity assumes f₍c₎ scales with field divided by viscosity, at fixed geometry and magnetic moment. The curve is an idealised phase-lock model.</div>
+<div class="gap text-small">For a sweep, rows 2, 5, 8 and every third point thereafter are held back. A grid search fits the step-out frequency and least squares fits the speed scale. Compare held-out RMS error with a straight line through the origin. This is a within-sweep interpolation test. Use independent runs for validation.</div>
+<label class="form-label">Model record<textarea readonly id="helrecord" rows="4" class="form-control"></textarea></label>
+</details>
+</div>
+</div></section><section class="pane" id="view6" hidden><div class="viz-row"><label class="outline upload">Import decay CSV<input type="file" id="uploadDecay" accept=".csv,text/csv"></label></div><div class="viz-controls"><label class="form-label">Reference capsule<select id="calref" class="form-select"><option>A</option><option selected>B</option><option>C</option></select></label>
+<label class="form-label">Signal<select class="form-select" id="calsrc"><option value="demo">Simulated decay</option><option value="user">Paste ringdown CSV</option></select></label></div>
+<div id="calbox" hidden><label class="form-label">At release · time_s,position_mm<textarea rows="4" id="caldata" class="form-control" maxlength="180000"></textarea></label><label class="form-label">Effective mass (g)<input id="mass" type="number" class="form-control" min=".5" max="5" value="2" step=".01"></label></div>
+<div class="section"><button id="identify" class="btn btn-primary">Estimate damping and stiffness</button></div>
+<div role="status" id="fitstatus"></div><button id="calSim" class="outline" hidden>Simulate fitted model →</button><div id="calplot"></div>
+<table class="table table-sm"><tbody id="calnumbers"></tbody></table>
+<div class="section text-small">Fit a single decaying oscillation with offset and drift. Capture 48–2,048 points from release with anti-alias filtering at ≥5 samples per fastest expected cycle. A single trace cannot establish assembly repeatability.</div></section><section class="pane" id="view7" hidden><div class="viz-controls"><label class="form-label">Capsule<select id="variant" class="form-select"><option value="A">A · Original</option><option value="B">B · Colab reference</option><option value="C" selected>C · Reference search</option><option value="search">Latest search</option><option value="import">Replayed candidate</option><option value="cal">Calibrated model</option></select></label>
+<label class="form-label">Axial clearance (mm)<input type="number" id="clearance" class="form-control" min="0" max="5" step=".05" value="0.60"></label>
+<label class="form-label">Contact stiffness (N/m)<input type="number" id="spring" class="form-control" min="1" max="500" value="65"></label>
+<label class="form-label">Contact damping (N·s/m)<input type="number" id="damp" class="form-control" min="0" max=".5" step=".005" value=".025"></label></div>
+<div class="viz-row"><button class="btn btn-primary" id="compute">Simulate contact</button><button class="btn" id="verify">Halve timestep</button></div>
+<div class="section" id="msg2" role="status"></div>
+<div id="dynamic" hidden>
+<div id="drawing"></div>
+<label class="form-label">Replay · last three cycles<input class="form-range" id="position" type="range" min="0" max="1000" value="500"></label>
+<div class="tabular-nums section" id="telemetry"></div>
+<table class="table table-sm"><tbody id="numbers"></tbody></table>
+<details><summary class="cursor-interaction">Simulation method</summary>
+<div class="section text-small">One-dimensional mass and compliant stop with equal and opposite contact forces. The stop has 3 g effective mass, 25 N/m support and 0.09 N·s/m damping. Contact force is clamped at zero on separation. Fixed-step RK4 integrates 18 cycles. Stroke is half the range of the final three cycles. The energy residual covers the full run. No fluid forces or tissue calibration.</div></details></div></section><section class="pane" id="view8" hidden><div class="section">Current tab only · raw recordings excluded</div><div class="viz-row"><button class="btn btn-primary" id="compose">Generate record</button><button class="outline" id="downloadStudy">Download JSON</button></div><div role="status" id="bookstatus" class="section"></div><label class="form-label">Copy JSON to keep this snapshot<textarea class="form-control" rows="12" readonly id="bundle"></textarea></label><div class="section text-small">The snapshot includes model settings, quality flags, calibration estimates, simulation diagnostics and paired trial summaries. Save the raw data separately.</div></section>

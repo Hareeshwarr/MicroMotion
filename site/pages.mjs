@@ -1,3 +1,4 @@
+import {validation,routes as validations} from './validation.mjs'
 import {bench} from './bench-study.mjs'
 import {compute} from './compute.mjs'
 import {robots} from '../src/library.js'
@@ -5,9 +6,9 @@ import {labs,guides,personal,research} from './directory.mjs'
 import {figure} from './figures.mjs'
 import {ArrowUpRight,ArrowRight,ArrowLeft,Search,ChevronRight,Sun,Moon,Menu,Folder,Box,X,Download,Grid2x2,List} from 'lucide'
 const icon=(ic,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">${ic[2].map(([tag,p])=>'<'+tag+' '+Object.entries(p).map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('')}</svg>`
-const origin='https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site'
+const origin='https://micromotion-lab-studio.hareeshwarr.chatgpt.site'
 const nav=[['robots','Robots'],['tools','Lab tools'],['research','Research'],['guides','Guides']]
-const group=p=>p==='/bench-study'||p==='/compute'||p.startsWith('/labs/')?'tools':p.split('/')[1]
+const group=p=>p.startsWith('/validation')||p==='/bench-study'||p==='/compute'||p.startsWith('/labs/')?'tools':p.split('/')[1]
 const links=p=>nav.map(([path,t])=>`<a href="/${path}" ${path===group(p)?'aria-current="page"':''}>${t}</a>`).join('')
 const logo=`<a class="wordmark" href="/"><img width="31" height="31" alt="" src="/brand.svg">MicroMotion</a>`
 const myLab=`<a class="mine" href="/my-lab">${icon(Folder,16)}My lab</a>`
@@ -34,18 +35,19 @@ const spotlight=`<section class="spot" aria-label="Featured robots" aria-roledes
 const documents={}
 function add(p,title,content,description=title+' in the MicroMotion lab for small-scale robot design, simulation and prototype testing.'){
  const name=title+' · MicroMotion'
- documents[p]=`<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name}</title><meta name="description" content="${description}"><meta property="og:title" content="${name}"><meta property="og:description" content="${description}"><meta property="og:url" content="${origin+p}"><link rel="canonical" href="${origin+p}"><link rel="icon" href="/brand.svg"><link rel="manifest" href="/manifest.webmanifest"><link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/site.css">${["/compute","/bench-study"].includes(p)?'<link rel="stylesheet" href="/batch.css">':""}<script src="/appearance.js"></script><script src="/site.js" defer></script></head><body>${header(p)}<main class="width">${content}</main>${footer}</body></html>`
+ documents[p]=`<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name}</title><meta name="description" content="${description}"><meta property="og:title" content="${name}"><meta property="og:description" content="${description}"><meta property="og:url" content="${origin+p}"><link rel="canonical" href="${origin+p}"><link rel="icon" href="/brand.svg"><link rel="manifest" href="/manifest.webmanifest"><link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/site.css">${["/compute","/bench-study"].includes(p)?'<link rel="stylesheet" href="/batch.css">':""}${p.startsWith('/validation')?'<link rel="stylesheet" href="/validation.css">':''}<script src="/appearance.js"></script><script src="/site.js" defer></script></head><body>${header(p)}<main class="width">${content}</main>${footer}</body></html>`
 }
-add('/','Robotics Lab',spotlight+`<div class="sectionTitle"><h2>Lab workspaces</h2><a href="/tools">Browse tools ${icon(ArrowRight,16)}</a></div>`+tools()+list('Practical guides',tour))
+add('/','Robotics Lab',spotlight+`<div class="sectionTitle"><h2>Lab workspaces</h2><a href="/validation">Validation lab ${icon(ArrowRight,16)}</a></div>`+tools()+list('Practical guides',tour))
 const filter=ph=>`<label class="filter">${icon(Search,16)}<input type="search" placeholder="${ph}" aria-label="${ph}" id="filter"></label>`
 const empty='<p id="empty" hidden>No matches. Try a different search.</p>'
 add('/robots','Robot library',intro('Robot library',cta('components','Component tests'))+`<div class="toolbar">${filter('Find a robot')}<select aria-label="Robot scale" id="scale"><option value="">All scales</option><option>Nano</option><option>Micro</option><option>Milli</option></select><button id="grid" aria-label="Grid layout">${icon(Grid2x2)}</button><button id="list" aria-label="List layout">${icon(List)}</button></div>
 <section class="models">${robots.map(r=>`<a class="model" data-scale="${r.scale}" href="/robots/${r.id}"><img loading="lazy" src="/models/${r.id}.webp" width="400" height="220" alt=""><div><strong>${r.name}</strong><span>${r.drive}</span></div><small>${r.size}</small></a>`).join('')}</section>`+empty)
 const directory=labs.map(([,n,,d])=>list(n,d)).join('')+list('Research',research.flatMap(x=>x[1]))+list('My lab',personal)
-const shortcuts=['builder','compute','tools/Tracker','tools/Design','tools/Logger','tools/Workbench'].map(p=>labs.flatMap(x=>x[3]).find(r=>r[0]===p))
+const shortcuts=['validation','builder','compute','tools/Tracker','tools/Design','tools/Logger','tools/Workbench'].map(p=>labs.flatMap(x=>x[3]).find(r=>r[0]===p))
 add('/tools','Lab tools',intro('Lab tools',cta('tools/all','All tools'))+tools()+list('Quick access',shortcuts))
 add('/tools/all','All tools',back('tools','Lab tools')+intro('All tools',filter('Filter tools'))+directory+empty)
 for(const [slug,name,,data] of labs)add('/labs/'+slug,name,back('tools','Lab tools')+intro(name,cta(data[0][0],'Open '+data[0][1].toLowerCase()))+`<div class="list">${rows(data)}</div>`)
+for(const [path,title,description,n] of validations)add(path,title+' · Validation lab',validation(n),description)
 add('/bench-study','Bench comparison',bench,'Compare paired readings from two designs against the predicted yield and extract capsule amplitude from calibrated position traces.')
 add('/compute','Batch design',compute,'Search robot designs in a browser worker or Google Colab, then compare performance on held-out simulated trials.')
 add('/research','Research',intro('Research',cta('papers','Search papers',Search))+research.map(([name,data])=>list(name,data)).join(''))
@@ -56,5 +58,5 @@ add('/about','About MicroMotion',`<article class="reading"><h1>About MicroMotion
 <h2>What the results mean</h2><p>The illustrations show conceptual assemblies. The numerical tools use simplified models with different assumptions. Check each model’s units and limits before comparing runs. The lab has no clinical or hardware validation.</p>
 <h2>Evidence</h2><p>The trajectory tools include measurements of artificial microswimmers from Smita Sontakke’s CC0 dataset. They can test a tracking pipeline. Capsule contact, controller trials and stiffness exercises use simulated data unless you provide measurements.</p>
 <h2>Storage</h2><p>Guest records are stored in this browser. Export important work before clearing site data. Recently opened tools are listed by name on this device without their settings or files.</p>${cta('research','Explore the studies')}</article>`)
-export const searchIndex=[...nav,['tools/all','All tools'],['my-lab','My lab'],['about','About & methods'],...labs.flatMap(([slug,name,,tools])=>[['labs/'+slug,name],...tools]),...research.flatMap(r=>r[1]),...personal,...tour,...robots.map(r=>['robots/'+r.id,r.name,r.drive])].map(([p,n,d])=>['/'+p,n,d||''])
+export const searchIndex=[...nav,...validations.slice(1).map(([path,name,d])=>[path.slice(1),name,d]),['tools/all','All tools'],['my-lab','My lab'],['about','About & methods'],...labs.flatMap(([slug,name,,tools])=>[['labs/'+slug,name],...tools]),...research.flatMap(r=>r[1]),...personal,...tour,...robots.map(r=>['robots/'+r.id,r.name,r.drive])].map(([p,n,d])=>['/'+p,n,d||''])
 export default documents

@@ -147,7 +147,7 @@ def save_result(result):
     print('Result saved to',name)
     from IPython.display import display, HTML
     encoded = base64.urlsafe_b64encode(payload.encode()).decode()
-    url = "https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/compute#batch="+encoded
+    url = "https://micromotion-lab-studio.hareeshwarr.chatgpt.site/compute#batch="+encoded
     display(HTML('<a href="'+url+'" target="_blank" rel="noopener noreferrer">Audit this candidate in MicroMotion ↗</a>'))
     try:
         from google.colab import files

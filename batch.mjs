@@ -6,7 +6,7 @@ import {join} from 'node:path'
 import {robots} from './src/library.js'
 import {parameters,query,runSpec,protocol,auditCSV} from './src/loop-audit.js'
 import {optimise,tournament} from './src/loop-core.js'
-const base='https://micromotion-lab-studio.hareeshwarr9999.chatgpt.site/loop?'
+const base='https://micromotion-lab-studio.hareeshwarr.chatgpt.site/loop?'
 const header='robot,output,seed,rounds,searches,candidates,baseline_hits,selected_hits,paired_draws,change_pp,lower_pp,upper_pp,baseline_rmse,selected_rmse,replay'
 function evaluate({s,dir}){
  const pilots=[]

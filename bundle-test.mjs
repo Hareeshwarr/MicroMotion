@@ -65,6 +65,6 @@ for(const path of paths){
  const res=await fetchPage(path),html=await res.text()
  assert(res.headers.has('Content-Security-Policy-Report-Only'))
  assert(!res.headers.has('Content-Security-Policy'))
- assert(html.includes('name="description"')&&html.includes('property="og:title"')&&html.includes('hareeshwarr9999.chatgpt.site'+path+'"'),path)
+ assert(html.includes('name="description"')&&html.includes('property="og:title"')&&html.includes('hareeshwarr.chatgpt.site'+path+'"'),path)
 }
 console.log('Verified route metadata, PWA privacy, all 8 overlay tracks, pressure limits, 31 failure rows, command warnings and 9 regression scenarios.')
