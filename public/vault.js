@@ -24,7 +24,7 @@ export const SHARE_MAX_ENCODED_CHARS = 64 * 1024;    // fragment length cap befo
 export const MAX_BUNDLE_BYTES = 1024 * 1024;         // metadata bundle cap (Pass 2 §3.2)
 
 export const MODULES = ["Live", "Capsule", "Swarm", "Nano", "Tracker", "Bench", "Design", "Jig", "Challenge",
-  "Study", "Data", "Feed", "Research", "Archive", "Logger", "Actuator", "Stiffness", "Runbook", "Atlas", "Lab3D", "Workbench", "ForecastBench", "DesignBench", "ComponentBench", "SolverBench", "ParticleBench"];
+  "Study", "Data", "Feed", "Research", "Archive", "Logger", "Actuator", "Stiffness", "Runbook", "Atlas", "Lab3D", "Workbench", "SwarmBench", "ForecastBench", "DesignBench", "ComponentBench", "SolverBench", "ParticleBench"];
 export const FAMILIES = ["helical", "capsule", "swarm", "janus", "bubble", "acoustic", "gripper", "cilia", "shape-memory"];
 
 /* ------------------------------------------------------------------ units -> SI */

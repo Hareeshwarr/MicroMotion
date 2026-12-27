@@ -8,7 +8,7 @@ const group=(name,unit)=>unit?name+' ('+unit+')':name
 const id=r=>'MM–'+String(robots.indexOf(r)+1).padStart(2,'0')
 const img=r=>'<div class="visual '+r.id+'">'+(r.id==='capsule'?'<div class="casePic"><img alt="" src="/case.webp"><img alt="" src="/piston.webp"></div>':'<img width="840" height="456" alt="" src="/models/'+r.id+'.webp">')+'</div>'
 export const matches=()=>[...robots.map(r=>[r.name,'/robots/'+r.id]),...components.map(p=>[p.name+' · '+p.robot.name,'/components/'+p.key])]
-export const benchLink=s=>Object.hasOwn(s,'track')&&Object.hasOwn(s,'steps')?'/forecast?'+new URLSearchParams(s):['builder','map','optimize','validate','revisions'].includes(s.stage)?'/'+s.stage+'?'+new URLSearchParams(s):s.particle?'/transport?'+new URLSearchParams(s):s.rig?'/physics?'+new URLSearchParams(s):'/components/'+encodeURIComponent(s.component)+'?'+new URLSearchParams(s)
+export const benchLink=s=>['arena','policy','campaigns'].includes(s.lab)?'/'+s.lab+'?'+new URLSearchParams(s):Object.hasOwn(s,'track')&&Object.hasOwn(s,'steps')?'/forecast?'+new URLSearchParams(s):['builder','map','optimize','validate','revisions'].includes(s.stage)?'/'+s.stage+'?'+new URLSearchParams(s):s.particle?'/transport?'+new URLSearchParams(s):s.rig?'/physics?'+new URLSearchParams(s):'/components/'+encodeURIComponent(s.component)+'?'+new URLSearchParams(s)
 const settings=(v,extra)=>Object.assign(Object.fromEntries(v.map((x,i)=>['input'+i,x])),extra)
 const read=(q,limits,defaults)=>defaults.map((val,i)=>{
  const raw=q.get('input'+i),x=Number(raw),[,,a,b]=limits[i]

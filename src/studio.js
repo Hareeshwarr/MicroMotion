@@ -1,3 +1,4 @@
+import {fromDesign,profiles} from './arena-config.js'
 import {robots,initialValues,sweepPart} from './library.js'
 import {plot} from './catalog.js'
 import {optimize} from './optimizer.js'
@@ -51,7 +52,7 @@ function builder({root,robot:r,values:v,icon,toast,download,link,save,go,set}){
  <input aria-label="Adjust ${label}" type="range" min="${a}" max="${b}" step="${s}" value="${v[i]}"></label>`).join('')}</div>
  <div class="actions12 save14"><button id="save14" class="primary">${icon(Bookmark,16)} Save design</button><a class="button" id="test14">${icon(Settings2,16)} Map</a></div></div>
  <div class="imports14"><button id="export14">${icon(Download,16)} Design JSON</button><button id="import14">${icon(Upload,16)} Import</button><input id="file14" hidden type="file" accept=".json"></div>
- <div class="refs12"><a id="designOpt">Optimise parameters</a><a id="designSim"></a><a href="/revisions" id="designRev">Compare saved designs</a></div></div></div>`
+ <div class="refs12">${Object.hasOwn(profiles,r.id)?'<a id="swarmLink">Test in swarm arena</a>':''}<a id="designOpt">Optimise parameters</a><a id="designSim"></a><a href="/revisions" id="designRev">Compare saved designs</a></div></div></div>`
  let scene,disposed=false
  const fields=Array.from(root.querySelectorAll('#controls12 label'))
  function draw(){
@@ -61,6 +62,7 @@ function builder({root,robot:r,values:v,icon,toast,download,link,save,go,set}){
    a.querySelector('output').textContent=N(outputs[i])+' '+p.unit
   })
   $('test14').href=link('map',v);$('designOpt').href=link('optimize',v);$('designRev').href=link('revisions',v)
+  if($('swarmLink'))$('swarmLink').href=fromDesign(r,v)
   const sim=$('designSim')
   if(r.scale==='Nano'){sim.textContent='Simulate 400 particles';sim.href='/transport?'+new URLSearchParams({particle:r.id,...pack(v)})}
   else{sim.textContent='Open related 3D simulation';sim.href='/workbench?'+new URLSearchParams({family:r.family,...r.config(v)})}

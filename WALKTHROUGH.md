@@ -1,5 +1,15 @@
 # MicroMotion • Prototype workbench
 
+## Swarm navigation
+
+Open /arena. The groups use the same seed. The hollow markers travel directly toward the target and the solid markers follow the flow guide or a learned policy. Drag a barrier at five seconds. Rewind and scrub across that edit. Cut propulsion and watch how the field continues to move agents. The worker recomputes the 20 second trajectory on each change. Save a trial to preserve the event sequence and replay frame.
+
+Choose Training for a coarse-grid Q-learning exercise. Test in arena sends the learned directions to the continuous position model. The grid and arena scores can differ. The Batch experiments page repeats each condition with multiple random seeds and offers individual replays. Batch progress belongs to the current tab, with an optional results snapshot in the vault.
+
+Open /swarm-study to examine 480 simulated controller runs across four layouts, five flow speeds and eight seeds. Compare contact as well as arrival. The three runs for one seed use identical initial positions. The arena and policy models are simplified software prototypes without physical validation.
+
+Run node swarm-benchmark.mjs to regenerate outputs/swarm/results.csv and summary.csv. The public study reads public/swarm-results.csv. Compare it with the generated results after any solver change.
+
 ## Robot engineering
 
 1. Open /builder and select the helical swimmer. Isolate a part, explode the assembly, and change helix pitch. Save a design. Meshes are illustrative, assembled, and unchecked for fabrication. Use the unit suffix in STL filenames. GLB uses metres. Design JSON can be imported back into the builder.

@@ -8,6 +8,7 @@ import {UserRound,LogIn,LogOut,Sun,Moon,LayoutDashboard,ClipboardCheck,AudioLine
 import {initial,limits} from '../design.js'
 import {guestDB} from './guest.js'
 import {PanelLeft,Box,ChartNoAxesCombined,SlidersHorizontal,Scale,FolderOpen,NotebookPen,Database,BookOpen,Grid2X2,Search,CircleHelp,Save,Play,Pause,RotateCcw,Maximize,Minimize,Waves,Plus,Minus,Focus,Activity,Magnet,Gauge,Wind,Axis3d,CircleDot,Download,Trash2,FileText,X,Bookmark,Upload,ScanLine,Network,FlaskConical,Orbit,Layers,Microscope,Settings2,Clock3,Workflow,Component,Video,Landmark,PenLine,ChartSpline,RefreshCw,ArrowDownToLine,Check,Info,Camera,Table2,BookMarked,Expand,ChevronDown,ChartScatter,Waypoints,Cuboid,Library,Book,Move3D} from 'lucide'
+import {openArena} from './arena.js'
 import {forecastPage} from './forecast.js'
 import {defaults,fields,solve} from '../model.js'
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[<>&"']/g,m=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'})[m]),fmt=(v,n=1)=>Number(v).toFixed(n),num=(v)=>Number(v.toFixed(3)),pct=x=>fmt(100*x)+'%',when=d=>new Date(d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})
@@ -52,7 +53,7 @@ const instruments={
  Research:['Research guide','Explore research groups, open tools and primary sources.',Library],
  Archive:['Navigation archive','Review the original fixed-channel benchmark.',Landmark]
 }
-const nav=[['Workspace'],['/',LayoutDashboard,'Robot library'],['/builder',Cuboid,'Robot builder'],['/map',Grid2X2,'Response map'],['/optimize',Waypoints,'Inverse design'],['/validate',ChartScatter,'Calibration'],['/revisions',Layers,'Design history'],['/components',Component,'Component tests'],['/forecast',ChartSpline,'Motion forecast'],['/transport',Orbit,'Nano transport'],['/physics',Scale,'Solver comparison'],['/workbench',Box,'3D workbench'],['/tools/Workbench',ChartSpline,'Experiment studio'],['/tools/Atlas',Orbit,'Robot atlas'],['/notebook',NotebookPen,'Trial vault'],
+const nav=[['Workspace'],['/',LayoutDashboard,'Robot library'],['/builder',Cuboid,'Robot builder'],['/arena',Network,'Swarm arena'],['/policy',Waypoints,'Policy training'],['/campaigns',Workflow,'Batch experiments'],['/swarm-study',ChartNoAxesCombined,'Swarm study'],['/map',Grid2X2,'Response map'],['/optimize',Waypoints,'Inverse design'],['/validate',ChartScatter,'Calibration'],['/revisions',Layers,'Design history'],['/components',Component,'Component tests'],['/forecast',ChartSpline,'Motion forecast'],['/transport',Orbit,'Nano transport'],['/physics',Scale,'Solver comparison'],['/workbench',Box,'3D workbench'],['/tools/Workbench',ChartSpline,'Experiment studio'],['/tools/Atlas',Orbit,'Robot atlas'],['/notebook',NotebookPen,'Trial vault'],
  ['Bench'],['/tools/Tracker',ScanLine,'Video tracker'],['/tools/Logger',AudioLines,'Bench logger'],['/tools/Bench',ChartSpline,'Data bench'],['/tools/Actuator',Waves,'Sequencer'],['/tools/Design',Table2,'Experiment planner'],['/tools/Challenge',Activity,'Fault injection'],['/tools/Runbook',ClipboardCheck,'Runbook'],
  ['Simulation'],['/simulator',Magnet,'Helical swimmer'],['/tools/Capsule',Component,'Capsule dynamics'],['/sweep',Grid2X2,'Parameter sweep'],['/design',Component,'Design search'],['/experiments',FolderOpen,'Experiments'],['/compare',Scale,'Compare'],
  ['Research'],['/motion',Activity,'Motion lab'],['/datasets',Database,'Datasets'],['/papers',BookOpen,'Literature'],['/tools/Feed',Book,'Monitor'],['/tools/Research',Library,'Research guide'],['/tools',Layers,'All tools']]
@@ -215,6 +216,7 @@ async function route(){
  $page.innerHTML='<div class="shimmer listload" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i></div>'
  try{
   if(Object.hasOwn(stages,path.slice(1))){cleanup=studioPage({root:$page,icon,save,go,toast,download,api})||(()=>{});return}
+  if(['/arena','/policy','/campaigns','/swarm-study'].includes(path)){cleanup=openArena({root:$page,icon,save,go,toast,download});return}
   if(path==='/forecast'){
    const tracks=await api('tracks')
    if(v===version)forecastPage({root:$page,tracks,download,save})
@@ -369,7 +371,7 @@ async function sweepLab(v){
 }
 async function showRecord(id){
  const r=await api('records/'+id),p=r.payload
- const bench=r.kind==='snapshot'&&['ForecastBench','DesignBench','ComponentBench','SolverBench','ParticleBench'].includes(p.module)
+ const bench=r.kind==='snapshot'&&['SwarmBench','ForecastBench','DesignBench','ComponentBench','SolverBench','ParticleBench'].includes(p.module)
  const restoreRun=bench||['run','sweep','study','design'].includes(r.kind)||r.kind==='snapshot'&&Object.hasOwn(instruments,p.module)
  let details=r.kind==='note'?(p.linked&&records.find(a=>a.id===p.linked)?btn('linked',BookMarked,'Open linked record'):''):r.kind==='paper'?'<a href="'+esc(core.safePaperUrl(p.url)||'#')+'" target="_blank" rel="noopener">Europe PMC record</a>':r.kind==='dataset'?'<p>'+p.samples.length+' samples · '+fmt(p.samples.at(-1)[0]-p.samples[0][0],2)+' s</p>'+btn('track',Activity,'View trajectory'):'<pre>'+esc(JSON.stringify(r.kind==='snapshot'?{instrument:p.module,source:p.state?.source,scope:p.state?.scope,settings:p.state?.settings,results:p.state?.results}:r.kind==='design'?{options:p.options,feasible:p.feasible,proposed:p.suggested}:r.kind==='run'?{settings:p.settings,metrics:p.metrics}:r.kind==='sweep'?{settings:p.settings,best:p.best}:r.kind==='study'?{settings:p.settings,rates:p.rates}:p,null,2))+'</pre>'
  dialog(r.title,'<small>'+esc(r.kind)+' · '+when(r.created)+'</small><p class="long" style="white-space:pre-wrap;margin:12px 0">'+esc(r.notes)+'</p>'+details+'<div class="actions">'+(restoreRun?btn('restore',RotateCcw,'Reopen','primary'):'')+(r.kind==='snapshot'?btn('shareCfg',Bookmark,'Share settings'):'')+btn('edit',PenLine,'Edit')+btn('json',Download,'JSON')+btn('outCSV',Table2,'CSV')+btn('outMD',FileText,'Markdown')+btn('outPDF',FileText,'Print / PDF')+bare('remove',Trash2,'Delete record')+'</div>')

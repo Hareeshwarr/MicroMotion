@@ -10,7 +10,9 @@
     "test:station": "node station/pass6/verify-physics.mjs && node station/pass7/verify-pass7.mjs",
     "reference": "node station/reference.mjs",
     "test:library": "node library-test.mjs",
-    "test:studio": "node assembly-test.mjs && node calibration-test.mjs && node optimize-test.mjs && node engineering-test.mjs"
+    "test:studio": "node assembly-test.mjs && node calibration-test.mjs && node optimize-test.mjs && node engineering-test.mjs",
+    "test:swarm": "node swarm-core-test.mjs && node policy-test.mjs && node swarm-integration-test.mjs",
+    "benchmark:swarm": "node swarm-benchmark.mjs"
   },
   "keywords": [],
   "author": "",
