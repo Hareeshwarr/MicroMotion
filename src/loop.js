@@ -113,7 +113,7 @@ export function loopPage({root,save,download,toast,go}){
   ${row('Configuration','Baseline','Selected')}
   ${r.inputs.map((d,i)=>row(label(d),F(s.v[i]),F(b.v[i]))).join('')}
   ${row('Target RMSE · '+unit,F(o.rms),F(b.rms))}${row('Below / above band',o.below+' / '+o.above,b.below+' / '+b.above)}
-  <div class="actions12">${link('builder','Edit design',b.v)}${link('tolerances','Check variation',b.v,extra)}${link('acceptance','Verify on bench',b.v,extra)}${r.id==='capsule'?link('servo','Test controller',b.v):link('twin','Sensor twin',b.v,extra)}</div>
+  <div class="actions12">${link('builder','Edit design',b.v)}${link('tolerances','Check variation',b.v,extra)}${link('acceptance','Verify on bench',b.v,extra)}${r.id==='capsule'?link('servo','Test controller',b.v)+link('resilience','Stress test',b.v):link('twin','Sensor twin',b.v,extra)}</div>
   <details><summary>Most extreme trial · ${F(b.worst.value)} ${unit}</summary><p>${r.inputs.map((d,i)=>d[0]+' '+F(b.worst.v[i])+' '+d[1]).join(' · ')}</p>${link('builder','Inspect extreme case',b.worst.v)}</details>
   <div class="actions12"><a class="button" href="${url('loop',{...settings,...pack(b.v),seed:(s.seed+1)>>>0})}">Refine with fresh seed</a></div>`
   redraw()

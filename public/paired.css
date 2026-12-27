@@ -1,0 +1,47 @@
+.pr19 .grid15{margin-top:20px;grid-template-columns:minmax(0,2fr) minmax(312px,1fr)}
+.pr19 .title12 .tools15{margin-top:0}
+.pr19 .line12{flex-wrap:wrap;gap:6px 12px}
+#pr19error:not(:empty){margin-top:18px;font-size:14px;color:var(--g1)}
+#pr19plot{cursor:crosshair}
+#pr19plot svg,#pr19hist svg{display:block;width:100%;font:13px var(--font-mono);fill:var(--g3)}
+#pr19hist svg{max-height:165px}
+.pr19 .prBar,.pr19 .prCopy{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pr19 .prBar{border-block:1px solid var(--border);margin-top:10px;padding:10px 0}
+#pr19slider{flex:1;min-width:100px;margin:0;accent-color:var(--g1);cursor:pointer}
+#pr19label{font:14px var(--font-ui);overflow-wrap:anywhere;color:var(--g2)}
+.pr19 .prMetric{display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:44px;border-bottom:1px solid var(--border);font-size:14px;overflow-wrap:anywhere}
+.pr19 .prMetric:last-child{border-bottom:none}
+#pr19point,#pr19estimate{display:grid;gap:10px;margin-top:14px}
+#pr19point{grid-template-columns:repeat(3,minmax(0,1fr))}
+#pr19estimate{grid-template-columns:1fr auto;margin-bottom:12px}
+#pr19point .prMetric,#pr19estimate .prMetric{display:grid;gap:5px;border:none}
+#pr19estimate .prMetric:first-child output{font-size:clamp(18px,2vw,25px);letter-spacing:-.045em;color:var(--ice)}
+#pr19estimate .prMetric:last-child{text-align:right;justify-content:end}
+#pr19point .prMetric:last-child output,#pr19stats .prMetric:nth-child(2) output{color:var(--ice)}
+#pr19groups{margin-top:10px}
+html body #page #pr19groups>:is(button,div){display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(82px,auto);gap:8px;align-items:center;text-align:right;min-height:44px;padding:9px 5px;width:100%;font-size:14px;background:none;border-radius:0;box-shadow:none;border:0;border-bottom:1px solid var(--border);white-space:normal}
+html body #page #pr19groups>div{font-size:13px;color:var(--g3)}
+#pr19groups :is(button,div)>:first-child{text-align:left;overflow-wrap:anywhere}
+html body #page #pr19groups button:is(:hover,[aria-pressed=true]){background:var(--raised);color:var(--g1)}
+#pr19groups button[aria-pressed=true] output{color:var(--ice)}
+html body #page #pr19form input[type=number]{min-height:44px;width:100%;text-align:right;font:14px var(--font-mono);background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px 8px;color:var(--g1)}
+.pr19 .prCopy{min-height:48px;cursor:pointer}
+.pr19 .prCopy input{accent-color:var(--g1);cursor:pointer}
+#pr19blank,#pr19reset{width:100%}
+@media(max-width:940px){
+ .pr19 .grid15{grid-template-columns:100%}
+ .pr19 .left15,.pr19 .right15{display:contents}
+ .pr19 .right15>section:first-child{order:1}
+ .pr19 .left15>section:nth-child(2){order:2}
+ .pr19 .right15>section:nth-child(2){order:3}
+ .pr19 .left15>section:nth-child(3){order:4}
+ .pr19 .right15>section:nth-child(3){order:5}
+ .pr19 .left15>details{order:6}
+ .pr19 .refs12{order:7}
+}
+@media(max-width:600px){
+ #pr19label{flex-basis:100%}
+ #pr19estimate{grid-template-columns:1fr}
+ #pr19estimate .prMetric:last-child{justify-content:start;text-align:left}
+ html body #page #pr19form input[type=number]{font-size:16px}
+}

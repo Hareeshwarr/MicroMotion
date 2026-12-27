@@ -23,7 +23,16 @@ function matrix(s,massRatio){
  const c=Math.cos(b*dt)*e,h=b===0?dt*e:Math.sin(b*dt)*e/b
  return [c+a*h,h,-w*w*h,c-a*h]
 }
-export function simulate(s,g=s,massRatio=1,record=true){
+export function simulate(s,g=s,massRatio=1,record=true,event=null,predict=false){
+ const first=event?.start??start,last=event?.end??end
+ const loadRatio=event?.load??-.3,dropRatio=event?.drop??.35,bias=event?.bias??.05
+ const resolution=event?.resolution??0
+ const observer=predict?matrix(event?.model??s,1):null
+ const kHat=event?.model?.input1??s.input1
+ const guarded=resolution>0&&event?.guard
+ const lagHat=event?.model?.lag??s.lag,observe=lagHat>0?1-Math.exp(-1/lagHat):1
+ let sensedHat=0,anchor=0,consecutive=0
+ let flat=0,prev=0,xhat=0,vhat=0,recovering=false,predicted=0,alarm=-1,inside=0,outside=0
  const [A,B,C,D]=matrix(s,massRatio)
  const {kp,ki,kd}=g,cap=s.input4
  const alpha=s.lag===0?1:1-Math.exp(-1/s.lag)
@@ -32,9 +41,30 @@ export function simulate(s,g=s,massRatio=1,record=true){
  const rows=[]
  for(let i=0;i<duration;i++){
   const ref=i<80?0:i<450?s.target:i<800?-s.target*.5:0
-  const fault=i>=start&&i<end?s.fault:'none'
-  if(fault!=='freeze')measured+=alpha*(x-measured)
-  const y=measured+(fault==='bias'?.05:0)
+  const fault=i>=first&&i<last?s.fault:'none'
+  if(fault!=='freeze'&&fault!=='combined')measured+=alpha*(x-measured)
+  const reading=measured+(fault==='bias'?bias:0)
+  const sensor=resolution?Math.round(reading/resolution)*resolution:reading
+  // Only samples and our own past command are available to the fallback.
+  // Neither the plant state nor the simulated event flag enters its decision.
+  if(predict){
+   flat=sensor===prev?flat+1:0
+   sensedHat+=observe*(xhat-sensedHat)
+   if(!flat){recovering=false;anchor=sensedHat}
+   // A coarse sensor can legitimately stay in one bin under a small excursion.
+   // Require predicted travel during the plateau before rejecting the sample.
+   const responsive=!guarded||Math.abs(sensedHat-anchor)>Math.max(.005,2*resolution)
+   consecutive=flat>=6&&Math.abs(sensor-xhat)>.005&&responsive?consecutive+1:0
+   if(consecutive>=(guarded?Math.ceil(6+3*lagHat):1))recovering=true
+   if(recovering){
+    predicted++;if(alarm<0)alarm=i
+    // Only the evaluator sees the event. These counters never enter feedback.
+    if(fault==='freeze'||fault==='combined')inside++
+    else outside++
+   }
+   prev=sensor
+  }
+  const y=recovering?xhat:sensor
   // Filter the measured derivative to avoid setpoint kick.
   derivative+=.35*((y-old)/dt-derivative)
   old=y
@@ -42,34 +72,44 @@ export function simulate(s,g=s,massRatio=1,record=true){
   const force=Math.min(cap,Math.max(-cap,raw))
   if(Math.abs(raw)>cap)clipped++
   if(Math.abs(raw)<=cap||raw*err<0)integral+=ki*err*dt
-  const applied=fault==='drop'?force*.35:force
-  const load=fault==='load'?-cap*.3:0
+  const applied=fault==='drop'?force*dropRatio:force
+  const load=fault==='load'||fault==='combined'?cap*loadRatio:0
   const steady=(applied+load)/s.input1
   const e=ref-x
   square+=e*e
   peak=Math.max(peak,Math.abs(x))
   worst=Math.max(worst,Math.abs(e))
   effort+=applied*applied
-  if(record)rows.push({i,ref,x,y,applied,raw,load,fault})
+  if(record)rows.push({i,ref,x,y,applied,raw,load,fault,sensor,xhat,recovering})
+  if(predict){
+   const center=force/kHat,dx=xhat-center
+   xhat=center+observer[0]*dx+observer[1]*vhat
+   vhat=observer[2]*dx+observer[3]*vhat
+  }
   const next=steady+A*(x-steady)+B*v
   v=C*(x-steady)+D*v
   x=next
  }
  const rms=Math.sqrt(square/duration),drive=Math.sqrt(effort/duration),saturation=clipped/duration
  const score=rms/s.target+.025*drive/cap+.05*saturation
- return {rows,rms,peak,worst,drive,saturation,score}
+ return {rows,rms,peak,worst,drive,saturation,score,predicted,alarm,inside,outside}
 }
-export function tune(s){
+export function* gainGrid(s){
  const k=s.input1,w=Math.sqrt(k/(s.input0*.001))
- // All injected faults are held out. Candidate gains scale with plant stiffness
+ // Candidate gains scale with plant stiffness
  // and natural frequency so the same grid works across capsule configurations.
- const train={...s,fault:'none'}
- let best=null, tested=0
  for(const p of [.15,.4,.8,1.5,2.5,4])
  for(const i of [0,.05,.15,.35,.7,1.2])
  for(const d of [.1,.4,.8,1.2,1.8,2.5]){
   const gains={kp:+(k*p).toFixed(5),ki:+(k*w*i).toFixed(5),kd:+(k*d/w).toFixed(6)}
   if(Object.entries(gains).some(([key,x])=>x>limits[key][1]))continue
+  yield gains
+ }
+}
+export function tune(s){
+ const train={...s,fault:'none'}
+ let best=null,tested=0
+ for(const gains of gainGrid(s)){
   const score=(simulate(train,gains,.9,false).score+simulate(train,gains,1.1,false).score)*.5
   tested++
   if(!best||score<best.score)best={...gains,score}

@@ -8,7 +8,7 @@ const group=(name,unit)=>unit?name+' ('+unit+')':name
 const id=r=>'MM–'+String(robots.indexOf(r)+1).padStart(2,'0')
 const img=r=>'<div class="visual '+r.id+'">'+(r.id==='capsule'?'<div class="casePic"><img alt="" src="/case.webp"><img alt="" src="/piston.webp"></div>':'<img width="840" height="456" alt="" src="/models/'+r.id+'.webp">')+'</div>'
 export const matches=()=>[...robots.map(r=>[r.name,'/robots/'+r.id]),...components.map(p=>[p.name+' · '+p.robot.name,'/components/'+p.key])]
-export const benchLink=s=>['loop','servo','replication','arena','policy','campaigns','trajectory-fit','match','tolerances','compliance','acceptance','adaptive','impact','track-benchmark'].includes(s.lab)?'/'+s.lab+'?'+new URLSearchParams(s):Object.hasOwn(s,'track')&&Object.hasOwn(s,'steps')?'/forecast?'+new URLSearchParams(s):['builder','map','optimize','validate','revisions','acceptance'].includes(s.stage)?'/'+s.stage+'?'+new URLSearchParams(s):s.particle?'/transport?'+new URLSearchParams(s):s.rig?'/physics?'+new URLSearchParams(s):'/components/'+encodeURIComponent(s.component)+'?'+new URLSearchParams(s)
+export const benchLink=s=>['resilience','paired','identify','loop','servo','replication','arena','policy','campaigns','trajectory-fit','match','tolerances','compliance','acceptance','adaptive','impact','track-benchmark'].includes(s.lab)?'/'+s.lab+'?'+new URLSearchParams(s):Object.hasOwn(s,'track')&&Object.hasOwn(s,'steps')?'/forecast?'+new URLSearchParams(s):['builder','map','optimize','validate','revisions','acceptance'].includes(s.stage)?'/'+s.stage+'?'+new URLSearchParams(s):s.particle?'/transport?'+new URLSearchParams(s):s.rig?'/physics?'+new URLSearchParams(s):'/components/'+encodeURIComponent(s.component)+'?'+new URLSearchParams(s)
 const settings=(v,extra)=>Object.assign(Object.fromEntries(v.map((x,i)=>['input'+i,x])),extra)
 const read=(q,limits,defaults)=>defaults.map((val,i)=>{
  const raw=q.get('input'+i),x=Number(raw),[,,a,b]=limits[i]
@@ -52,7 +52,7 @@ export function catalog({root,icon,go,save,download,toast}){
   const url=(s,l)=>path+'?scale='+s+'&layout='+(l?'list':'grid')
   const subset=robots.filter(r=>scale==='All'||r.scale===scale)
   paint(`<div class="title12"><h1>${parts?'Component tests':'Robot library'}</h1>
-  <div class="actions12">${parts?'':'<a class="button" href="/loop">Automated design</a><a class="button" href="/match">Match a speed</a>'}<a class="jump12" href="${parts?'/physics':'/components'}">${parts?'Compare solvers':'Component tests'}</a><a class="button primary" href="/builder">${I(Box)}Robot builder</a></div></div>
+  <div class="actions12">${parts?'':'<a class="button" href="/loop">Automated design</a><a class="button" href="/resilience">Fault testing</a>'}<a class="jump12" href="${parts?'/physics':'/components'}">${parts?'Compare solvers':'Component tests'}</a><a class="button primary" href="/builder">${I(Box)}Robot builder</a></div></div>
   <div class="filters12"><nav>${['All','Nano','Micro','Milli'].map(s=>tab((s==='All'?'All scales':s),url(s,list),s===scale)).join('')}</nav>
   <div class="actions12"><label class="search12">${I(Search)}<input id="filter12" type="search" aria-label="Filter library" placeholder="Filter ${parts?'components':'robots'}"></label>
   ${parts?'':tab(I(LayoutGrid)+'<span class="vis12">Grid</span>',url(scale,false),!list)+tab(I(Rows3)+'<span class="vis12">List</span>',url(scale,true),list)}</div></div>

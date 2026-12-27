@@ -22,7 +22,7 @@ function scope(s,a,b,show,w){
 export function servoPage({root,download,save,go}){
  let s=config(new URLSearchParams(location.search)),a,b,g,selection=455,raf,disposed=false,width=640
  root.innerHTML=`<div class="catalog12 studio14 lab15 sv18">
- <div class="title12"><h1>Shuttle control</h1><div class="tools15"><button id="svExport">Export CSV</button><button class="primary" id="svSave">Save trial</button></div></div>
+ <div class="title12"><h1>Shuttle control</h1><div class="tools15"><a id="svRobust" class="button">Fault testing</a><button id="svExport">Export CSV</button><button class="primary" id="svSave">Save trial</button></div></div>
  <div class="grid15"><div class="left15">
  <section class="panel12"><div class="line12"><h2>Position (mm) &amp; drive (mN)</h2><span>Simulated · 1 kHz</span></div>
  <div class="svKey"><span>Target</span><span>Manual</span><span>Tuned</span><label><input type="checkbox" id="svShow"> Tuned sensor</label></div>
@@ -100,6 +100,7 @@ export function servoPage({root,download,save,go}){
   const worse=outcomes.filter(([,x,y])=>y>x).map(([key])=>faults[key].toLowerCase())
   $('svNote').textContent=worse.length?'Tuned gains increase error for '+worse.join(', ')+'.':'Tuned gains match or reduce error across these five model tests.'
   $('svReport').innerHTML=row('Metric','Manual','Tuned')+['kp','ki','kd'].map(k=>row(names[k],n(s[k],6),n(g[k],6))).join('')+row('RMSE · mm',n(a.rms),n(b.rms))+row('Peak |x| · mm',n(a.peak),n(b.peak))+row('RMS · mN',n(a.drive),n(b.drive))+row('Clipped',n(a.saturation*100)+'%',n(b.saturation*100)+'%')
+  $('svRobust').href='/resilience?'+new URLSearchParams(s)
   $('svEdit').href='/builder?'+new URLSearchParams({...s,robot:'capsule'})
   $('svInfo').textContent=g.tested+' gain sets · '+(g.tested*2)+' simulations.'+(s.target*s.input1>s.input4?' The drive cannot hold the full step.':'')
   $('svAdopt').disabled=['kp','ki','kd'].every(k=>g[k]===s[k])

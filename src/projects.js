@@ -4,7 +4,7 @@ import {benchLink} from './catalog.js'
 import {config} from './trials.js'
 
 const schema='micromotion.project/1', prefix='micromotion.project.v1:', cap=120
-const routes=new Set(['design-study','loop','servo','replication','impact','track-benchmark','twin','adaptive','compliance','builder','map','revisions','optimize','validate','match','tolerances','acceptance','trajectory-fit','forecast','arena','policy','campaigns','swarm-study','transport','physics','datasets','tools/Tracker','tools/Bench','tools/Design','tools/Runbook','tools/Capsule'])
+const routes=new Set(['resilience','paired','identify','design-study','loop','servo','replication','impact','track-benchmark','twin','adaptive','compliance','builder','map','revisions','optimize','validate','match','tolerances','acceptance','trajectory-fit','forecast','arena','policy','campaigns','swarm-study','transport','physics','datasets','tools/Tracker','tools/Bench','tools/Design','tools/Runbook','tools/Capsule'])
 const experiments=['DesignBench','SwarmBench','ForecastBench','ComponentBench','SolverBench','ParticleBench']
 const pmc=/^https:\/\/europepmc\.org\/article\/[A-Za-z0-9_-]{1,16}\/[A-Za-z0-9_-]{1,64}$/
 const topics=['Capsule robotics','Magnetic control','Swarm robotics','Micro & milli','Nano & biohybrid']
@@ -21,7 +21,9 @@ const presets=[
  ['Automated design','Can we reduce sensitivity to manufacturing variation and still control the shuttle?',[
   ['Compare the five seeds','/design-study'],['Search for a robust design','/loop?robot=capsule'],['Test feedback with a frozen sensor','/servo?fault=freeze'],['Inspect contact','/impact'],['Review a physical test plan','/acceptance?robot=capsule']]],
  ['Forecast transfer','Does the model generalise to a different condition?',[
-  ['Review the source files','/datasets'],['Hold out one track','/track-benchmark?group=0'],['Hold out a group','/track-benchmark?group=1'],['Inspect a prediction','/forecast?group=1']]]
+  ['Review the source files','/datasets'],['Hold out one track','/track-benchmark?group=0'],['Hold out a group','/track-benchmark?group=1'],['Inspect a prediction','/forecast?group=1']]],
+ ['Controller robustness','How does sensor failure change tracking error on a capsule shuttle?',[
+  ['Estimate the mechanics','/identify'],['Test the original controller','/servo?fault=freeze'],['Replay a sensor freeze','/resilience?fault=freeze'],['Combine a freeze with a load','/resilience?fault=combined'],['Prepare paired trials','/paired'],['Check for stiffness drift','/identify?mode=shift']]]
 ]
 const esc=x=>String(x??'').replace(/[<>&"']/g,m=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'})[m])
 const invalid=msg=>{throw Error(msg)}
@@ -74,7 +76,7 @@ export function reference(paper){
 }
 export function newProject(name,preset=0){
  const [,question,links]=presets[preset]
- return {name:string(name.trim(),100)||invalid('Choose a project name.'),question,notes:'',topic:topics[[0,0,2,3,0,0,3][preset]],
+ return {name:string(name.trim(),100)||invalid('Choose a project name.'),question,notes:'',topic:topics[[0,0,2,3,0,0,3,0][preset]],
   items:links.map(([title,url])=>({kind:'tool',title,url,detail:'Workflow',annotation:''}))}
 }
 function checked(p,local=false){

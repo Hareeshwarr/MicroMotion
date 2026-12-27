@@ -1,0 +1,37 @@
+.identify19 .grid15{margin-top:20px;grid-template-columns:minmax(0,2fr) minmax(320px,1fr)}
+.identify19 .line12{flex-wrap:wrap}
+.identify19 .id19legend{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:12px 0}
+.id19legend span:before{content:'';display:inline-block;width:16px;vertical-align:middle;border-top:2px solid currentColor;margin-right:6px}
+.id19legend span:nth-child(2){color:var(--g3)}
+.id19legend span:nth-child(2):before{border-top-style:dashed}
+.id19legend span:nth-child(3){color:var(--ice)}
+#id19View{margin-left:auto}
+#id19Chart{cursor:crosshair}
+#id19Chart svg{width:100%;display:block;fill:var(--g3);font:14px var(--font-mono)}
+#id19Chart .id19line{fill:none;stroke:var(--g1);vector-effect:non-scaling-stroke;stroke-width:1.5;stroke-linejoin:round}
+#id19Chart .ref{stroke:var(--g3);stroke-dasharray:5 4}
+#id19Chart .fit{stroke:var(--ice);stroke-width:1.8}
+#id19Values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px;color:var(--g3)}
+#id19Values output{display:block;margin-top:4px;color:var(--g1);font:14px var(--font-mono);overflow-wrap:anywhere}
+html body #page .identify19 #id19Time{width:100%;margin:4px 0 10px;min-height:32px;accent-color:var(--g1)}
+#id19Message:not(:empty){color:var(--g1);background:color-mix(in srgb,#f59e0b 11%,transparent);border-radius:7px;padding:12px;margin-top:14px}
+#id19Message:empty{display:none}
+.id19row{display:grid;grid-template-columns:minmax(0,1.6fr) 1fr 1fr;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.id19row output{text-align:end;overflow-wrap:anywhere;font:14px var(--font-mono)}
+.id19row output:last-child{color:var(--ice)}
+.identify19 code{font:13px var(--font-mono);overflow-wrap:anywhere}
+html body #page .identify19 :is(select,button){min-height:44px}
+#id19CSV,#id19Test{width:100%;margin-top:8px}
+@media(max-width:940px){
+ .identify19 .grid15{grid-template-columns:100%}
+ .identify19 .left15,.identify19 .right15{display:contents}
+ .identify19 .right15>section:first-child{order:-1}
+ .identify19 .left15>details,.identify19 .right15>details{order:2}
+}
+@media(max-width:620px){
+ #id19Values{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .identify19 .control15{grid-template-columns:1fr}
+ #id19View{margin-left:0;width:100%}
+ .identify19 .id19legend{gap:8px}
+ .id19row output{font-size:13px}
+}

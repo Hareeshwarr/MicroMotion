@@ -1,5 +1,13 @@
 # MicroMotion • Prototype workbench
 
+## Studio 19 · fault testing
+
+Open /resilience to compare nominal and fault-trained controllers. Replay a freeze, switch the plot to Sensor, and inspect the detector activation. Use the regression filter to see a case where B performs worse. Choose Analyse pairs to transfer 192 virtual trials into /paired. Prepare a blank AB/BA plan or import a completed CSV for a separate bench comparison.
+
+Use Fit mechanics to send the net force and true position from the selected trial to /identify. This is a solver check using simulated data. A real CSV needs time_ms,force_mN,position_mm with a 1 ms time step, a stationary start and known total force. Check the withheld error before using a fit.
+
+Change the test resolution to 5 µm. The motion check can prevent false alarms but can miss real freezes. Expand Reference study for results on ten additional seeds. The controller and protocol never send commands to a physical instrument.
+
 ## Studio 18 · automated design
 
 Start at /loop. The default capsule search varies the drive, suspension and mass to target 0.943219 mm of free stroke. It uses a linear oscillator model. Contact, tissue, clinical performance and fabrication constraints need separate tests. Lock any inputs you cannot change. A locked input still has simulated variability. The displayed yield is a model estimate.

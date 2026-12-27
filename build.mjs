@@ -13,6 +13,7 @@ async function compile(target,file,extra={}){
 await compile('/app.js','src/app.js',{loader:{'.csv':'text'},external:['/offline.js','/assembly.js']})
 await compile('/swarm-worker.js','src/swarm-worker.js')
 await compile('/tolerance-worker.js','src/tolerance-worker.js')
+await compile('/resilience-worker.js','src/resilience-worker.js')
 await compile('/loop-worker.js','src/loop-worker.js')
 await compile('/assembly.js','src/assembly.js')
 await compile('/offline.js','src/offline.js')

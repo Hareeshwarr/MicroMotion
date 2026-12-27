@@ -1,3 +1,6 @@
+import {resiliencePage} from './resilience.js'
+import {identifyPage} from './identify.js'
+import {pairedPage} from './paired.js'
 import {designStudyPage} from './design-study.js'
 import {loopPage} from './loop.js'
 import {servoPage} from './servo.js'
@@ -69,7 +72,8 @@ const instruments={
 }
 const nav=[
  ['Workspace'],['/',LayoutDashboard,'Robot library'],['/loop',Workflow,'Automated design'],['/builder',Cuboid,'Robot builder'],['/workbench',Box,'3D workbench'],['/projects',FolderOpen,'Research projects'],['/notebook',NotebookPen,'Trial vault'],
- ['Prototype testing'],['/match',Gauge,'Speed matching'],['/tolerances',SlidersHorizontal,'Tolerance analysis'],['/adaptive',Waypoints,'Adaptive experiments'],['/servo',Activity,'Shuttle control'],['/twin',AudioLines,'Sensor twin'],['/acceptance',ClipboardCheck,'Bench verification'],
+ ['Prototype testing'],['/match',Gauge,'Speed matching'],['/tolerances',SlidersHorizontal,'Tolerance analysis'],['/adaptive',Waypoints,'Adaptive experiments'],['/resilience',Activity,'Fault testing'],['/twin',AudioLines,'Sensor twin'],['/acceptance',ClipboardCheck,'Bench verification'],
+ ['Control systems'],['/servo',Activity,'Shuttle control'],['/identify',ChartSpline,'System identification'],['/paired',Scale,'Paired trials'],
  ['Design'],['/components',Component,'Component tests'],['/map',Grid2X2,'Response map'],['/optimize',Waypoints,'Inverse design'],['/validate',ChartScatter,'Calibration'],['/revisions',Layers,'Design history'],['/tools/Atlas',Orbit,'Robot atlas'],
  ['Swarm control'],['/arena',Network,'Swarm arena'],['/policy',Waypoints,'Policy training'],['/campaigns',Workflow,'Batch experiments'],['/swarm-study',ChartNoAxesCombined,'Swarm study'],
  ['Physics'],['/compliance',Waves,'Compliant channel'],['/impact',Activity,'Capsule contact'],['/transport',Orbit,'Nano transport'],['/physics',Scale,'Solver comparison'],['/simulator',Magnet,'Helical swimmer'],['/tools/Capsule',Component,'Capsule dynamics'],
@@ -77,7 +81,7 @@ const nav=[
  ['Bench'],['/tools/Workbench',ChartSpline,'Experiment studio'],['/tools/Tracker',ScanLine,'Video tracker'],['/tools/Logger',AudioLines,'Bench logger'],['/tools/Bench',ChartSpline,'Data bench'],['/tools/Actuator',Waves,'Sequencer'],['/tools/Design',Table2,'Experiment planner'],['/tools/Challenge',Activity,'Fault injection'],['/tools/Runbook',ClipboardCheck,'Runbook'],
  ['Experiments'],['/sweep',Grid2X2,'Parameter sweep'],['/design',Component,'Design search'],['/experiments',FolderOpen,'Experiments'],['/compare',Scale,'Compare'],
  ['Research'],['/design-study',ChartScatter,'Design benchmark'],['/replication',Waves,'Three-sphere swimmer'],['/papers',BookOpen,'Literature'],['/tools/Feed',Book,'Monitor'],['/tools/Research',Library,'Research guide'],['/tools',Layers,'All tools']]
-const groups={'Design':Component,'Swarm control':Network,'Physics':Waves,'Motion analysis':ChartSpline,Bench:FlaskConical,Experiments:Workflow,Research:Library}
+const groups={'Control systems':AudioLines,'Design':Component,'Swarm control':Network,'Physics':Waves,'Motion analysis':ChartSpline,Bench:FlaskConical,Experiments:Workflow,Research:Library}
 const rowLink=([url,ic,t])=>'<a href="'+url+'">'+icon(ic,17)+t+'</a>'
 const rail=$('navigation')
 for(let [name,ic,t] of nav){
@@ -236,7 +240,7 @@ async function route(){
  for(let [k,f] of frames){f.hidden=k!==active;send(k,'active',k===active)}
  $page.innerHTML='<div class="shimmer listload" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i></div>'
  try{
-  const extensions={'design-study':designStudyPage,loop:loopPage,servo:servoPage,replication:replicationPage,match:matchPage,tolerances:tolerancePage,compliance:compliancePage,impact:impactPage,acceptance:acceptancePage,projects:projectsPage,adaptive:adaptivePage,twin:twinPage}
+  const extensions={resilience:resiliencePage,identify:identifyPage,paired:pairedPage,'design-study':designStudyPage,loop:loopPage,servo:servoPage,replication:replicationPage,match:matchPage,tolerances:tolerancePage,compliance:compliancePage,impact:impactPage,acceptance:acceptancePage,projects:projectsPage,adaptive:adaptivePage,twin:twinPage}
   if(Object.hasOwn(extensions,path.slice(1))){cleanup=extensions[path.slice(1)]({root:$page,download,save,go,toast,api,session})||(()=>{});return}
   if(Object.hasOwn(stages,path.slice(1))){cleanup=studioPage({root:$page,icon,save,go,toast,download,api})||(()=>{});return}
   if(['/arena','/policy','/campaigns','/swarm-study'].includes(path)){cleanup=openArena({root:$page,icon,save,go,toast,download});return}
