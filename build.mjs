@@ -12,6 +12,7 @@ async function compile(target,file,extra={}){
 }
 await compile('/app.js','src/app.js',{external:['/offline.js','/assembly.js']})
 await compile('/swarm-worker.js','src/swarm-worker.js')
+await compile('/tolerance-worker.js','src/tolerance-worker.js')
 await compile('/assembly.js','src/assembly.js')
 await compile('/offline.js','src/offline.js')
 await compile('/lab.js','src/lab.js',{format:'iife',alias:{three:'three'}})

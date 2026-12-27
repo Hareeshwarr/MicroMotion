@@ -220,8 +220,9 @@ export function optimize({root,robot:r,values,save,link,download,set,go}){
   ${fields.map(([t,u],i)=>comparison(heading(t,u),s.base[i],row.v[i])).join('')}
   <div class="actions12">
   <a class="button primary" id="op-build">Open in builder</a>
-  <a class="button" id="op-test">Calibrate</a>
+  <a class="button" id="op-audit">Tolerances</a><a class="button" id="op-test">Calibrate</a>
   <button id="op-save">Save trial</button></div>`
+  document.getElementById('op-audit').href=link('tolerances',row.v,{output:s.output,spread:s.spread,...(s.mode==='target'?{target:s.target}:{})})
   $('build').href=link('builder',row.v);$('test').href=link('validate',row.v)
   $('save').onclick=()=>save(row.v,r.name+' · Design '+row.rank,{response:part.out,nominal:row.nominal,score:row.score,p10:row.low,p90:row.high,change:row.cost},encodeRecipe(s,row.rank))
   pg=Math.floor(ranked().indexOf(row)/count);list()

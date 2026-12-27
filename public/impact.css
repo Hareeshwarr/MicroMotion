@@ -1,0 +1,9 @@
+#imArt,#imChart svg{width:100%;display:block;font:14px var(--font-mono);fill:var(--g2);margin:10px 0}
+#imArt{background:var(--bg);border-radius:9px;border:1px solid var(--border);aspect-ratio:600/195}
+#imSeek{flex:1;width:60px;accent-color:var(--g1)}
+#imData{margin:12px 0}
+#imMeasure{max-width:100%}
+#imReset{margin-bottom:10px}
+#imReset,.lab17 .tune15:last-child input[type=range]{grid-column:1/-1}
+@media(max-width:600px){#imChart svg,#imArt{font-size:18px}}
+@media(max-width:500px){.lab17:has(#imArt) .tr17{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr)}}

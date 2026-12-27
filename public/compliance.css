@@ -1,0 +1,44 @@
+.tube17 .grid15{margin-top:22px}
+.tube17 .top15 span,.tubeAxis,.tubeLegend,.tubeLive,.tubeScale{color:var(--g3);font-size:14px}
+.tube17 .tubeAxis,.tube17 .tubeLine,.tube17 .tubeLegend{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.tube17 .stage15 .tubeAxis{padding:5px 16px;font:13px var(--font-mono)}
+.tube17 .stage15 .tubeIn{font:14px var(--font-ui);padding-block:13px 0;background:var(--bg)}
+#tube-view{background:var(--bg);aspect-ratio:720/230;cursor:crosshair}
+#tube-view svg{display:block;width:100%}
+.tube17 .tubeLine{padding:10px 16px;gap:14px}
+html body #page .tube17 .tubeLine input{flex:1;margin:0;accent-color:var(--g1);cursor:pointer;min-width:0}
+.tube17 .tubeLine output{min-width:75px;text-align:right}
+html body #page #tube-play{width:76px;justify-content:center}
+.tube17 .tubeLive{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 0;border-block:1px solid var(--border)}
+.tube17 .tubeLive>div{padding-inline:16px;overflow-wrap:anywhere}
+.tube17 .tubeLive>div+div{border-left:1px solid var(--border)}
+.tube17 .tubeLive output{display:block;margin-top:3px;font-size:clamp(14px,1.25vw,20px)}
+.tube17 .tubeLegend{flex-wrap:wrap;justify-content:flex-start;gap:6px 18px;margin:16px 0 10px}
+.tube17 .tubeLegend>span:before{content:"";width:14px;display:inline-block;margin-right:6px;vertical-align:middle;border-top:2px solid currentColor}
+.tube17 .tubeLegend>span:nth-child(2):before{border-top-style:dashed}
+.tube17 .tubeLegend #tube-measured:before{width:7px;height:7px;border:1px solid var(--g1);border-radius:50%}
+.tube17 .tubeLegend>:first-child,.tube17 .tubeLegend #tube-soft{color:var(--ice)}
+#tube-chart{display:grid;grid-template-columns:auto 1fr;gap:10px;margin:8px 0 28px}
+.tube17 .tubeScale{display:flex;flex-direction:column;justify-content:space-between;text-align:right;font:13px var(--font-mono)}
+#tube-plot{position:relative;cursor:crosshair;height:clamp(130px,12vw,260px)}
+#tube-plot svg{width:100%;height:100%;display:block}
+#tube-plot i{position:absolute;top:0;bottom:0;width:1px;background:var(--g2)}
+#tube-plot .tubeAxis{font:13px var(--font-mono)}
+.tube17 .tubeSettings label.tune15{grid-template-columns:1fr auto}
+.tube17 .tubeImport details{margin-top:14px}
+.tube17 #tube-error:not(:empty){color:var(--g1);background:rgba(245,158,11,.08);padding:10px}
+.tube17 .tubeSettings label[hidden],.tube17 .tubeChecks p:empty{display:none!important}
+@media(max-width:940px){
+ .tube17 .grid15>.left15,.tube17 .grid15>.right15{display:contents}
+ .tube17 .tubeChecks,.tube17 .tubeImport{order:2}
+ .tube17 .refs12,.tube17 .model12{order:3}
+}
+@media(max-width:600px){
+ .tube17 .tubeLive>div{padding-inline:7px}
+ .tube17 .tubeLive,.tube17 .tubeLive output,.tube17 .tubeIn output,.tube17 .tubeLegend span,.tube17 .tubeLegend output{font-size:12px}
+ .tube17 .stage15 .tubeIn{font-size:13px;padding-inline:10px}
+ .tube17 .tubeLine{padding-inline:10px;gap:9px}
+ .tube17 .tubeSettings{order:1}
+ .tube17 .read14{grid-template-columns:1fr minmax(0,50%)}
+ .tube17 .tubeScale,#tube-plot .tubeAxis{font-size:12px}
+}

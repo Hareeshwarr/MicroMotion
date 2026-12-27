@@ -30,7 +30,7 @@ assert(Math.abs(study.rates[1].alerts-.05)<.015)
 assert.equal(study.byfile.reduce((s,r)=>s+r.n,0),13440)
 assert.equal((await call('tracks')).flatMap(t=>t.samples).length,10800)
 assert.ok((await call('library')).topics)
-for(let [kind,payload] of Object.entries({run:{settings:defaults},sweep:{settings:defaults},study:{settings},note:{},snapshot:{},paper:{url:'https://europepmc.org/article/MED/1111'},dataset:{samples:[[0,0,1],[.2,1,2]]}})){
+for(let [kind,payload] of Object.entries({project:{schema:'micromotion.project/1',project:{name:'test',notes:'',items:[]}},run:{settings:defaults},sweep:{settings:defaults},study:{settings},note:{},snapshot:{},paper:{url:'https://europepmc.org/article/MED/1111'},dataset:{samples:[[0,0,1],[.2,1,2]]}})){
  const {id}=await call('records',{kind,title:'test',notes:'',payload},'POST',201)
  assert.equal((await call('records')).length,1)
  assert.equal((await call('records',null,'GET',200,'local-B')).length,0)

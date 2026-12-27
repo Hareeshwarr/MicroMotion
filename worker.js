@@ -12,7 +12,7 @@ function settings(s){
  }
  return data
 }
-const types=['design','run','note','paper','dataset','study','sweep','snapshot']
+const types=['project','design','run','note','paper','dataset','study','sweep','snapshot']
 function record(d){
  const {kind,title,notes,payload:p}=d;
  requireValue(types.includes(kind)&&p&&typeof p==='object'&&typeof title==='string'&&title.trim()&&title.length<=140&&typeof notes==='string'&&notes.length<=10000,'Enter a title and check the notes length.');
@@ -21,6 +21,10 @@ function record(d){
  if(kind==='run')payload=solve(settings(p.settings));
  if(kind==='sweep')payload=sweep(settings(p.settings));
  if(kind==='study')payload=validate(p.settings,motion);
+ if(kind==='project'){
+  const b=p.project
+  requireValue(p.schema==='micromotion.project/1'&&typeof b?.name==='string'&&b.name.length<=100&&typeof b.notes==='string'&&b.notes.length<=20000&&Array.isArray(b.items)&&b.items.length<=120&&b.items.every(x=>x&&typeof x.title==='string'&&!Object.hasOwn(x,'local')),'Choose a valid project bundle.')
+ }
  if(kind==='dataset'){
   const samples=p.samples;
   requireValue(Array.isArray(samples)&&samples.length>=2&&samples.length<=20000&&samples.every((r,i)=>Array.isArray(r)&&r.length===3&&r.every(x=>Number.isFinite(x)&&Math.abs(x)<1e12)&&(!i||r[0]>samples[i-1][0])),'Expected increasing time and finite x and y coordinates.');

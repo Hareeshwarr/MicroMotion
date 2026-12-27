@@ -12,9 +12,9 @@ function statistics({samples:p},h){
  }
  return m
 }
-function fit(stats,test){
+function fit(stats,test,excluded){
  const m=vec(lags).map(()=>vec(lags+1))
- stats.forEach((s,i)=>{if(i!==test)s.forEach((row,j)=>row.forEach((x,k)=>m[j][k]+=x))})
+ stats.forEach((s,i)=>{if(i!==test&&!excluded?.has(i))s.forEach((row,j)=>row.forEach((x,k)=>m[j][k]+=x))})
  const lambda=Math.max(1e-8,.01*m.reduce((s,r,j)=>s+r[j],0)/lags)
  m.forEach((row,i)=>row[i]+=lambda)
  // The regularised normal equations are positive definite.
@@ -27,11 +27,12 @@ function fit(stats,test){
  }
  return {weights:m.map(a=>a[lags]),lambda}
 }
-export function forecast(tracks,h){
+export function forecast(tracks,h,byGroup=false){
+ if(byGroup&&new Set(tracks.map(t=>t.group)).size<2)throw Error('At least two groups needed.')
  if(![1,5,10,25].includes(h)||tracks.length<2||tracks.some(t=>t.samples.length<=lags+h))throw Error('Forecast requires at least two regularly sampled tracks.')
  const stats=tracks.map(t=>statistics(t,h))
  return tracks.map(({name,group,samples:p},t)=>{
-  const {weights,lambda}=fit(stats,t)
+  const {weights,lambda}=fit(stats,t,byGroup?new Set(tracks.flatMap((z,i)=>z.group===group?[i]:[])):null)
   const windows=[],sums=[0,0,0]
   for(let i=lags;i<p.length-h;i++){
    const [time,x,y]=p[i],target=p[i+h].slice(1),origin=[x,y]
@@ -70,6 +71,7 @@ function trace(p,w,h){
 }
 export function forecastPage({root,tracks,download,save}){
  const q=new URLSearchParams(location.search)
+ const group=q.get("group")==="1"
  let h=[1,5,10,25].includes(+q.get('steps'))?+q.get('steps'):5
  let t=Number.isInteger(+q.get('track'))&&tracks[+q.get('track')]?+q.get('track'):0
  let j=Math.max(0,Math.floor(+q.get('window')||0)),rows
@@ -85,11 +87,11 @@ export function forecastPage({root,tracks,download,save}){
  <div>
  <section class="panel12"><h2>Prediction settings</h2><label class="select14">Horizon<select id="fcH">${[1,5,10,25].map(k=>`<option value="${k}" ${k===h?'selected':''}>${40*k} ms</option>`).join('')}</select></label>
  <div id="fcResult"></div></section>
- <section class="panel12"><h2>Test method</h2><p>Each track is predicted by a model trained on the other 19. Ridge regression uses the previous eight displacements. The velocity baseline extrapolates over the last four frames.</p>
+ <section class="panel12"><h2>Test method</h2><p>${group?'All files from the current group are excluded from training.':'Each track is predicted by a model trained on the other 19.'} Ridge regression uses the previous eight displacements. The velocity baseline extrapolates over the last four frames.</p>
  <p>The score is the mean of 20 per-track endpoint RMSE values. Overlapping windows are correlated. Holding out files does not establish independence between experimental conditions.</p>
  <p>Confined microswimmers · Smita Sontakke, Figshare CC0 · 25 fps. <a href="/datasets">Source data</a></p>
  <details class="model12"><summary>Fitted coefficients</summary><p id="fcWeights"></p></details></section>
- <div class="refs12"><a id="fitTrack16" href="/trajectory-fit">Fit drift and scatter</a><a href="/motion">Motion fault study</a><a href="/tools/Tracker">Video tracker</a><a href="/notebook">Trial vault</a></div></div></div></div>`
+ <div class="refs12"><a id="toBenchmark">Compare holdout methods</a><a id="fitTrack16" href="/trajectory-fit">Fit drift and scatter</a><a href="/motion">Motion fault study</a><a href="/tools/Tracker">Video tracker</a><a href="/notebook">Trial vault</a></div></div></div></div>`
  function display(){
   const row=rows[t],all=row.windows
   j=Math.min(j,all.length-1)
@@ -101,13 +103,14 @@ export function forecastPage({root,tracks,download,save}){
   $('fcResult').innerHTML=`<p>Endpoint errors in µm</p>`+line('Method',['Now','Track','Mean'])+labels.map((s,k)=>line(s,[all[j].errors[k],row.rmse[k],scores[k]])).join('')+`<p>${labels[scores.indexOf(Math.min(...scores))]} has the lowest mean error at ${40*h} ms. Ridge beats both baselines on ${rows.filter(r=>r.rmse[2]<Math.min(...r.rmse.slice(0,2))).length} of 20 tracks.</p>`
   $('fcWeights').textContent='Newest first · '+row.weights.map(N).join(', ')+'. Shared X and Y weights, no intercept. Ridge penalty '+N(row.lambda)+' equals 1% of the mean diagonal of the training Gram matrix.'
   $('fitTrack16').href='/trajectory-fit?track='+t+'&lag='+h
-  const s={track:t,steps:h,window:j}
+  const s={track:t,steps:h,window:j,group:+group}
+  $('toBenchmark').href='/track-benchmark?steps='+h+'&group='+Number(group)
   history.replaceState({},'','/forecast?'+new URLSearchParams(s))
   $('fcSave').onclick=()=>save('snapshot','Motion forecast · '+40*h+' ms',{module:'ForecastBench',state:{settings:s,results:{meanRMSE:scores},source:'Figshare CC0 · Smita Sontakke',table:[['Track',...labels],...rows.map(z=>[z.name,...z.rmse])]}})
   $('fcList').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(t===i)))
  }
  function compute(){
-  rows=forecast(tracks,h)
+  rows=forecast(tracks,h,group)
   $('fcList').innerHTML='<div><span>Track</span><span>Stationary</span><span>Velocity</span><span>Ridge</span></div>'+rows.map((z,i)=>`<button data-fc="${i}"><span>${z.name.replace('_data',' · ').replace('.txt','')}</span>${z.rmse.map(s=>`<span>${N(s)}</span>`).join('')}</button>`).join('')
   display()
  }

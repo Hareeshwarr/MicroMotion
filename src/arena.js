@@ -63,7 +63,7 @@ function arena({root,cfg,icon,download,go,toast,save,q,nav}){
  ${drop('control15','Against direct',[['guided','Flow guide'],['learned','Learned policy']],c.controller)}
  ${drop('preset15','Layout',[['current','Current geometry'],...layouts.map(([s],i)=>[String(i),s])],'current')}
  <div id="tune15"></div></div>
- <div class="refs12"><a id="train15">Train a policy</a><a href="/trajectory-fit">Fit measured motion</a><a href="/tools/Live">Single-robot navigation</a><a href="/tools/Swarm">Swarm synchronisation</a><a href="/notebook">Trial vault</a></div></div></div>`
+ <div class="refs12"><a id="train15">Train a policy</a><a href="/trajectory-fit">Fit measured motion</a><a href="/compliance">Compare compliant flow</a><a href="/tools/Live">Single-robot navigation</a><a href="/tools/Swarm">Swarm synchronisation</a><a href="/notebook">Trial vault</a></div></div></div>`
  const canvas=$('view15')
  let activeField=null
  const scene=()=>fields[frames[k]?.field]?.scene||geometry(c,k)

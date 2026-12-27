@@ -1,5 +1,29 @@
 # MicroMotion • Prototype workbench
 
+## Studio 17 · prototype development
+
+Open /projects to start with a research question. Each template links to tools. Save a trial inside a tool, return to Projects and attach its settings. The project lives in local browser storage. Export JSON for a colleague to import as an independent copy. Bundles include your project notes and annotations. Review them before sharing. Signed-in users can back up a copy to the account vault. The optional Europe PMC watch checks every 15 minutes while the project is visible. Offline sessions use the bundled library.
+
+### A 90-second demonstration
+
+1. Open /compliance and press Play. Move the probe and show a moment of reverse flow. The tube and liquid interact through a one-dimensional wall law. Try Synthetic trace, Fit wall parameters and Apply fit. Compare the held-out errors.
+2. Open /tolerances?robot=capsule. Show the target band and the proposed change to drive frequency variation. At the default seed, 2,267 of 4,096 initial draws and 2,703 proposed draws meet the model specification. This free-stroke model excludes contact. The separate /impact rig compares a linear and a progressive stop and reports integration error.
+3. Choose Check on bench. A fixed sample plan and Wilson interval give you a way to challenge the simulation with real, independent observations. Load example uses synthetic readings. No calibration or compliance claim follows from the example.
+
+### From measurements to a design
+
+Open /trajectory-fit, choose a published track, then Match drift speed. The eight profiles share a speed target only. Inspect held-out results, then transfer a configuration into /tolerances. Search and audit use different draws. At /builder, try a component preset and Section. The section plane intersects the triangles in the visible scene. SVG preserves the schematic outlines. STL and GLB still export assembled concept meshes.
+
+### Calibration and adaptive tests
+
+At /twin choose a robot, input and output. Use a CSV with header time_s,x,raw or read newline-delimited serial data in a compatible secure desktop browser. No commands are sent to the instrument. Each x must use the displayed input unit. Calibrate with two distinct raw/reference pairs. The model follows the recorded input. Inspect lag before transferring the latest 256 samples to /adaptive. A transfer preserves timing pairs and does not correct lag. Keep physical safety interlocks separate from this educational software.
+
+The adaptive planner uses the nominal model as a prior mean. It recommends an untested input that maximises expected reduction in absolute target error. The built-in demonstration is synthetic. The suggested operating point requires independent verification. Export your x,y observations before leaving.
+
+### Prediction benchmark
+
+At /track-benchmark toggle One track and Entire group. The latter excludes all files carrying the held-out group label. Select a horizon, then open a track to inspect the model’s largest error. Report the per-track mean change as well as the number of wins. Two groups of trajectories do not establish generalisation to another lab.
+
 ## Trajectory fit
 
 Open /trajectory-fit and compare drift and scatter at different time scales. Select P2.8_data10.txt and 0.2 s to see a case where holding position beats constant drift. Use Test in arena for an exploratory transfer. The trajectory is planar and the estimated scatter can include systematic turns, camera noise, confinement or background flow. The arena uses the speed magnitude and effective diffusion only. It imposes its own heading controller. Local XY files can be exported as fit summaries, and the raw positions stay in the current tab.

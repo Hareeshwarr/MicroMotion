@@ -1,0 +1,35 @@
+.lab17 .grid15{margin-top:22px}
+.lab17 #dist17{aspect-ratio:600/262;margin-top:16px}
+#dist17 svg{display:block;width:100%;font:14px var(--font-mono);fill:var(--g3)}
+.lab17 .key17{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;color:var(--g2);font-size:13px;margin:4px 0 12px}
+.lab17 .key17 span:before{display:inline-block;content:'';width:14px;height:9px;background:var(--g3);margin-right:7px}
+.lab17 .key17 span:nth-child(2):before{background:var(--ice);height:2px;vertical-align:middle}
+.lab17 .key17 span:nth-child(3):before{border-inline:1px dashed var(--ice);background:color-mix(in srgb,var(--ice) 10%,transparent)}
+.tr17,.effect17{display:grid;align-items:center;gap:10px;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--border);padding:12px 0;font-size:14px;overflow-wrap:anywhere}
+.tr17 output,.effect17 output{font:14px var(--font-mono);text-align:right;color:var(--g1)}
+.tr17 output:last-child{color:var(--ice)}
+.effect17{grid-template-columns:34% 1fr 60px}
+.effect17 span:nth-child(2){background:var(--raised)}
+.effect17 i{height:6px;display:block;background:var(--g2)}
+#effects17{margin-top:12px}
+#form17 details{padding:11px 0;border-bottom:1px solid var(--border)}
+.lab17 :is(details summary,#action17 a:not(.button)){cursor:pointer;color:var(--g1);font-size:14px}
+#action17 a:not(.button){text-decoration:underline;text-underline-offset:4px}
+html body #page #form17 input{width:100%;text-align:right;font:14px var(--font-mono);min-height:40px}
+#run17{margin-top:16px;width:100%}
+#state17:empty{display:none}
+@media(max-width:640px){.tr17{grid-template-columns:28% 1fr 1fr;gap:6px}.tr17 output{font-size:13px}#dist17 svg{font-size:21px}.lab17 .key17{gap:9px}.lab17 .title12 .tools15{width:100%}html body #page #tr17{flex:1;width:140px}}
+#gp17{margin:10px 0;aspect-ratio:600/332}
+#gp17 svg{display:block;width:100%;font:14px var(--font-mono);fill:var(--g3)}
+#historyGP{max-height:312px;overflow:auto}
+#addGP{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:10px;margin-top:12px}
+#addGP input,#targetGP{width:100%;font:14px var(--font-mono);text-align:right}
+#suggestGP{margin-bottom:16px}
+#errGP{color:var(--g1)}
+@media(max-width:640px){#gp17 svg{font-size:17px}#addGP{grid-template-columns:1fr 1fr}#addGP button{grid-column:1/-1}}
+.preset17{margin-top:12px;padding:10px 0 16px;border-bottom:1px solid var(--border);display:grid;gap:8px;font-size:14px}
+#preset17{width:100%}
+#page .studio14 .flow14{flex-wrap:wrap;row-gap:0}
+html body #page .cad14 select#plane17{flex:0 0 72px;width:72px}
+html body #page .cad14 [hidden]{display:none!important}
+@media(max-width:520px){html body #page .cad14 select#plane17{flex-basis:50px;padding:0 3px;background-image:none}}

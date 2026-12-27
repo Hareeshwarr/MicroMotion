@@ -1,3 +1,4 @@
+import {section,vectorSlice} from './sections.js'
 // Geometry stays in the specimen's display unit. The physical scale is applied
 // once on GLB export. Explode transforms are confined to the display tree.
 import * as T from 'three'
@@ -254,6 +255,11 @@ export function mountAssembly(el,robot,values,toast=()=>{}){
  html body #page .cad14 :is(select,button){min-width:0;font:500 14px var(--font-ui);padding:0 11px;height:42px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:7px}
  html body #page .cad14 select{flex:1;width:0;padding-right:30px}
  html body #page .cad14 button[aria-pressed=true]{background:var(--g1);color:var(--panel,#111)}
+ .cad14 .cross17{width:100%;position:absolute;inset:0;display:grid;place-items:center;color:var(--g1);padding:6px}
+ .cad14 .cross17 svg{display:block;width:100%;height:100%;position:absolute}
+ .cad14 .stage14:has(.cross17:not([hidden])) :is(canvas,span,output){visibility:hidden}
+ .cad14:has(.cross17:not([hidden])) .files14 small{display:none}
+ .cad14 .files14 input{min-width:42px;width:100%;flex:1;accent-color:var(--g1)}
  .cad14 .files14{border-top:1px solid var(--border)}
  .cad14 .files14 small{margin-right:auto;font-size:12px;color:var(--g3)}
  .cad14 .files14 button{flex:none}
@@ -261,9 +267,31 @@ export function mountAssembly(el,robot,values,toast=()=>{}){
  @container (max-width:420px){html body #page .cad14 :is(select,button){height:44px;padding-left:6px;padding-right:6px}.cad14>div{padding:5px;gap:4px}.cad14 .files14 small{line-height:1.35}.cad14 .files14 button{min-width:46px}}
  </style><div class="cad14">
  <div><select aria-label="Isolate part"></select><button type="button" aria-pressed="false">Explode</button><button type="button" title="Reset view">Fit</button></div>
- <div class="stage14"><canvas aria-label="Assembly. Drag to rotate, pinch or scroll to zoom. Use arrow keys to rotate." tabindex="0"></canvas><span></span><output></output></div>
- <div class="files14"><small></small><button type="button" title="Export selected geometry as STL">STL</button><button type="button" title="Export selected geometry as GLB">GLB</button></div></div>`
- const [explode,reset,stl,glb]=el.querySelectorAll('button'),sel=el.querySelector('select'),stage=el.querySelector('.stage14'),caption=el.querySelector('small'),scale=el.querySelector('output'),text=el.querySelector('span')
+ <div class="stage14"><canvas aria-label="Assembly. Drag to rotate, pinch or scroll to zoom. Use arrow keys to rotate." tabindex="0"></canvas><span></span><output></output><div class="cross17" hidden></div></div>
+ <div class="files14"><small></small><button type="button" id="slice17" aria-pressed="false">Section</button><select hidden id="plane17" aria-label="Section plane"><option value="2">XY</option><option value="1">XZ</option><option value="0">YZ</option></select><input id="cut17" type="range" min="0.1" max="99.9" step="0.1" value="50" hidden aria-label="Cut position"><button type="button" id="svg17" hidden>SVG</button><button type="button" title="Export selected geometry as STL">STL</button><button type="button" title="Export selected geometry as GLB">GLB</button></div></div>`
+ const [explode,reset,slice,svg,stl,glb]=el.querySelectorAll('button'),sel=el.querySelector('select'),stage=el.querySelector('.stage14'),caption=el.querySelector('small'),scale=el.querySelector('output'),text=el.querySelector('span')
+ const cross=el.querySelector('.cross17'),cut=el.querySelector('#cut17'),plane=el.querySelector('#plane17')
+ let scan
+ function displaySection(){
+  if(cross.hidden)return
+  scan=section(root,+plane.value,+cut.value)
+  cross.innerHTML=vectorSlice(scan,label,+plane.value,'inherit')
+  cut.setAttribute('aria-valuetext',Number(scan.pos.toPrecision(4))+' '+label)
+ }
+ slice.onclick=()=>{
+  const on=cross.hidden
+  cross.hidden=plane.hidden=cut.hidden=svg.hidden=!on
+  reset.hidden=glb.hidden=stl.hidden=on
+  slice.setAttribute('aria-pressed',String(on))
+  if(on)displaySection()
+  else schedule()
+ }
+ cut.oninput=plane.onchange=displaySection
+ svg.onclick=()=>{
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([vectorSlice(scan,label,+plane.value)],{type:'image/svg+xml'}))
+  a.download=robot.id+'-section.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+ }
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.01,10000),obj=new T.Group()
  scene.add(obj)
  let canvas=el.querySelector('canvas'),ctx,renderer,studio,controls,root,span,frame=0,dead=false,expanded=false,w=0,h=0,selected=-1
@@ -330,7 +358,7 @@ export function mountAssembly(el,robot,values,toast=()=>{}){
   caption.textContent=(selected>=0?'Part':expanded?'Assembled':'Assembly')+' · STL '+label+' / GLB m'
   explode.disabled=selected>=0
   explode.setAttribute('aria-pressed',String(expanded&&selected<0))
-  cam.position.normalize().multiplyScalar(span*4);fit()
+  cam.position.normalize().multiplyScalar(span*4);fit();displaySection()
  }
  function home(){cam.position.set(.31,.34,1).setLength(4*span);cam.zoom=1;fit()}
  function update(v){

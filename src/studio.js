@@ -1,3 +1,4 @@
+import {kits} from './kits.js'
 import {fromDesign,profiles} from './arena-config.js'
 import {robots,initialValues,sweepPart} from './library.js'
 import {plot} from './catalog.js'
@@ -48,11 +49,12 @@ function builder({root,robot:r,values:v,icon,toast,download,link,save,go,set}){
  <div class="results14">${r.parts.map((p,i)=>`<a id="part14${i}"><span>${p.out}</span><output></output><small>${p.name}</small></a>`).join('')}</div>
  <details class="model12"><summary>Geometry and model limits</summary><p id="note14"></p><p>Exports use assembled coordinates, even in exploded view. Concept meshes need fabrication checks.</p><p>${r.model}</p></details></div>
  <div><div class="panel12"><div class="line12"><h2>Parameters</h2><button id="reset14" aria-label="Reset parameters">${icon(RotateCcw,16)}</button></div>
+ <label class="preset17">Component presets<select id="preset17"><option value="">Choose a change</option>${kits[r.id].map(([name],i)=>`<option value="${i}">${name}</option>`).join('')}</select></label>
  <div id="controls12">${r.inputs.map(([label,unit,a,b,s],i)=>`<label>${label}<span><input type="number" aria-label="${label} ${unit}" min="${a}" max="${b}" step="${s}" value="${v[i]}"> ${unit}</span>
  <input aria-label="Adjust ${label}" type="range" min="${a}" max="${b}" step="${s}" value="${v[i]}"></label>`).join('')}</div>
  <div class="actions12 save14"><button id="save14" class="primary">${icon(Bookmark,16)} Save design</button><a class="button" id="test14">${icon(Settings2,16)} Map</a></div></div>
  <div class="imports14"><button id="export14">${icon(Download,16)} Design JSON</button><button id="import14">${icon(Upload,16)} Import</button><input id="file14" hidden type="file" accept=".json"></div>
- <div class="refs12">${Object.hasOwn(profiles,r.id)?'<a id="swarmLink">Test in swarm arena</a>':''}<a id="designOpt">Optimise parameters</a><a id="designSim"></a><a href="/revisions" id="designRev">Compare saved designs</a></div></div></div>`
+ <div class="refs12">${Object.hasOwn(profiles,r.id)?'<a id="swarmLink">Test in swarm arena</a>':''}${r.id==='capsule'?'<a href="/impact">Study capsule contact</a>':''}<a id="designTol">Analyse tolerances</a><a id="designTwin">Compare sensor data</a><a id="designGP">Plan an adaptive test</a><a id="designOpt">Optimise parameters</a><a id="designSim"></a><a href="/revisions" id="designRev">Compare saved designs</a></div></div></div>`
  let scene,disposed=false
  const fields=Array.from(root.querySelectorAll('#controls12 label'))
  function draw(){
@@ -61,6 +63,7 @@ function builder({root,robot:r,values:v,icon,toast,download,link,save,go,set}){
    const a=$('part14'+i);a.href='/components/'+p.key+'?'+new URLSearchParams(pack(v))
    a.querySelector('output').textContent=N(outputs[i])+' '+p.unit
   })
+  $('designTol').href=link('tolerances',v);$('designTwin').href=link('twin',v);$('designGP').href=link('adaptive',v)
   $('test14').href=link('map',v);$('designOpt').href=link('optimize',v);$('designRev').href=link('revisions',v)
   if($('swarmLink'))$('swarmLink').href=fromDesign(r,v)
   const sim=$('designSim')
@@ -78,6 +81,13 @@ function builder({root,robot:r,values:v,icon,toast,download,link,save,go,set}){
   entry.onchange=()=>{const [,,lo,hi]=r.inputs[i];if(!entry.value||!Number.isFinite(+entry.value)||+entry.value<lo||+entry.value>hi){entry.value=v[i];return toast('Enter a value from '+lo+' to '+hi)}change(+entry.value)}
   entry.onkeydown=e=>{if(e.key==='Enter')entry.blur()}
  })
+ $('preset17').onchange=e=>{
+  if(e.target.value==='')return
+  const [label,change]=kits[r.id][+e.target.value]
+  Object.assign(v,change)
+  fields.forEach((el,i)=>el.querySelectorAll('input').forEach(input=>input.value=v[i]))
+  e.target.value='';draw();toast(label+' applied')
+ }
  $('reset14').onclick=()=>{fields.forEach((el,i)=>{v[i]=baseline[i];el.querySelectorAll('input').forEach(x=>x.value=v[i])});draw()}
  $('save14').onclick=()=>save(v,r.name+' · design',r.solve(v))
  $('export14').onclick=()=>download(r.id+'-design.json',JSON.stringify(fileSpec(r,v),null,2),'application/json')

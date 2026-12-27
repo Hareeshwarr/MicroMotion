@@ -1,3 +1,12 @@
+import {projectsPage} from './projects.js'
+import {matchPage} from './match.js'
+import {tolerancePage} from './tolerances.js'
+import {adaptivePage} from './adaptive.js'
+import {twinPage} from './twin.js'
+import {acceptancePage} from './acceptance.js'
+import {compliancePage} from './compliance.js'
+import {impactPage} from './impact.js'
+import {trackBenchmarkPage} from './track-benchmark.js'
 import '../public/bridge.js'
 import {studioPage,stages} from './studio.js'
 import {catalog,matches,benchLink} from './catalog.js'
@@ -54,17 +63,24 @@ const instruments={
  Research:['Research guide','Explore research groups, open tools and primary sources.',Library],
  Archive:['Navigation archive','Review the original fixed-channel benchmark.',Landmark]
 }
-const nav=[['Workspace'],['/',LayoutDashboard,'Robot library'],['/builder',Cuboid,'Robot builder'],['/arena',Network,'Swarm arena'],['/policy',Waypoints,'Policy training'],['/campaigns',Workflow,'Batch experiments'],['/swarm-study',ChartNoAxesCombined,'Swarm study'],['/map',Grid2X2,'Response map'],['/optimize',Waypoints,'Inverse design'],['/validate',ChartScatter,'Calibration'],['/revisions',Layers,'Design history'],['/components',Component,'Component tests'],['/trajectory-fit',ChartScatter,'Trajectory fit'],['/forecast',ChartSpline,'Motion forecast'],['/transport',Orbit,'Nano transport'],['/physics',Scale,'Solver comparison'],['/workbench',Box,'3D workbench'],['/tools/Workbench',ChartSpline,'Experiment studio'],['/tools/Atlas',Orbit,'Robot atlas'],['/notebook',NotebookPen,'Trial vault'],
- ['Bench'],['/tools/Tracker',ScanLine,'Video tracker'],['/tools/Logger',AudioLines,'Bench logger'],['/tools/Bench',ChartSpline,'Data bench'],['/tools/Actuator',Waves,'Sequencer'],['/tools/Design',Table2,'Experiment planner'],['/tools/Challenge',Activity,'Fault injection'],['/tools/Runbook',ClipboardCheck,'Runbook'],
- ['Simulation'],['/simulator',Magnet,'Helical swimmer'],['/tools/Capsule',Component,'Capsule dynamics'],['/sweep',Grid2X2,'Parameter sweep'],['/design',Component,'Design search'],['/experiments',FolderOpen,'Experiments'],['/compare',Scale,'Compare'],
- ['Research'],['/motion',Activity,'Motion lab'],['/datasets',Database,'Datasets'],['/papers',BookOpen,'Literature'],['/tools/Feed',Book,'Monitor'],['/tools/Research',Library,'Research guide'],['/tools',Layers,'All tools']]
+const nav=[
+ ['Workspace'],['/',LayoutDashboard,'Robot library'],['/builder',Cuboid,'Robot builder'],['/workbench',Box,'3D workbench'],['/projects',FolderOpen,'Research projects'],['/notebook',NotebookPen,'Trial vault'],
+ ['Prototype testing'],['/match',Gauge,'Speed matching'],['/tolerances',SlidersHorizontal,'Tolerance analysis'],['/adaptive',Waypoints,'Adaptive experiments'],['/twin',AudioLines,'Sensor twin'],['/acceptance',ClipboardCheck,'Bench verification'],
+ ['Design'],['/components',Component,'Component tests'],['/map',Grid2X2,'Response map'],['/optimize',Waypoints,'Inverse design'],['/validate',ChartScatter,'Calibration'],['/revisions',Layers,'Design history'],['/tools/Atlas',Orbit,'Robot atlas'],
+ ['Swarm control'],['/arena',Network,'Swarm arena'],['/policy',Waypoints,'Policy training'],['/campaigns',Workflow,'Batch experiments'],['/swarm-study',ChartNoAxesCombined,'Swarm study'],
+ ['Physics'],['/compliance',Waves,'Compliant channel'],['/impact',Activity,'Capsule contact'],['/transport',Orbit,'Nano transport'],['/physics',Scale,'Solver comparison'],['/simulator',Magnet,'Helical swimmer'],['/tools/Capsule',Component,'Capsule dynamics'],
+ ['Motion analysis'],['/trajectory-fit',ChartScatter,'Trajectory fit'],['/forecast',ChartSpline,'Motion forecast'],['/track-benchmark',ChartNoAxesCombined,'Forecast benchmark'],['/motion',Activity,'Motion lab'],['/datasets',Database,'Datasets'],
+ ['Bench'],['/tools/Workbench',ChartSpline,'Experiment studio'],['/tools/Tracker',ScanLine,'Video tracker'],['/tools/Logger',AudioLines,'Bench logger'],['/tools/Bench',ChartSpline,'Data bench'],['/tools/Actuator',Waves,'Sequencer'],['/tools/Design',Table2,'Experiment planner'],['/tools/Challenge',Activity,'Fault injection'],['/tools/Runbook',ClipboardCheck,'Runbook'],
+ ['Experiments'],['/sweep',Grid2X2,'Parameter sweep'],['/design',Component,'Design search'],['/experiments',FolderOpen,'Experiments'],['/compare',Scale,'Compare'],
+ ['Research'],['/papers',BookOpen,'Literature'],['/tools/Feed',Book,'Monitor'],['/tools/Research',Library,'Research guide'],['/tools',Layers,'All tools']]
+const groups={'Design':Component,'Swarm control':Network,'Physics':Waves,'Motion analysis':ChartSpline,Bench:FlaskConical,Experiments:Workflow,Research:Library}
 const rowLink=([url,ic,t])=>'<a href="'+url+'">'+icon(ic,17)+t+'</a>'
 const rail=$('navigation')
 for(let [name,ic,t] of nav){
  if(!ic){
-  const fold=['Simulation','Research'].includes(name)
+  const fold=Object.hasOwn(groups,name)
   const group=document.createElement(fold?'details':'section')
-  group.innerHTML=fold?'<summary>'+icon(name==='Research'?Library:Component,17)+name+icon(ChevronDown,15)+'</summary>':'<h4>'+name+'</h4>'
+  group.innerHTML=fold?'<summary>'+icon(groups[name],17)+name+icon(ChevronDown,15)+'</summary>':'<h4>'+name+'</h4>'
   rail.append(group)
  }else (name==='/tools'?rail:rail.lastElementChild).insertAdjacentHTML('beforeend',rowLink([name,ic,t]))
 }
@@ -113,7 +129,7 @@ async function sync(){
 }
 function download(name,str,type='text/plain'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([str],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function save(kind,title,payload={},notes='',id=null){
- dialog(id?'Edit record':'Save '+({design:'design search',run:'experiment',snapshot:'snapshot',paper:'paper',note:'note',dataset:'dataset',study:'study',sweep:'sweep'}[kind]),'<form id="saveform"><label class="field">Title<input type="text" id="title" required maxlength="140" value="'+esc(title.slice(0,140))+'"></label><label class="field">Notes<textarea id="notes" maxlength="10000" placeholder="What did you observe?">'+esc(notes)+'</textarea></label>'+(kind==='note'&&!id?'<label class="field">Link a record<select id="related" class="wide"><option value="">None</option>'+records.map(r=>'<option value="'+r.id+'">'+esc(r.title)+'</option>').join('')+'</select></label>':'')+'<button class="primary wide">'+icon(Save)+'Save</button></form>')
+ dialog(id?'Edit record':'Save '+({project:'project',design:'design search',run:'experiment',snapshot:'snapshot',paper:'paper',note:'note',dataset:'dataset',study:'study',sweep:'sweep'}[kind]),'<form id="saveform"><label class="field">Title<input type="text" id="title" required maxlength="140" value="'+esc(title.slice(0,140))+'"></label><label class="field">Notes<textarea id="notes" maxlength="10000" placeholder="What did you observe?">'+esc(notes)+'</textarea></label>'+(kind==='note'&&!id?'<label class="field">Link a record<select id="related" class="wide"><option value="">None</option>'+records.map(r=>'<option value="'+r.id+'">'+esc(r.title)+'</option>').join('')+'</select></label>':'')+'<button class="primary wide">'+icon(Save)+'Save</button></form>')
  $('saveform').onsubmit=async e=>{
   e.preventDefault();const form=e.target;form.querySelector('button').disabled=true;
   try{
@@ -216,11 +232,13 @@ async function route(){
  for(let [k,f] of frames){f.hidden=k!==active;send(k,'active',k===active)}
  $page.innerHTML='<div class="shimmer listload" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i><i></i></div>'
  try{
+  const extensions={match:matchPage,tolerances:tolerancePage,compliance:compliancePage,impact:impactPage,acceptance:acceptancePage,projects:projectsPage,adaptive:adaptivePage,twin:twinPage}
+  if(Object.hasOwn(extensions,path.slice(1))){cleanup=extensions[path.slice(1)]({root:$page,download,save,go,toast,api,session})||(()=>{});return}
   if(Object.hasOwn(stages,path.slice(1))){cleanup=studioPage({root:$page,icon,save,go,toast,download,api})||(()=>{});return}
   if(['/arena','/policy','/campaigns','/swarm-study'].includes(path)){cleanup=openArena({root:$page,icon,save,go,toast,download});return}
-  if(path==='/trajectory-fit'||path==='/forecast'){
+  if(['/trajectory-fit','/forecast','/track-benchmark'].includes(path)){
    const tracks=await api('tracks')
-   if(v===version)(path==='/trajectory-fit'?trackPage:forecastPage)({root:$page,tracks,download,save})
+   if(v===version)cleanup=(path==='/track-benchmark'?trackBenchmarkPage:path==='/trajectory-fit'?trackPage:forecastPage)({root:$page,tracks,download,save,go,toast})||(()=>{})
    return
   }
   if(isLibrary){cleanup=catalog({root:$page,icon,save,go,toast,download})||(()=>{});return}
@@ -373,9 +391,9 @@ async function sweepLab(v){
 async function showRecord(id){
  const r=await api('records/'+id),p=r.payload
  const bench=r.kind==='snapshot'&&['SwarmBench','ForecastBench','DesignBench','ComponentBench','SolverBench','ParticleBench'].includes(p.module)
- const restoreRun=bench||['run','sweep','study','design'].includes(r.kind)||r.kind==='snapshot'&&Object.hasOwn(instruments,p.module)
+ const restoreRun=bench||r.kind==='project'||['run','sweep','study','design'].includes(r.kind)||r.kind==='snapshot'&&Object.hasOwn(instruments,p.module)
  let details=r.kind==='note'?(p.linked&&records.find(a=>a.id===p.linked)?btn('linked',BookMarked,'Open linked record'):''):r.kind==='paper'?'<a href="'+esc(core.safePaperUrl(p.url)||'#')+'" target="_blank" rel="noopener">Europe PMC record</a>':r.kind==='dataset'?'<p>'+p.samples.length+' samples · '+fmt(p.samples.at(-1)[0]-p.samples[0][0],2)+' s</p>'+btn('track',Activity,'View trajectory'):'<pre>'+esc(JSON.stringify(r.kind==='snapshot'?{instrument:p.module,source:p.state?.source,scope:p.state?.scope,settings:p.state?.settings,results:p.state?.results}:r.kind==='design'?{options:p.options,feasible:p.feasible,proposed:p.suggested}:r.kind==='run'?{settings:p.settings,metrics:p.metrics}:r.kind==='sweep'?{settings:p.settings,best:p.best}:r.kind==='study'?{settings:p.settings,rates:p.rates}:p,null,2))+'</pre>'
- dialog(r.title,'<small>'+esc(r.kind)+' · '+when(r.created)+'</small><p class="long" style="white-space:pre-wrap;margin:12px 0">'+esc(r.notes)+'</p>'+details+'<div class="actions">'+(restoreRun?btn('restore',RotateCcw,'Reopen','primary'):'')+(r.kind==='snapshot'?btn('shareCfg',Bookmark,'Share settings'):'')+btn('edit',PenLine,'Edit')+btn('json',Download,'JSON')+btn('outCSV',Table2,'CSV')+btn('outMD',FileText,'Markdown')+btn('outPDF',FileText,'Print / PDF')+bare('remove',Trash2,'Delete record')+'</div>')
+ dialog(r.title,'<small>'+esc(r.kind)+' · '+when(r.created)+'</small><p class="long" style="white-space:pre-wrap;margin:12px 0">'+esc(r.notes)+'</p>'+details+'<div class="actions">'+(restoreRun?btn('restore',RotateCcw,r.kind==='project'?'Restore local copy':'Reopen','primary'):'')+(r.kind==='snapshot'?btn('shareCfg',Bookmark,'Share settings'):'')+btn('edit',PenLine,'Edit')+btn('json',Download,'JSON')+btn('outCSV',Table2,'CSV')+btn('outMD',FileText,'Markdown')+btn('outPDF',FileText,'Print / PDF')+bare('remove',Trash2,'Delete record')+'</div>')
  if($('shareCfg'))$('shareCfg').onclick=async()=>{
   const url=location.origin+(bench?benchLink(p.state.settings):'/tools/'+p.module+await share(p))
   dialog('Share settings','<p>This link opens the instrument with compatible controls. Trial data, files and notes stay out of the link. Use JSON for a full record.</p><input class="wide" readonly id="shareUrl" aria-label="Settings URL">'+btn('copyCfg',Bookmark,'Copy link'))
@@ -383,6 +401,7 @@ async function showRecord(id){
   $('copyCfg').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('Link copied')}catch{$('shareUrl').select();toast('Select and copy the URL')}}
  }
  if($('restore'))$('restore').onclick=()=>{
+  if(r.kind==='project')return go('/projects?backup='+encodeURIComponent(id))
   if(bench)return go(benchLink(p.state.settings))
   if(r.kind==='snapshot'){restore={module:p.module,state:p.state};go('/tools/'+p.module)}
   else if(r.kind==='design'){params={...p.settings};designSettings={...p.options};go('/design')}
@@ -393,7 +412,7 @@ async function showRecord(id){
  if($('track'))$('track').onclick=()=>trackView(r.title,p.samples)
  $('edit').onclick=()=>save(r.kind,r.title,p,r.notes,r.id)
  for(let [id,mode] of [['outCSV','csv'],['outMD','md'],['outPDF','pdf']])$(id).onclick=()=>report(r,mode)
- $('json').onclick=()=>download('record-'+id+'.json',JSON.stringify(r,null,2))
+ $('json').onclick=()=>download('record-'+id+'.json',JSON.stringify(r.kind==='project'?p:r,null,2))
  $('remove').onclick=()=>{
   $('remove').outerHTML='<div class="actions"><span>Delete permanently?</span>'+btn('confirm',Trash2,'Delete','err')+btn('cancelRemove',X,'Cancel')+'</div>'
   $('cancelRemove').onclick=()=>showRecord(id)
@@ -403,7 +422,7 @@ async function showRecord(id){
 }
 function historyPage(all){
  const subset=records.filter(r=>all||['run','sweep','study','snapshot','design'].includes(r.kind))
- $page.innerHTML=head(all?'Trial vault':'Experiments',all?'Your saved records, observations and linked sources.':'Reopen saved settings or compare model responses.',all?btn('backup',Download,'Export all')+btn('new',Plus,'New note','primary'):link('/compare',Scale,'Compare')+link('/simulator',Plus,'New run','primary'))+
+ $page.innerHTML=head(all?'Trial vault':'Experiments',all?'Your saved records, observations and linked sources.':'Reopen saved settings or compare model responses.',all?link('/projects',FolderOpen,'Projects')+btn('backup',Download,'Export all')+btn('new',Plus,'New note','primary'):link('/compare',Scale,'Compare')+link('/simulator',Plus,'New run','primary'))+
  '<div class="stack"><div class="row"><input id="filter" type="search" placeholder="Search titles and notes"><select aria-label="Record type" id="kind"><option value="">All types</option>'+[...new Set(subset.map(x=>x.kind))].map(k=>'<option>'+k+'</option>').join('')+'</select></div><div id="history"></div></div>'
  if(all){
   $('new').onclick=()=>save('note','')
@@ -468,7 +487,7 @@ function trackView(title,samples){
 async function datasets(v){
  const data=await api('tracks');if(v!==version)return
  const user=records.filter(r=>r.kind==='dataset')
- $page.innerHTML=head('Datasets','Inspect published motion or upload a calibrated trajectory.',link('/trajectory-fit',ChartScatter,'Fit motion')+link('/forecast',ChartSpline,'Forecast')+link('/tools/Bench',Activity,'Data bench')+btn('import',Upload,'Import CSV','primary'))+
+ $page.innerHTML=head('Datasets','Inspect published motion or upload a calibrated trajectory.',link('/track-benchmark',ChartNoAxesCombined,'Benchmark')+link('/trajectory-fit',ChartScatter,'Fit motion')+link('/forecast',ChartSpline,'Forecast')+link('/tools/Bench',Activity,'Data bench')+btn('import',Upload,'Import CSV','primary'))+
  '<div class="stack">'+(user.length?'<h2>My trajectories</h2>'+table(['Name','Added',''],user.map(r=>[esc(r.title),when(r.created),'<button data-open="'+r.id+'">Inspect</button>'])):'')+
  '<div class="panel pad"><div class="between"><h2>Confined microswimmers</h2><span class="tag info">CC0 · 20 tracks</span></div><p class="desc">Smita Sontakke · Figshare · <a href="https://doi.org/10.6084/m9.figshare.33424420.v2" target="_blank" rel="noopener">P2.8</a> and <a href="https://doi.org/10.6084/m9.figshare.33389575.v1" target="_blank" rel="noopener">P5</a>. Positions converted at 0.2802 µm per pixel. The fault study uses only complete 25-frame blocks. Open the earlier eight files in the trajectory explorer.</p><div class="actions split">'+link('/motion',Activity,'Motion lab')+link('/tools/Data',ChartScatter,'Trajectory explorer')+'</div></div>'+
  table(['File','Samples','Duration','Blocks',''],data.map((d,i)=>[esc(d.name),d.samples.length,fmt((d.samples.length-1)/25,2)+' s',d.blocks,'<button data-track="'+i+'">Inspect</button>']))+'</div>'
@@ -488,7 +507,7 @@ async function datasets(v){
 }
 async function papers(v){
  const lib=await api('library');if(v!==version)return;
- $page.innerHTML=head('Literature','Search across robotics publications indexed by Europe PMC.',link('/tools/Feed',Clock3,'Monitor topics')+link('/tools/Research',Library,'Research guide'))+
+ $page.innerHTML=head('Literature','Search across robotics publications indexed by Europe PMC.',link('/projects',FolderOpen,'Research projects')+link('/tools/Feed',Clock3,'Monitor topics')+link('/tools/Research',Library,'Research guide'))+
  '<div class="stack"><form class="panel pad stack" id="search"><div class="row"><input aria-label="Paper search" type="search" id="query" placeholder="Search titles, journals or authors" maxlength="120"><button class="primary">'+icon(Search)+'Search live</button></div><div class="between"><select id="topic" aria-label="Topic"><option value="">All topics</option>'+Object.keys(lib.topics).map(t=>'<option>'+esc(t)+'</option>').join('')+'</select><small id="count"></small></div></form><div class="stack" id="list"></div></div>'
  function draw(items,source){
   const unique=[...new Map(items.filter(x=>x.id&&x.source).map(x=>[x.source+x.id,x])).values()]

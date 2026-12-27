@@ -1,0 +1,39 @@
+.tConfig,.tNumbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.tConfig label{display:grid;gap:6px;color:var(--g2)}
+.tConfig select{width:100%}
+.tLegend,.tBar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px}
+.tLegend span:first-child:before,.tLegend span:nth-child(2):before{content:"";display:inline-block;width:21px;border-top:2px dashed currentColor;vertical-align:middle;margin-right:8px}
+.tLegend span:nth-child(2){color:var(--ice)}
+.tLegend span:nth-child(2):before{border-top-style:solid}
+.tLegend span:last-child{margin-left:auto;color:var(--g3)}
+#tPlot{margin-top:10px;min-height:260px;display:grid;align-content:center}
+#tPlot svg{display:block;width:100%;font:12px var(--font-mono);fill:var(--g3)}
+#tPlot p{text-align:center}
+.tBar{gap:8px;margin-top:4px}
+#tSeek{flex:1;min-width:64px;accent-color:var(--g1);cursor:pointer}
+.tNumbers{margin:16px 0 8px;gap:0}
+.tNumbers>div{border-top:1px solid var(--border);font-size:14px;padding:10px 6px 10px 0;overflow-wrap:anywhere}
+.tNumbers output{display:block;margin-top:4px}
+.tSerial,.tPoints{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.tSerial{grid-template-columns:1fr auto}
+.twin17 .tools15{margin-top:10px}
+html body #page .twin17 :is(button,select){min-height:44px}
+html body #page .tPoints input{width:100%;text-align:right;font:14px var(--font-mono);color:var(--g1);background:var(--bg);border-radius:6px;border:1px solid var(--border);padding:6px 8px;min-height:44px}
+.twin17 code{font:14px var(--font-mono);overflow-wrap:anywhere}
+.twin17 #tError,.twin17 #tCalError{color:#f59e0b;overflow-wrap:anywhere}
+[data-theme=light] .twin17 :is(#tError,#tCalError){color:#884102}
+@media(max-width:940px){
+ .twin17 .right15{display:contents}
+ .twin17 .left15{display:contents}
+ .twin17 .left15>details{order:3}
+ .twin17 .refs12{order:4}
+}
+@media(max-width:700px){
+ .tConfig{grid-template-columns:100%;gap:7px}
+ .tConfig label{grid-template-columns:65px minmax(0,1fr);align-items:center}
+ .tNumbers{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #tSeek{order:3;flex-basis:100%;height:32px}
+ #tTime{margin-left:auto}
+ .tLegend{gap:9px}
+ html body #page .tPoints input{font-size:16px}
+}
