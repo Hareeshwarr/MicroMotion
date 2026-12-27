@@ -1,0 +1,60 @@
+.intro .actions{margin:0}
+.batch{display:grid;grid-template-columns:minmax(310px,31%) minmax(0,1fr);align-items:start;gap:24px;--ice:#94d5ff}
+[data-theme=light] .batch{--ice:#0065a0}
+.batch .instrument{background:var(--panel);padding:22px;border:1px solid var(--line);border-radius:14px;min-width:0}
+.batch fieldset{margin:0;padding:0;border:0;min-width:0}
+.batch label{font-size:13px;font-weight:500;display:grid;gap:6px;min-width:0}
+.batch select,.batch input[type=number]{width:100%;height:42px;padding:0 10px;background:var(--bg);border:1px solid var(--edge);border-radius:7px;font-size:14px}
+.batch input[type=number],.batch td,.batch b,.batch output{font:14px var(--mono);text-align:right}
+.batch select{appearance:auto}
+.batch .duo,.batch .line{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.duo>*{flex:1;min-width:0}
+.batch fieldset,.batch .output{display:grid;gap:16px}
+.batch summary{font-weight:550;cursor:pointer;font-size:15px}
+.batch form details{border-block:1px solid var(--line);padding:14px 0}
+.batch form summary{font-size:14px}
+.batch form .line{font-size:13px;color:var(--secondary);margin:20px 0 12px}
+.batch form b{color:var(--ink)}
+.batch form button,progress{width:100%}
+progress{margin-top:12px;accent-color:var(--ice)}
+.batch #variables>div{display:grid;grid-template-columns:1fr auto;align-items:end;margin-top:10px;gap:12px}
+.batch #variables .lock{display:flex;align-items:center;height:42px}
+.lock input{width:18px;height:18px;accent-color:var(--ink)}
+.batch p,.batch li,.batch #counts{font-size:14px;line-height:1.6;color:var(--secondary);margin-top:12px}
+.batch p:empty{display:none}
+.batch li a{text-decoration:underline}
+.batch ol{padding-left:22px}
+.batch small{text-align:right;max-width:48%}
+.batch h2{font-size:20px}
+.batch #outcome{margin:20px 0;font-size:16px;color:var(--secondary)}
+.batch #outcome output{color:var(--ink);font-size:clamp(24px,2.35vw,36px);letter-spacing:-.05em}
+.batch #outcome output:last-child{color:var(--ice)}
+#hist svg{display:block;width:100%;overflow:visible;font:13px var(--mono);color:var(--secondary)}
+#hist .key{display:flex;gap:16px;font-size:13px;flex-wrap:wrap;margin-top:8px}
+.key span:before{content:'';display:inline-block;background:currentColor;width:18px;height:2px;vertical-align:middle;margin-right:6px}
+.key span:nth-child(2){color:var(--ice)}
+.key span:last-child:before{height:10px;opacity:.24}
+.tablebox{margin-top:22px}
+.batch table{width:100%;border-collapse:collapse}
+.batch th,.batch td{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:400}
+.batch th{text-align:right;color:var(--secondary);font-size:13px}
+.batch th:first-child,.batch td:first-child{text-align:left;font-family:Inter,sans-serif;width:50%}
+.batch td.changed{color:var(--ice)}
+.batch td{overflow-wrap:anywhere}
+.batch .actions{gap:8px}
+.batch .btn,.batch .outline{padding:0 12px;font-size:13px}
+.batch button:disabled,.batch fieldset:disabled{opacity:.6;cursor:default}
+.batch [data-warn=true]{color:#ec993a}
+[data-theme=light] .batch [data-warn=true]{color:#8a4600}
+#runs button{width:100%;border-radius:0;border-top:1px solid var(--line);text-align:left;justify-content:space-between;font-size:14px;min-height:52px;height:auto;padding:8px 0}
+#clearRuns{font-size:13px;color:var(--secondary)}
+@media(max-width:960px){.batch{gap:14px}.batch .instrument{padding:16px}.intro{flex-wrap:wrap}}
+@media(max-width:800px){.batch{grid-template-columns:minmax(0,1fr)}.batch .instrument{padding:16px}.batch td,.batch th{font-size:12px}.intro .actions{gap:6px}.intro .actions button{padding:0 10px;font-size:13px}.batch .actions>*{flex:1 1 45%;text-align:center}.batch #hist svg{font-size:18px}}
+.batch .example{color:var(--secondary);font-size:13px;min-height:44px;height:auto;margin-top:6px}
+.batch .example:hover{color:var(--ink)}
+.batch fieldset{max-width:100%;grid-template-columns:minmax(0,1fr)}
+.batch input{display:block}
+.batch .output{min-width:0;grid-template-columns:minmax(0,1fr)}
+.batch #auditView{scroll-margin-top:12px}
+.batch .line b{font-size:13px}
+@media(max-width:380px){.intro .actions{flex-wrap:wrap}.batch .actions>*{flex-basis:100%}}

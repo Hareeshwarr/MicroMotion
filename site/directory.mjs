@@ -1,6 +1,7 @@
 export const labs=[
  ['design','Design','Build robots and tune components.',[
  ['builder','Robot builder','Assemble a model and inspect individual parts.'],
+ ['compute','Batch design','Compare thousands of candidates in the browser or Google Colab.'],
  ['components','Component tests','Compare actuators, sensors and materials.'],
  ['loop','Automated design','Search for a configuration that meets a target under variation.'],
  ['map','Response map','Explore interactions between two design variables.'],
@@ -50,6 +51,7 @@ export const labs=[
 ]
 export const research=[
  ['Reproduction & benchmarks',[
+ ['compute?study=capsule','Capsule batch study','Recheck the design selected from 65,536 simulated assemblies.'],
  ['replication','Three-sphere swimmer','Revisit the displacement reported by Najafi and Golestanian.'],
  ['track-benchmark','Forecast benchmark','Test prediction error on held-out microswimmer trajectories.'],
  ['design-study','Design benchmark','Audit automated design across targets and seeds.'],

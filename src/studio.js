@@ -54,7 +54,7 @@ function builder({root,robot:r,values:v,icon,toast,download,link,save,go,set}){
  <input aria-label="Adjust ${label}" type="range" min="${a}" max="${b}" step="${s}" value="${v[i]}"></label>`).join('')}</div>
  <div class="actions12 save14"><button id="save14" class="primary">${icon(Bookmark,16)} Save design</button><a class="button" id="test14">${icon(Settings2,16)} Map</a></div></div>
  <div class="imports14"><button id="export14">${icon(Download,16)} Design JSON</button><button id="import14">${icon(Upload,16)} Import</button><input id="file14" hidden type="file" accept=".json"></div>
- <div class="refs12">${Object.hasOwn(profiles,r.id)?'<a id="swarmLink">Test in swarm arena</a>':''}${r.id==='capsule'?'<a href="/impact">Study capsule contact</a>':''}<a id="designTol">Analyse tolerances</a><a id="designTwin">Compare sensor data</a><a id="designGP">Plan an adaptive test</a><a id="designOpt">Optimise parameters</a><a id="designSim"></a><a href="/revisions" id="designRev">Compare saved designs</a></div></div></div>`
+ <div class="refs12">${Object.hasOwn(profiles,r.id)?'<a id="swarmLink">Test in swarm arena</a>':''}${r.id==='capsule'?'<a href="/impact">Study capsule contact</a>':''}<a id="designBatch">Batch design</a><a id="designTol">Analyse tolerances</a><a id="designTwin">Compare sensor data</a><a id="designGP">Plan an adaptive test</a><a id="designOpt">Optimise parameters</a><a id="designSim"></a><a href="/revisions" id="designRev">Compare saved designs</a></div></div></div>`
  let scene,disposed=false
  const fields=Array.from(root.querySelectorAll('#controls12 label'))
  function draw(){
@@ -63,7 +63,7 @@ function builder({root,robot:r,values:v,icon,toast,download,link,save,go,set}){
    const a=$('part14'+i);a.href='/components/'+p.key+'?'+new URLSearchParams(pack(v))
    a.querySelector('output').textContent=N(outputs[i])+' '+p.unit
   })
-  $('designTol').href=link('tolerances',v);$('designTwin').href=link('twin',v);$('designGP').href=link('adaptive',v)
+  $('designBatch').href=link('compute',v);$('designTol').href=link('tolerances',v);$('designTwin').href=link('twin',v);$('designGP').href=link('adaptive',v)
   $('test14').href=link('map',v);$('designOpt').href=link('optimize',v);$('designRev').href=link('revisions',v)
   if($('swarmLink'))$('swarmLink').href=fromDesign(r,v)
   const sim=$('designSim')

@@ -13,6 +13,8 @@ async function compile(target,file,extra={}){
 }
 const browser=await build({entryPoints:['src/app.js'],bundle:true,splitting:true,format:'esm',target:'es2022',minify:true,write:false,outdir:'dist/browser',entryNames:'[name]',chunkNames:'chunks/[name]-[hash]',loader:{'.csv':'text'},external:['/offline.js','/assembly.js']})
 for(const f of browser.outputFiles)routes['/'+f.path.split('/dist/browser/')[1]]=[f.text,'text/javascript;charset=utf-8']
+await compile('/compute.js','src/compute.js',{loader:{'.py':'text'}})
+await compile('/batch-worker.js','src/batch-worker.js')
 await compile('/swarm-worker.js','src/swarm-worker.js')
 await compile('/tolerance-worker.js','src/tolerance-worker.js')
 await compile('/resilience-worker.js','src/resilience-worker.js')

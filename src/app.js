@@ -51,7 +51,7 @@ const instruments={
  Archive:['Navigation archive','Review the original fixed-channel benchmark.',Landmark]
 }
 const nav=[
- ['Workspace'],['/robots',LayoutDashboard,'Robot library'],['/my-lab',FolderOpen,'My lab'],['/research',BookOpen,'Research'],['/guides',Book,'Guides'],['/loop',Workflow,'Automated design'],['/builder',Cuboid,'Robot builder'],['/workbench',Box,'3D workbench'],['/projects',FolderOpen,'Research projects'],['/notebook',NotebookPen,'Trial vault'],
+ ['Workspace'],['/robots',LayoutDashboard,'Robot library'],['/my-lab',FolderOpen,'My lab'],['/research',BookOpen,'Research'],['/guides',Book,'Guides'],['/loop',Workflow,'Automated design'],['/builder',Cuboid,'Robot builder'],['/compute',Workflow,'Batch design'],['/workbench',Box,'3D workbench'],['/projects',FolderOpen,'Research projects'],['/notebook',NotebookPen,'Trial vault'],
  ['Prototype testing'],['/match',Gauge,'Speed matching'],['/tolerances',SlidersHorizontal,'Tolerance analysis'],['/adaptive',Waypoints,'Adaptive experiments'],['/resilience',Activity,'Fault testing'],['/twin',AudioLines,'Sensor twin'],['/acceptance',ClipboardCheck,'Bench verification'],
  ['Control systems'],['/servo',Activity,'Shuttle control'],['/identify',ChartSpline,'System identification'],['/paired',Scale,'Paired trials'],
  ['Design'],['/components',Component,'Component tests'],['/map',Grid2X2,'Response map'],['/optimize',Waypoints,'Inverse design'],['/validate',ChartScatter,'Calibration'],['/revisions',Layers,'Design history'],['/tools/Atlas',Orbit,'Robot atlas'],
@@ -75,7 +75,7 @@ function positionUnits(){
 positionUnits()
 window.addEventListener('resize',()=>{closeMenu();positionUnits()})
 closeMenu()
-function isFront(path){return /^\/(?:robots|research|tools(?:\/all)?|my-lab|about|guides(?:\/[a-z-]+)?|labs\/[a-z-]+)?$/.test(path)}
+function isFront(path){return /^\/(?:robots|research|compute|tools(?:\/all)?|my-lab|about|guides(?:\/[a-z-]+)?|labs\/[a-z-]+)?$/.test(path)}
 const cssRoutes={builder:'optimizer calibration',map:'optimizer calibration',validate:'optimizer calibration',optimize:'optimizer calibration',revisions:'optimizer calibration',arena:'policy',policy:'policy',campaigns:'policy','swarm-study':'policy',adaptive:'twin', 'design-study':'loop', 'trajectory-fit':'track-benchmark',forecast:'track-benchmark'}
 for(const name of 'projects match tolerances twin acceptance compliance impact track-benchmark loop servo replication resilience identify paired'.split(' '))cssRoutes[name]=name
 function pageStyles(path){

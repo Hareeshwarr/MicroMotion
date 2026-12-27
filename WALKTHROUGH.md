@@ -1,5 +1,13 @@
 # MicroMotion • Prototype workbench
 
+## Batch design
+
+Use /compute to search a model in the browser or download its self-contained notebook. The evaluation budgets cover 512, 8,192 and 65,536 candidates with 256, 1,024 and 2,048 draws each. Browser computations stay in a worker. Colab runs are started manually in your own runtime. The Python notebook returns an audit link and a small JSON file. No project credentials are included.
+
+Open /compute?study=capsule to reproduce the reference audit for the JAX CPU run. The target is 0.943219 ± 0.09432 mm of free stroke. The selected configuration changes the spring to 37 N/m, damping ratio to 0.20, drive to 21 Hz and force to 14 mN. This is a model comparison. Neither contact nor wall effects are included.
+
+To regenerate the reference notebook and test both implementations, run `node batch-test.mjs /tmp` followed by `python batch-parity.py /tmp` with JAX and NumPy available. The tests use seed 8388. Floating-point differences can affect ranking and hit counts near a threshold. The UI computes a new local audit, even for imported results.
+
 ## Navigation
 
 Start at / for the featured models, /robots for the searchable library, or /tools for the four workspaces. The complete, filterable directory is at /tools/all. In any tool, use the MicroMotion logo to return home.

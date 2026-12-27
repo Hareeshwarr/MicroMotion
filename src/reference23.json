@@ -1,0 +1,1 @@
+{"version": "micromotion-batch-1", "job": {"robot": "capsule", "output": 0, "v": [2, 46, 0.12, 22, 12], "locked": [false, false, false, false, false], "spread": 5, "radius": 12, "target": 0.943219, "band": 0.09432, "seed": 8388, "size": 2}, "index": 46446, "hits": 1941, "backend": "cpu"}
