@@ -1,0 +1,18 @@
+MicroMotion | Capsule comparison
+
+Open https://micromotion-lab-studio.hareeshwarr.chatgpt.site/bench-study
+This page uses the included JAX CPU reference result. It does not need a GPU.
+
+A is the original model. B is candidate 46,447 (zero-based index 46446).
+The target free stroke is 0.943219 mm, with an allowed deviation of 0.09432 mm.
+
+1. Use Capsule-run-sheet.csv for the blank 24-pair plan. Write values in A and B, regardless of which was first. Use peak amplitude in mm. Leave all other columns unchanged. Use separate, independent trial pairs.
+2. For practice only, import Capsule-synthetic-pairs.csv. These are model draws with an artificial shift of +0.09432 mm in B. The synthetic report is included.
+3. Capsule-synthetic-trace-B.csv is a generated signal for checking the fit at 21 Hz. Select design B under Extract stroke from a trace and inspect the fit. Expect 0.935 mm and drift 0.09 mm/s. Do not apply this signal to a real run sheet.
+4. Capsule-sensitivity.csv covers four variation levels, ten seeds and nine offsets. The same matched draws are used for all offsets at a given variation level and seed.
+5. To reproduce the design search in Google Colab, open MicroMotion-Capsule.ipynb. You choose the runtime. Check any accelerator cost before running. The included micromotion-capsule-result.json was generated on CPU. To import it, open https://micromotion-lab-studio.hareeshwarr.chatgpt.site/compute and use Import result.
+
+No measurements from a physical prototype are included. A bench study requires suitable instrumentation and approved operating limits.
+
+Search-budget replication
+Open Search-study.html for the chart and Search-budgets.csv for per-seed measurements. Reproduce these files' numerical results with python repeat-search.py in this directory with JAX and NumPy installed. This runs code from the bundled notebook. Use only a trusted copy. The study was tested with JAX 0.6.2 on CPU. Search budget and training sample count vary together.

@@ -2,7 +2,7 @@
 
 A flat primary log alone cannot answer the question. This study tests whether movement in a reference channel can flag a possible freeze for manual review. It assumes the flat interval is already known. Detecting its onset in a continuous stream is an open problem here.
 
-**Interview takeaway** — Under one plausible but unmeasured error model, a rule designed for 5% false alerts actually flagged nearly a quarter of stationary cases. Recalibrating reduced false alerts and missed more freezes. A useful lab decision depends on the costs of both errors and how long the observer can wait.
+**Finding** — Under one plausible but unmeasured error model, a rule designed for 5% false alerts actually flagged nearly a quarter of stationary cases. Recalibrating reduced false alerts and missed more freezes. A useful lab decision depends on the costs of both errors and how long the observer can wait.
 
 ## Results over 0.48 seconds
 
@@ -40,30 +40,12 @@ At ρ = 0.8 and 13 frames this gives **24.99%** for the original rule, close to 
 
 ## Two ways to demonstrate the work
 
-**One minute on screen.** Use slide 3 in Interview/Panel.html. Press 1, 2 and 3. The first pair from P2.8 file 5 has a larger measured endpoint change when stationary (3.84 µm) than when moving (2.93 µm). The same random error partly cancels the actual movement in this example. Both fall below 4.00 µm. The graph plots radial distances from the motion origin. The decision uses the distance between two averaged X,Y positions. Press 4 for the missing-data example, which is outside the aggregate study.
+**One minute on screen.** The first pair from P2.8 file 5 has a larger measured endpoint change when stationary (3.84 µm) than when moving (2.93 µm). The same random error partly cancels the actual movement in this example. Both fall below 4.00 µm. The graph plots radial distances from the motion origin. The decision uses the distance between two averaged X,Y positions.
 
 **A practical measurement.** Fix a camera above a ruler and a bright card marker in the same plane. Film two separate stationary clips of 20 seconds each, then a known 50 mm move. Use identical settings in Tracker, with 10 samples per second. Click two ruler marks and the marker, enter the known ruler distance and run tracking. Export each stationary Audit CSV separately. On the moving trial, inspect net travel and flags and choose Test a freeze. Under Calibrate with stationary video, load the two stationary audits in order.
 
-At six samples per window, the first clip sets the nearest-rank 95th percentile of the absolute change along the ruler over 0.5 seconds. The second estimates false alerts. Inspect the accepted counts and press Use threshold. The app requires 20 complete calibration windows, rejects flagged windows and checks sample spacing. It cannot verify the camera pose, scale, actual frame timing or whether a marker really was stationary. A flat zero-noise result may indicate quantisation. Keep the recordings and repeat the move three times. Record errors in Practice-log.csv. This one-axis exercise uses millimetres and a frozen copy of a trace. It cannot establish independence of two sensors. Transfer only the workflow to a bench, with supervision.
+At six samples per window, the first clip sets the nearest-rank 95th percentile of the absolute change along the ruler over 0.5 seconds. The second estimates false alerts. Inspect the accepted counts and press Use threshold. The app requires 20 complete calibration windows, rejects flagged windows and checks sample spacing. It cannot verify the camera pose, scale, actual frame timing or whether a marker really was stationary. A flat zero-noise result may indicate quantisation. Keep the recordings and repeat the move three times. Record errors in the [practice log](../docs/holdout/Practice-log.csv). This one-axis exercise uses millimetres and a frozen copy of a trace. It cannot establish independence of two sensors. Transfer only the workflow to a bench, with supervision.
 
 ## Reproduce offline
 
-From the extracted top folder, with Python 3 and NumPy installed, run the following commands. All raw inputs are included. The optional fetch.py checks the cache and uses curl for missing source files.
-
-```sh
-python Validation/evaluate.py
-python Validation/check.py
-python Validation/build.py
-python pack.py
-```
-
-inventory.csv lists inputs, results.csv contains all 36 settings, per-track.csv contains 720 rows, paired.csv contains matched contrasts and analytic.csv has the independent checks. To recreate the slides and rerun UI tests, use Python Playwright and Chromium. The scripts default to /usr/bin/chromium on Linux. The finished HTML and PDF require no Python installation.
-
-```sh
-python Validation/talk.py
-python Validation/test.py
-python Validation/video_test.py
-python Validation/practice_test.py
-```
-
-The AI assistant wrote and ran these checks. The generated WebM fixture yielded 90.00 mm for an intended 90 mm. Synthetic calibration files with a known threshold and three exceedances in 20 windows exercised the importer. These checks establish software behaviour on generated inputs only.
+Use the [reproduction instructions and data inventory](../docs/README.md#tracker-fault-studies) to run the exploratory and holdout studies. The generated video and synthetic calibration checks exercise the software only.

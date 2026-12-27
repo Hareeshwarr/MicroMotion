@@ -1,0 +1,2 @@
+docs/holdout/sources/* -text whitespace=cr-at-eol
+docs/**/*.csv -text whitespace=cr-at-eol

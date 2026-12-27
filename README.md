@@ -1,5 +1,22 @@
 # MicroMotion Studio
 
+[Live laboratory](https://micromotion-lab-studio.hareeshwarr.chatgpt.site/) · [Validation instruments](https://micromotion-lab-studio.hareeshwarr.chatgpt.site/validation) · [Documentation](docs/README.md) · [Walkthrough](WALKTHROUGH.md)
+
+MicroMotion is a browser-based laboratory for exploring small-scale robots, designing experiments and comparing simulated responses with measurements. The lab runs locally with Node.js 24. GPU acceleration through the included Colab notebook is optional.
+
+![Capsule design search showing simulated yield under matched input variation](docs/verification/renders/check1440-validation.png)
+
+## Try the validation lab
+
+1. Open [Design search](https://micromotion-lab-studio.hareeshwarr.chatgpt.site/validation), choose **Damping dominates** and run **Search designs**. Compare the ranking with uniform variation.
+2. Select **Simulate selected design** to inspect motion against a compliant stop. Halve the timestep and compare the amplitude and peak load.
+3. In **Signal quality**, compare a clean trace with the second-harmonic example. Both show almost the same fitted peak, but the residuals reveal the distortion.
+4. Use **Bench trials** for a randomised three-design study. Export its summary through **Study record** and keep raw recordings separately.
+
+See the [verification kit](docs/verification/README.md) for test inputs, sensor requirements and limits. The capsule results are simulations. Physical validation remains open.
+
+## Architecture and previous releases
+
 Research app for simulation, measurement and testing. Hosted visitor identity comes from Sites. Guest records use IndexedDB on one browser profile. Signed-in records use the per-site identity and database. Guest records are separate and do not transfer when signing in. For local development the loopback adapter uses a single local user. Keep it private to your machine. Do not expose that adapter directly on a network. Add load tests and usage monitoring before a large rollout.
 
 ## Robot library and numerical tests

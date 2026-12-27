@@ -1,0 +1,6 @@
+Column 1: time(s)
+Column 2: x-coordinate of centroid (pixel)
+Column 3: y-coordinate of centroid (pixel)
+Objective: 20X
+Calibration: 0.2802 $\mu$m/pixel
+Image capture rate: 25 frames per second

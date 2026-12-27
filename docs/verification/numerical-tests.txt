@@ -1,0 +1,323 @@
+> micromotion-studio@1.0.0 test
+> node validation-test.mjs && node test.mjs && node bundle-test.mjs && node pages-test.mjs && node batch-test.mjs && node bench-study-test.mjs && node physics-test.mjs && tsc --noEmit --strict --target es2022 --moduleResolution bundler src/telemetry.ts
+
+Numerical validation cases: 1187 {
+  design: 2,
+  sine: 847,
+  signal: 10,
+  replay: 37,
+  bench: 15,
+  contact: 36,
+  decay: 10,
+  helix: 230
+}
+Largest contact amplitude change on timestep refinement (mm): 0.00010522450775241055
+[
+  {
+    cut: 3.9971538364551282,
+    detection: 0.9111877587131488,
+    alerts: 0.2514544332307225
+  },
+  {
+    cut: 5.8751144060421,
+    detection: 0.8052321038036501,
+    alerts: 0.051773271521722175
+  }
+]
+Verified endpoints, assets, model checks, numerical study, all record types and invalid inputs.
+Search matched exhaustive count on restricted grid 1680 31360
+4944 {
+  settings: {
+    frequency: 24,
+    field: 7,
+    viscosity: 2.5,
+    flow: 12,
+    pitch: 20,
+    radius: 3.5,
+    turns: 2
+  },
+  length: 62,
+  lower: 48.20968370451206,
+  nominal: 56.20968370451206,
+  worstStepout: 27.07760163031182
+}
+21 instrument scripts, 179 cached URLs, offline study equivalence, trial statistics and routing passed.
+Verified route metadata, PWA privacy, all 8 overlay tracks, pressure limits, 31 failure rows, command warnings and 9 regression scenarios.
+25 unique documents, 130 destinations and offline routes verified
+24 batch scenarios, locks, matched sampling, reference replay, notebook and invalid inputs passed.
+24 model outputs, balanced order, partial imports, corruption, exact paired inference and calibrated signal fits passed.
+using deprecated parameters for the initialization function; pass a single object instead
+capsule · 2 simulated seconds, twin lanes + checks in 283 ms
+magnetic · 2 simulated seconds, twin lanes + checks in 20 ms
+soft · 2 simulated seconds, twin lanes + checks in 9 ms
+acoustic · 2 simulated seconds, twin lanes + checks in 17 ms
+light · 2 simulated seconds, twin lanes + checks in 16 ms
+biohybrid · 2 simulated seconds, twin lanes + checks in 14 ms
+janus · 2 simulated seconds, twin lanes + checks in 10 ms
+electric · 2 simulated seconds, twin lanes + checks in 21 ms
+gripper · 2 simulated seconds, twin lanes + checks in 170 ms
+Brownian sample/predicted mean-square displacement 1.0120316044479247
+using deprecated parameters for the initialization function; pass a single object instead
+Bundled worker, transfers, fallback, joint mechanics and regression tests passed.
+10,000 oscillators, replay exact. R at 12 for K=4 and K=0 0.9892899935815055 0.014517314449760519
+
+> micromotion-studio@1.0.0 test:station
+> node station/pass6/verify-physics.mjs && node station/pass7/verify-pass7.mjs
+
+PASS [A] relative vs inertial: default compliant 20 Hz | measured 1.938e-14 | expected < 1e-9 (m or m/s)
+PASS [A] relative vs inertial: asymmetric Stribeck muF 0.22 / muB 0.34, static 1.2x | measured 2.449e-14 | expected < 1e-9 (m or m/s)
+PASS [A] relative vs inertial: frictionless mu = 0 | measured 6.366e-15 | expected < 1e-9 (m or m/s)
+PASS [A] relative vs inertial: rigid impact e = 0.6 | measured 2.144e-15 | expected < 1e-9 (m or m/s)
+PASS [A] relative vs inertial: 24 Hz, F0 85 mN | measured 1.516e-14 | expected < 1e-9 (m or m/s)
+PASS [A] trajectory independent of output sampling times | measured 0.000e+0 | expected 0
+PASS [B] rigid bumper e=1, mu=0: impacts occurred | measured 8.000000 | expected >= 1
+PASS [B] rigid bumper e=1, mu=0: momentum conserved over 0.2 s | measured 5.638e-18 | expected < 1e-10 kg m/s
+PASS [B] rigid bumper e=1: per-impact momentum error | measured 4.337e-19 | expected < 1e-10
+PASS [B] rigid bumper e=1: restitution law error | measured 1.110e-16 | expected < 1e-10 m/s
+PASS [B] elastic impact e=1, c=0: total mechanical energy conserved | measured 1.546e-11 | expected < 1e-9 relative
+PASS [B] rigid bumper e=0.7, mu=0: impacts occurred | measured 6.000000 | expected >= 1
+PASS [B] rigid bumper e=0.7, mu=0: momentum conserved over 0.2 s | measured 1.236e-17 | expected < 1e-10 kg m/s
+PASS [B] rigid bumper e=0.7: per-impact momentum error | measured 0.000e+0 | expected < 1e-10
+PASS [B] rigid bumper e=0.7: restitution law error | measured 1.110e-16 | expected < 1e-10 m/s
+PASS [B] compliant bumper, mu=0, driven: momentum drift | measured 2.103e-17 | expected < 1e-10 kg m/s
+PASS [B] compliant bumper, mu=0, driven: centre-of-mass drift | measured 2.326e-15 | expected < 1e-9 m
+PASS [B] static hold F0=2 mN (< mu N = 35.7 mN): shell displacement | measured 0.000e+0 | expected < 1e-12 m and stays in stick
+PASS [B] static hold F0=5 mN (< mu N = 35.7 mN): shell displacement | measured 0.000e+0 | expected < 1e-12 m and stays in stick
+PASS [B] static hold F0=10 mN (< mu N = 35.7 mN): shell displacement | measured 0.000e+0 | expected < 1e-12 m and stays in stick
+PASS [B] drive above threshold: shell progresses | measured 0.031909 | expected > 1 mm
+PASS [C] Stokes-Einstein D at 10 nm, 298 K, water | measured 21.827220 | expected 21.827 um^2/s
+PASS [C] 2D MSD at 1 s (expect 4Dt = 87.31) | measured 87.319746 | expected 87.31 um^2, rel err <= 5%
+PASS [C] 2D MSD at 2 s (expect 4Dt = 174.62) | measured 179.683403 | expected 174.62 um^2, rel err <= 5%
+PASS [C] 2D MSD at 5 s (expect 4Dt = 436.54) | measured 437.973680 | expected 436.54 um^2, rel err <= 5%
+PASS [C] log-log slope of MSD vs t | measured 1.000866 | expected 1.00 +/- 0.05
+PASS [C] helical step-out frequency | measured 33.214354 | expected 33.21 +/- 0.05 Hz
+PASS [C] helical advance per turn | measured 2.491488 | expected 2.491 +/- 0.005 um/turn
+PASS [C] helical speed at default 18 Hz drive | measured 32.846779 | expected 32.85 +/- 0.05 um/s
+PASS [C] rotation continuous at step-out | measured 2.577e-4 | expected < 1e-3 Hz (one-sided limit; sqrt singularity of slope)
+PASS [C] rotation decreases above step-out | measured 17.710838 | expected < rate at 36 Hz < fc
+PASS [D] bifurcation sweep deterministic (two runs identical) | measured true | expected true
+PASS [D] sweep finds stick and forward regimes | measured stick, forward, period-doubling / irregular | expected stick + forward
+PASS [D] sweep rows finite | measured 56 rows in 14479 ms | expected finite
+PASS [D] overlay identical trace: RMSE | measured 0.000e+0 | expected 0.000e+0
+PASS [D] overlay identical trace: lag | measured 0.000e+0 | expected 0.000e+0
+PASS [D] overlay +0.3 mm offset (no origin align): RMSE = 0.3 | measured 0.300000 | expected 0.300000
+PASS [D] overlay +0.3 mm offset: MAE = 0.3, max = 0.3 | measured 0.300000 | expected 0.300000
+PASS [D] overlay constant offset removed by origin alignment | measured 3.347e-16 | expected 0.000e+0
+PASS [D] overlay ramp error: RMSE equals analytic value | measured 0.115493 | expected 0.115493
+PASS [D] overlay ramp error: signed net-travel bias = +0.2 | measured 0.200000 | expected 0.200000
+PASS [D] overlay time lag detected for 0.04 s delay | measured 0.039996 | expected 0.04 +/- 0.004 s
+PASS [D] overlay accepts CSV input | measured 0.000e+0 | expected 0.000e+0
+PASS [D] sandbox clean in-distribution R^2 is informative | measured 0.997477 | expected > 0.5
+PASS [D] sandbox friction shift degrades R^2 | measured -14.745900 | expected < clean 0.997477
+PASS [D] sandbox sensor noise degrades R^2 | measured -16.493609 | expected < clean 0.997477
+PASS [D] sandbox OOD split degrades R^2 | measured -152.323327 | expected < clean 0.997477
+PASS [D] sandbox combined confounders degrade R^2 | measured -1528.748886 | expected < clean 0.997477
+PASS [D] sandbox deterministic for fixed seed | measured true | expected true
+PASS [D] worker init -> ready | measured brownian | expected ready
+PASS [D] worker publishes frames with transferred buffers | measured 3.000000 | expected > 0
+PASS [D] frame header magic MMP2 and protocol 2 | measured 4d4d5032 | expected 4d4d5032
+PASS [D] worker drops frames instead of blocking when pool is empty | measured 17.000000 | expected > 0
+PASS [D] recycled buffers are reused | measured 1.000000 | expected pool refilled
+PASS [D] watchdog catches NaN and recovers from checkpoint | measured non-finite state; restored checkpoint and halved step | expected fault NONFINITE + finite state
+PASS [D] worker rejects family outside canonical enum | measured FAMILY | expected FAMILY
+PASS [D] worker_threads: init, step and transferred frames | measured 3 frames | expected >= 3
+PASS [D] xoshiro128** deterministic for seed 8388 (1000 outputs) | measured 2305121212,2013605883,845800820,1678144511 | expected identical
+PASS [D] FAMILIES identical to vault.js canonical enum | measured helical|capsule|swarm|janus|bubble|acoustic|gripper|cilia|shape-memory | expected helical|capsule|swarm|janus|bubble|acoustic|gripper|cilia|shape-memory
+PASS [D] capsule LabConfig passes vault validateLabConfig | measured [] | expected valid
+
+Test A: 6/6
+Test B: 15/15
+Test C: 10/10
+Test D: 29/29
+TOTAL: 60/60 PASS
+PASS [syntax] node --check colormaps.mjs | measured ok | expected exit 0
+PASS [syntax] node --check lab3d-scene.mjs | measured ok | expected exit 0
+PASS [syntax] node --check endoscope-bridge.mjs | measured ok | expected exit 0
+PASS [syntax] node --check verify-pass7.mjs | measured ok | expected exit 0
+PASS [colormaps] viridis table has 256 entries | measured 256 | expected 256
+PASS [colormaps] viridis samples in [0,1] and clamps outside [0,1] | measured range [0.005, 0.993], clamp true | expected [0,1], clamped
+PASS [colormaps] viridis linear interpolation between LUT entries | measured 0 | expected < 1e-12
+PASS [colormaps] cividis table has 256 entries | measured 256 | expected 256
+PASS [colormaps] cividis samples in [0,1] and clamps outside [0,1] | measured range [0.000, 0.996], clamp true | expected [0,1], clamped
+PASS [colormaps] cividis linear interpolation between LUT entries | measured 0 | expected < 1e-12
+PASS [colormaps] inferno table has 256 entries | measured 256 | expected 256
+PASS [colormaps] inferno samples in [0,1] and clamps outside [0,1] | measured range [0.000, 0.998], clamp true | expected [0,1], clamped
+PASS [colormaps] inferno linear interpolation between LUT entries | measured 0 | expected < 1e-12
+PASS [colormaps] rdbu table has 256 entries | measured 256 | expected 256
+PASS [colormaps] rdbu samples in [0,1] and clamps outside [0,1] | measured range [0.000, 0.992], clamp true | expected [0,1], clamped
+PASS [colormaps] rdbu linear interpolation between LUT entries | measured 0 | expected < 1e-12
+PASS [colormaps] viridis luminance increases monotonically (Y and CIELAB L*) | measured Y 0.0190 -> 0.7826, min dL* 0.281 | expected monotone
+PASS [colormaps] cividis luminance increases monotonically (Y and CIELAB L*) | measured Y 0.0172 -> 0.7898, min dL* 0.201 | expected monotone
+PASS [colormaps] inferno luminance increases monotonically (Y and CIELAB L*) | measured Y 0.0001 -> 0.9465, min dL* 0.076 | expected monotone
+PASS [colormaps] rdbu midpoint t=0.5 is neutral | measured RGB spread 0.0009, chroma C* 0.07 | expected spread < 0.01, C* < 2
+PASS [colormaps] rdbu diverges red (low) to blue (high) | measured t=0.1 R-B 0.527, t=0.9 B-R 0.543 | expected red low, blue high
+PASS [colormaps] normaliseScalar centres zero for diverging scale | measured 0,0.5,1 | expected 0, 0.5, 1
+PASS [colormaps] cividis lightness stays monotone under deuteranopia simulation | measured true | expected true
+PASS [colormaps] rdbu legend symmetric about 0 with neutral tick at t=0.5 | measured range [-3.2, 3.2], ticks −2 kPa@0.188 0 kPa@0.500 2 kPa@0.813 | expected symmetric, 0 kPa @ 0.5
+PASS [colormaps] viridis legend ticks within range, SI micro sign | measured 0 mm/s, 5 mm/s, 10 mm/s | expected in [0,1]
+PASS [colormaps] unit label um rendered as µm | measured µm | expected µm
+PASS [colormaps] negative tick uses Unicode minus | measured −2.5 | expected −2.5
+PASS [colormaps] GLSL LUT sampler snippet defines mmColormap | measured present | expected present
+PASS [colormaps] GLSL embedded function mmViridis has 256 vec3 entries | measured 256 | expected 256
+PASS [colormaps] GLSL embedded function mmCividis has 256 vec3 entries | measured 256 | expected 256
+PASS [colormaps] GLSL embedded function mmInferno has 256 vec3 entries | measured 256 | expected 256
+PASS [colormaps] GLSL embedded function mmRdbu has 256 vec3 entries | measured 256 | expected 256
+PASS [colormaps] LUT texture bytes 256x4 RGBA | measured 1024 | expected 1024
+PASS [replay] ring wraps: keeps newest 8 frames in chronological order | measured count 8, first t 1.70, ordered true, content true | expected count 8, first t 1.70
+PASS [replay] out-of-order record rejected | measured true | expected true
+PASS [replay] scrubTo exact linear interpolation on ramp | measured 3.553e-15 | expected < 1e-12
+PASS [replay] scrubTo clamps beyond stored range | measured t 1, clamped true | expected t 1, clamped true
+PASS [replay] scrubTo after wrap interpolates retained frames | measured value 5.125, tStart 8 | expected 5.125, tStart 8
+PASS [replay] A/B identical runs: zero delta | measured rmse 0, max 0 | expected 0, 0
+PASS [replay] A/B shifted run: exact known per-channel delta | measured ch0 rmse 0.300000, ch1 0, ch2 0.100000 | expected 0.3, 0, 0.1
+PASS [replay] A/B with different sample grids: linear channel delta exact | measured 0 | expected |rmse - 0.25| < 1e-12
+PASS [endoscope] freeze holds exact previous emitted frame | measured f1==f0 true, f2==f0 true | expected both true
+PASS [endoscope] freeze keeps ground truth of the live frame separately | measured truth x 200.00, stale meta x 160.00 | expected truth differs from stale
+PASS [endoscope] after freeze window frames update again | measured changed true | expected true
+PASS [endoscope] glare saturates target ROI pixels to 255 | measured 936/936 saturated, outside untouched true | expected all saturated
+PASS [endoscope] marker detectable on clean frame at ground truth | measured centroid error 0.707 px | expected < 0.75 px
+PASS [endoscope] occlusion masks marker region (marker not detectable) | measured not detected | expected not detected
+PASS [endoscope] faults preserve mmPerPx and marker metadata | measured mmPerPx 0.05 | expected 0.05
+PASS [endoscope] applyFault does not mutate input frame | measured unchanged | expected unchanged
+PASS [endoscope] blur reduces edge gradient | measured 68.0 -> 15.0 | expected lower
+PASS [endoscope] noise raises background variance and is seed-deterministic | measured var 2.82 -> 137.59 | expected higher, deterministic
+PASS [endoscope] Tracker calibration helper matches live Tracker formula | measured 0.05 | expected 0.05
+PASS [wiring] Pass 6 worker init -> ready | measured ready (capsule) | expected ready
+PASS [wiring] Pass 6 worker produced MMP2 frames | measured 48 | expected > 10
+PASS [wiring] decodeWorkerFrame: capsule q = xm - xs on real worker frames | measured true | expected true
+PASS [wiring] A/B delta on worker frames shifted by 0.2 mm | measured 0.200000 | expected 0.2
+PASS [wiring] replayTrajectory -> sim-overlay compareTrajectories identical RMSE 0 | measured 0 | expected 0
+PASS [wiring] endoscope truth metadata -> mm trajectory | measured 2.000000 | expected 2 mm
+PASS [wiring] Pass 5 bridge.js v2 installs tool API with on() | measured protocol 2 | expected on present
+PASS [wiring] Lab3D attachBridge: theme.set light changes scene background | measured 0xf4f2ee | expected 0xf4f2ee
+PASS [wiring] Lab3D attachBridge: a11y.set reducedMotion pauses replay | measured false | expected false
+PASS [wiring] keyboard '.' steps replay and 'c' enables stencil-capped cutaway | measured t 1, cutaway stencil-capped | expected t 1, stencil-capped
+PASS [wiring] webglcontextlost calls preventDefault and restore clears flag | measured prevented true, lost true, after restore false | expected true, true, false
+PASS [wiring] Lab3D snapshot/restore round-trips cutaway and replay time | measured {"enabled":true,"offset":0} | expected cutaway restored
+PASS [wiring] instanced vector field updates 16 arrows with colormap colours | measured count 16 | expected 16
+PASS [wiring] Lab3D subscribes to bridge events 'theme' and 'a11y' | measured theme, a11y | expected theme, a11y
+PASS [wiring] Pass 5 CSS provides .stage canvas and .legend hooks | measured present | expected present
+
+syntax: 4/4
+colormaps: 29/29
+replay: 8/8
+endoscope: 11/11
+wiring: 15/15
+TOTAL: 67/67 PASS
+
+> micromotion-studio@1.0.0 test:library
+> node library-test.mjs
+
+using deprecated parameters for the initialization function; pass a single object instead
+capsule 5000 [ 0.000020946663858946448, 0.02740849718545221, 0.027419949520956763 ]
+capsule 10000 [ 0.000005240696541226943, 0.013551475431626691, 0.013554390141555149 ]
+capsule 20000 [ 0.0000013104178012291837, 0.00673761014566986, 0.006738345144638332 ]
+gripper 5000 [ 0.000014572584378716782, 0.005481116715805003, 0.005495341465320503 ]
+gripper 10000 [
+  0.000003644824501666434,
+  0.0026185831939150557,
+  0.002622133517370706
+]
+gripper 20000 [ 9.113457443451844e-7, 0.0012808632184253556, 0.0012817502375883892 ]
+catheter 5000 [ 0.00000247760775748166, 0.004264862540715217, 0.004265634213789921 ]
+catheter 10000 [ 6.194400459328749e-7, 0.0021297463405076655, 0.002129940820046313 ]
+catheter 20000 [ 1.5486105067316604e-7, 0.0010642957057157803, 0.0010643445180507157 ]
+All 24 parameter sweeps, models, WASM binary and nine solver checks passed
+janus RMS sample and theory [ 3.5357505940221094, 3.4127765235523375 ]
+tracer RMS sample and theory [ 21.65196203274171, 20.898902722131712 ]
+chain RMS sample and theory [ 4.091836209660509, 3.949521376920808 ]
+
+> micromotion-studio@1.0.0 test:studio
+> node assembly-test.mjs && node calibration-test.mjs && node optimize-test.mjs && node engineering-test.mjs
+
+Helical swimmer passed
+Vibro-impact capsule passed
+Microgripper passed
+Janus nanomotor passed
+Steerable catheter passed
+Coated nanosphere passed
+Magnetic microroller passed
+Acoustic swimmer passed
+Magnetic bead chain passed
+Photothermal swimmer passed
+Flagellar swimmer passed
+Electrokinetic rod passed
+Calibration passed for 384 axis / parameter / output combinations, training isolation, ties and CSV checks.
+Robust design search passed · 12 robots × 2 outputs × 3 modes, full solver parity, bounded search and reproducible restoration
+384 response maps passed. Design interchange, contribution sums, helix parity and run sheets passed.
+40 ms [ 0.8988639454518083, 0.18125391914139147, 0.17703035208788737 ]
+200 ms [ 4.428145723530307, 0.7007424109210512, 0.6725845729344269 ]
+400 ms [ 8.81537173216344, 1.6802419358142668, 1.6245063701798181 ]
+1000 ms [ 21.76056398065795, 5.778046082672251, 5.634252447071097 ]
+
+> micromotion-studio@1.0.0 test:swarm
+> node swarm-core-test.mjs && node policy-test.mjs && node swarm-integration-test.mjs && node track-fit-test.mjs
+
+Pressure + route ms 65 paired trial ms 20
+Direct {
+  hit: 72,
+  contacts: 70,
+  spread: 3.6144674727887325,
+  meanX: 528.2802217544655,
+  meanY: 133.80474609868475,
+  time: 20
+} guided {
+  hit: 72,
+  contacts: 0,
+  spread: 2.1116027200011644,
+  meanX: 528.3688593194024,
+  meanY: 138.81913096977345,
+  time: 20
+}
+Pressure, route, motion, diffusion pairing, obstacle, target, policy and edit checks passed
+Seeded surrogate training, pause/resume, paired evaluation and extremes passed. 128 vs 0 arrivals on default grid.
+Event replay, 9 robot imports, malformed parameters, 480-row benchmark and eight policy handoffs passed.
+121 trajectory fits on 20 files. At 200 ms: 19 improve RMSE and 19 show lag-one correlation above 0.3 in magnitude.
+
+> micromotion-studio@1.0.0 test:control
+> node servo-test.mjs && node resilience-test.mjs && node identify-test.mjs && node paired-test.mjs
+
+Servo checks passed 0.05006678268073196 0.025168500535563947
+Passed 192 controller replays, paired transfers, mechanical fits and detector checks. 0.020007742168852722 [ 0.017169049361833038, 0.022816803741952763 ]
+Resolution sweep matches independent fresh runs {
+  resolution: 5,
+  repeat: { misses: 2, falseAlarms: 128, mean: 0.03360139160321842 },
+  guarded: { misses: 8, falseAlarms: 48, mean: 0.0351397836755088 }
+}
+Identification · synthetic, held-out shift, five servo faults, critical damping, CSV and bounds passed. [ 2.346885076299504, 53.92514038519033, 0.16535233733459176 ] [ 0.002104331469039977, 0.0019676837287036088 ]
+Paired trials · sign tests, within-condition paired bootstrap, AB/BA balance, import checks and simulated data passed
+
+> micromotion-studio@1.0.0 test:automation
+> node loop-test.mjs && node servo-test.mjs && node replication-test.mjs && node audit-test.mjs
+
+Design loop verified on 24 outputs, including locked inputs, bounds, tournament selection, independent audit, failure cases and deterministic replay.
+Servo checks passed 0.05006678268073196 0.025168500535563947
+Three spheres · 80 geometries/resolutions · correct force balance, reversed and reciprocal strokes. Net 0.17209142707210484 vs paper 0.16
+12 robots · 36 adaptive searches, audit CSV, randomised bench protocol, numeric and ordering checks passed
+
+> micromotion-studio@1.0.0 test:research
+> node match-test.mjs && node twin-test.mjs && node compliance-test.mjs && node acceptance-test.mjs && node projects-test.mjs && node research-test.mjs
+
+Speed matching passed. 8 models, 29,634 nominal points, 8,192 fresh evaluations per comparison.
+Sensor twin tests passed. 108 robot/input/output combinations, timestamps, calibration, rolling transfers, serial framing, cancellation and lag recovery.
+Tube tests passed {
+  volumes: [ 0.6682592167435858, 0.6678158414738415, 0.6675675544619546 ],
+  rigid: 0.6366619480970698,
+  maxImbalance: 7.445433158892456e-15,
+  steadyError: 0.0000012325536028418105
+}
+Recovered synthetic wall properties with no leakage from the held-out readings {
+  coupling: 0.16,
+  damping: 120,
+  train: 0.000816402862114691,
+  count: 422,
+  cut: 56,
+  test: 0.0008115332334459491,
+  before: 0.003122850861029009
+}
+Bench verification · 24 robot outputs, Wilson boundaries, series provenance, fixed plans, CSV round trips and invalid inputs passed.
+Research projects · import isolation, public settings, 82 bundled papers, stale edits, cross-tab deletion and local storage passed.
+12 assemblies, 24 response studies and adaptive plans, 8 project templates, contact convergence, analytic EI and group isolation passed.
+
+> micromotion-studio@1.0.0 offline
+> node offline-build.mjs

@@ -1,0 +1,9 @@
+Pass /validation
+Pass /validation/replay
+Pass /validation/calibration
+Pass /validation/contact
+Pass /validation/signal
+Pass /validation/trials
+Pass /validation/swimmer
+Pass /validation/record
+Passed valid and malformed/oversize CSV, explicit-use gate, fragmented serial stream, stop/disconnect/end/pagehide/dispose/error/idle and lock release.

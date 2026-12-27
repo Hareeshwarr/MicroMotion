@@ -1,0 +1,13 @@
+protocol,seed,blocks,block,order,A_mm,B_mm,C_mm
+stroke-ABC-8388-v1,8388,12,1,CBA,,,
+stroke-ABC-8388-v1,8388,12,2,ACB,,,
+stroke-ABC-8388-v1,8388,12,3,BCA,,,
+stroke-ABC-8388-v1,8388,12,4,CAB,,,
+stroke-ABC-8388-v1,8388,12,5,ABC,,,
+stroke-ABC-8388-v1,8388,12,6,BAC,,,
+stroke-ABC-8388-v1,8388,12,7,CBA,,,
+stroke-ABC-8388-v1,8388,12,8,ABC,,,
+stroke-ABC-8388-v1,8388,12,9,BCA,,,
+stroke-ABC-8388-v1,8388,12,10,ACB,,,
+stroke-ABC-8388-v1,8388,12,11,CAB,,,
+stroke-ABC-8388-v1,8388,12,12,BAC,,,

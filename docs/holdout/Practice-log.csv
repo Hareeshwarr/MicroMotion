@@ -1,0 +1,5 @@
+run,condition,expected_mm,measured_mm,signed_error_mm,absolute_error_mm,flagged_samples,observations
+1,clear,50,,,,,
+2,clear,50,,,,,
+3,clear,50,,,,,
+4,occluded,50,,,,,
