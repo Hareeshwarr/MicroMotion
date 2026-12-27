@@ -9,6 +9,7 @@ import {initial,limits} from '../design.js'
 import {guestDB} from './guest.js'
 import {PanelLeft,Box,ChartNoAxesCombined,SlidersHorizontal,Scale,FolderOpen,NotebookPen,Database,BookOpen,Grid2X2,Search,CircleHelp,Save,Play,Pause,RotateCcw,Maximize,Minimize,Waves,Plus,Minus,Focus,Activity,Magnet,Gauge,Wind,Axis3d,CircleDot,Download,Trash2,FileText,X,Bookmark,Upload,ScanLine,Network,FlaskConical,Orbit,Layers,Microscope,Settings2,Clock3,Workflow,Component,Video,Landmark,PenLine,ChartSpline,RefreshCw,ArrowDownToLine,Check,Info,Camera,Table2,BookMarked,Expand,ChevronDown,ChartScatter,Waypoints,Cuboid,Library,Book,Move3D} from 'lucide'
 import {openArena} from './arena.js'
+import {trackPage} from './track-page.js'
 import {forecastPage} from './forecast.js'
 import {defaults,fields,solve} from '../model.js'
 const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[<>&"']/g,m=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'})[m]),fmt=(v,n=1)=>Number(v).toFixed(n),num=(v)=>Number(v.toFixed(3)),pct=x=>fmt(100*x)+'%',when=d=>new Date(d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})
@@ -53,7 +54,7 @@ const instruments={
  Research:['Research guide','Explore research groups, open tools and primary sources.',Library],
  Archive:['Navigation archive','Review the original fixed-channel benchmark.',Landmark]
 }
-const nav=[['Workspace'],['/',LayoutDashboard,'Robot library'],['/builder',Cuboid,'Robot builder'],['/arena',Network,'Swarm arena'],['/policy',Waypoints,'Policy training'],['/campaigns',Workflow,'Batch experiments'],['/swarm-study',ChartNoAxesCombined,'Swarm study'],['/map',Grid2X2,'Response map'],['/optimize',Waypoints,'Inverse design'],['/validate',ChartScatter,'Calibration'],['/revisions',Layers,'Design history'],['/components',Component,'Component tests'],['/forecast',ChartSpline,'Motion forecast'],['/transport',Orbit,'Nano transport'],['/physics',Scale,'Solver comparison'],['/workbench',Box,'3D workbench'],['/tools/Workbench',ChartSpline,'Experiment studio'],['/tools/Atlas',Orbit,'Robot atlas'],['/notebook',NotebookPen,'Trial vault'],
+const nav=[['Workspace'],['/',LayoutDashboard,'Robot library'],['/builder',Cuboid,'Robot builder'],['/arena',Network,'Swarm arena'],['/policy',Waypoints,'Policy training'],['/campaigns',Workflow,'Batch experiments'],['/swarm-study',ChartNoAxesCombined,'Swarm study'],['/map',Grid2X2,'Response map'],['/optimize',Waypoints,'Inverse design'],['/validate',ChartScatter,'Calibration'],['/revisions',Layers,'Design history'],['/components',Component,'Component tests'],['/trajectory-fit',ChartScatter,'Trajectory fit'],['/forecast',ChartSpline,'Motion forecast'],['/transport',Orbit,'Nano transport'],['/physics',Scale,'Solver comparison'],['/workbench',Box,'3D workbench'],['/tools/Workbench',ChartSpline,'Experiment studio'],['/tools/Atlas',Orbit,'Robot atlas'],['/notebook',NotebookPen,'Trial vault'],
  ['Bench'],['/tools/Tracker',ScanLine,'Video tracker'],['/tools/Logger',AudioLines,'Bench logger'],['/tools/Bench',ChartSpline,'Data bench'],['/tools/Actuator',Waves,'Sequencer'],['/tools/Design',Table2,'Experiment planner'],['/tools/Challenge',Activity,'Fault injection'],['/tools/Runbook',ClipboardCheck,'Runbook'],
  ['Simulation'],['/simulator',Magnet,'Helical swimmer'],['/tools/Capsule',Component,'Capsule dynamics'],['/sweep',Grid2X2,'Parameter sweep'],['/design',Component,'Design search'],['/experiments',FolderOpen,'Experiments'],['/compare',Scale,'Compare'],
  ['Research'],['/motion',Activity,'Motion lab'],['/datasets',Database,'Datasets'],['/papers',BookOpen,'Literature'],['/tools/Feed',Book,'Monitor'],['/tools/Research',Library,'Research guide'],['/tools',Layers,'All tools']]
@@ -217,9 +218,9 @@ async function route(){
  try{
   if(Object.hasOwn(stages,path.slice(1))){cleanup=studioPage({root:$page,icon,save,go,toast,download,api})||(()=>{});return}
   if(['/arena','/policy','/campaigns','/swarm-study'].includes(path)){cleanup=openArena({root:$page,icon,save,go,toast,download});return}
-  if(path==='/forecast'){
+  if(path==='/trajectory-fit'||path==='/forecast'){
    const tracks=await api('tracks')
-   if(v===version)forecastPage({root:$page,tracks,download,save})
+   if(v===version)(path==='/trajectory-fit'?trackPage:forecastPage)({root:$page,tracks,download,save})
    return
   }
   if(isLibrary){cleanup=catalog({root:$page,icon,save,go,toast,download})||(()=>{});return}
@@ -467,7 +468,7 @@ function trackView(title,samples){
 async function datasets(v){
  const data=await api('tracks');if(v!==version)return
  const user=records.filter(r=>r.kind==='dataset')
- $page.innerHTML=head('Datasets','Inspect published motion or upload a calibrated trajectory.',link('/forecast',ChartSpline,'Forecast')+link('/tools/Bench',Activity,'Data bench')+btn('import',Upload,'Import CSV','primary'))+
+ $page.innerHTML=head('Datasets','Inspect published motion or upload a calibrated trajectory.',link('/trajectory-fit',ChartScatter,'Fit motion')+link('/forecast',ChartSpline,'Forecast')+link('/tools/Bench',Activity,'Data bench')+btn('import',Upload,'Import CSV','primary'))+
  '<div class="stack">'+(user.length?'<h2>My trajectories</h2>'+table(['Name','Added',''],user.map(r=>[esc(r.title),when(r.created),'<button data-open="'+r.id+'">Inspect</button>'])):'')+
  '<div class="panel pad"><div class="between"><h2>Confined microswimmers</h2><span class="tag info">CC0 · 20 tracks</span></div><p class="desc">Smita Sontakke · Figshare · <a href="https://doi.org/10.6084/m9.figshare.33424420.v2" target="_blank" rel="noopener">P2.8</a> and <a href="https://doi.org/10.6084/m9.figshare.33389575.v1" target="_blank" rel="noopener">P5</a>. Positions converted at 0.2802 µm per pixel. The fault study uses only complete 25-frame blocks. Open the earlier eight files in the trajectory explorer.</p><div class="actions split">'+link('/motion',Activity,'Motion lab')+link('/tools/Data',ChartScatter,'Trajectory explorer')+'</div></div>'+
  table(['File','Samples','Duration','Blocks',''],data.map((d,i)=>[esc(d.name),d.samples.length,fmt((d.samples.length-1)/25,2)+' s',d.blocks,'<button data-track="'+i+'">Inspect</button>']))+'</div>'

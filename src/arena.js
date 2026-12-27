@@ -63,7 +63,7 @@ function arena({root,cfg,icon,download,go,toast,save,q,nav}){
  ${drop('control15','Against direct',[['guided','Flow guide'],['learned','Learned policy']],c.controller)}
  ${drop('preset15','Layout',[['current','Current geometry'],...layouts.map(([s],i)=>[String(i),s])],'current')}
  <div id="tune15"></div></div>
- <div class="refs12"><a id="train15">Train a policy</a><a href="/tools/Live">Single-robot navigation</a><a href="/tools/Swarm">Swarm synchronisation</a><a href="/notebook">Trial vault</a></div></div></div>`
+ <div class="refs12"><a id="train15">Train a policy</a><a href="/trajectory-fit">Fit measured motion</a><a href="/tools/Live">Single-robot navigation</a><a href="/tools/Swarm">Swarm synchronisation</a><a href="/notebook">Trial vault</a></div></div></div>`
  const canvas=$('view15')
  let activeField=null
  const scene=()=>fields[frames[k]?.field]?.scene||geometry(c,k)
@@ -75,6 +75,10 @@ function arena({root,cfg,icon,download,go,toast,save,q,nav}){
   if(display){
    const {r,v}=display
    $('source15').innerHTML=`<a href="/builder?robot=${r.id}&${new URLSearchParams(pack(v))}">Edit ${r.name.toLowerCase()}</a> · ${c.limited?'Capped at arena limits. ':''}${r.id==='tracer'?'Passive diffusion.':r.scale==='Nano'?'Fixed speed magnitude and approximate diffusion.':'Fixed speed magnitude. Diffusivity set independently.'} Position and shape are idealised.`
+  }
+  if(c.measured!=null&&!display){
+   $('source15').hidden=false
+   $('source15').innerHTML='<a href="/trajectory-fit?track='+c.measured+'&lag='+c.fitLag+'">Source trajectory</a> · Exploratory drift and scatter estimates.'
   }
   $('mode15').innerHTML=select([['both','Both groups'],['direct','Direct'],['guided',modeName(c)]],opts.mode)
   $('tune15').innerHTML=['speed','flow','diffusion','cohesion','noise','count','seed'].map(key=>{

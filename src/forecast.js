@@ -89,7 +89,7 @@ export function forecastPage({root,tracks,download,save}){
  <p>The score is the mean of 20 per-track endpoint RMSE values. Overlapping windows are correlated. Holding out files does not establish independence between experimental conditions.</p>
  <p>Confined microswimmers · Smita Sontakke, Figshare CC0 · 25 fps. <a href="/datasets">Source data</a></p>
  <details class="model12"><summary>Fitted coefficients</summary><p id="fcWeights"></p></details></section>
- <div class="refs12"><a href="/motion">Motion fault study</a><a href="/tools/Tracker">Video tracker</a><a href="/notebook">Trial vault</a></div></div></div></div>`
+ <div class="refs12"><a id="fitTrack16" href="/trajectory-fit">Fit drift and scatter</a><a href="/motion">Motion fault study</a><a href="/tools/Tracker">Video tracker</a><a href="/notebook">Trial vault</a></div></div></div></div>`
  function display(){
   const row=rows[t],all=row.windows
   j=Math.min(j,all.length-1)
@@ -100,6 +100,7 @@ export function forecastPage({root,tracks,download,save}){
   const line=(label,values)=>`<div class="score14"><span>${label}</span>${values.map(v=>`<span>${typeof v==='number'?N(v):v}</span>`).join('')}</div>`
   $('fcResult').innerHTML=`<p>Endpoint errors in µm</p>`+line('Method',['Now','Track','Mean'])+labels.map((s,k)=>line(s,[all[j].errors[k],row.rmse[k],scores[k]])).join('')+`<p>${labels[scores.indexOf(Math.min(...scores))]} has the lowest mean error at ${40*h} ms. Ridge beats both baselines on ${rows.filter(r=>r.rmse[2]<Math.min(...r.rmse.slice(0,2))).length} of 20 tracks.</p>`
   $('fcWeights').textContent='Newest first · '+row.weights.map(N).join(', ')+'. Shared X and Y weights, no intercept. Ridge penalty '+N(row.lambda)+' equals 1% of the mean diagonal of the training Gram matrix.'
+  $('fitTrack16').href='/trajectory-fit?track='+t+'&lag='+h
   const s={track:t,steps:h,window:j}
   history.replaceState({},'','/forecast?'+new URLSearchParams(s))
   $('fcSave').onclick=()=>save('snapshot','Motion forecast · '+40*h+' ms',{module:'ForecastBench',state:{settings:s,results:{meanRMSE:scores},source:'Figshare CC0 · Smita Sontakke',table:[['Track',...labels],...rows.map(z=>[z.name,...z.rmse])]}})

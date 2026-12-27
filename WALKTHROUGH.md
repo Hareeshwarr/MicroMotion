@@ -1,5 +1,9 @@
 # MicroMotion • Prototype workbench
 
+## Trajectory fit
+
+Open /trajectory-fit and compare drift and scatter at different time scales. Select P2.8_data10.txt and 0.2 s to see a case where holding position beats constant drift. Use Test in arena for an exploratory transfer. The trajectory is planar and the estimated scatter can include systematic turns, camera noise, confinement or background flow. The arena uses the speed magnitude and effective diffusion only. It imposes its own heading controller. Local XY files can be exported as fit summaries, and the raw positions stay in the current tab.
+
 ## Swarm navigation
 
 Open /arena. The groups use the same seed. The hollow markers travel directly toward the target and the solid markers follow the flow guide or a learned policy. Drag a barrier at five seconds. Rewind and scrub across that edit. Cut propulsion and watch how the field continues to move agents. The worker recomputes the 20 second trajectory on each change. Save a trial to preserve the event sequence and replay frame.

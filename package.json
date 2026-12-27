@@ -11,7 +11,7 @@
     "reference": "node station/reference.mjs",
     "test:library": "node library-test.mjs",
     "test:studio": "node assembly-test.mjs && node calibration-test.mjs && node optimize-test.mjs && node engineering-test.mjs",
-    "test:swarm": "node swarm-core-test.mjs && node policy-test.mjs && node swarm-integration-test.mjs",
+    "test:swarm": "node swarm-core-test.mjs && node policy-test.mjs && node swarm-integration-test.mjs && node track-fit-test.mjs",
     "benchmark:swarm": "node swarm-benchmark.mjs"
   },
   "keywords": [],

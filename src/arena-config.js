@@ -25,6 +25,7 @@ export function geomValid(obs,target){
 }
 export function config(q){
  let c={target:[554,135,26],obs:layouts[0][1].map(t=>t.slice()),controller:q.get('controller')==='learned'?'learned':'guided',events:[]}
+ if(q.has('measured')&&within(q.get('measured'),0,19,-1)>=0){c.measured=Math.trunc(+q.get('measured'));c.fitLag=Math.round(within(q.get('fitLag'),1,50,5))}
  if(q.has('trainingSeed'))c.trainingSeed=Math.round(within(q.get('trainingSeed'),1,4294967295,8388))
  const r=robots.find(r=>r.id===q.get('robot')&&Object.hasOwn(profiles,r.id))
  if(r)Object.assign(c,profile(r,clean(r,r.inputs.map((f,i)=>q.get('input'+i)))))
@@ -62,6 +63,7 @@ export function geometry(c,frame){
 export function flat(c){
  const settings={controller:c.controller,walls:c.obs.map(a=>a.join(',')).join('_'),goal:c.target.join(',')}
  for(const k of Object.keys(controls))settings[k]=c[k]
+ if(c.measured!=null){settings.measured=c.measured;settings.fitLag=c.fitLag}
  if(c.trainingSeed)settings.trainingSeed=c.trainingSeed
  if(c.robot){
   settings.robot=c.robot
@@ -80,6 +82,7 @@ export function sourceRobot(c){
  return r?{r,v:clean(r,r.inputs.map((a,i)=>c['input'+i]))}:null
 }
 export function loadProfile(c,id){
+ c={...c,measured:undefined,fitLag:undefined}
  if(id==='custom')return {...c,robot:undefined,limited:false}
  const r=robots.find(r=>r.id===id)
  return {...c,...profile(r,initialValues(r))}
