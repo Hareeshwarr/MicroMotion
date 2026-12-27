@@ -58,3 +58,37 @@ progress{margin-top:12px;accent-color:var(--ice)}
 .batch #auditView{scroll-margin-top:12px}
 .batch .line b{font-size:13px}
 @media(max-width:380px){.intro .actions{flex-wrap:wrap}.batch .actions>*{flex-basis:100%}}
+.comparison{margin-bottom:36px}
+.comparison #studyTitle{display:block;max-width:100%;text-align:left;margin-bottom:10px}
+.comparison .duo,.comparison #studyPlan{margin-top:18px}
+.comparison .duo{margin-top:10px}
+.comparison #planInputs button{margin-top:0}
+.comparison .instrument{min-width:0}
+.comparison .runScroll{overflow:auto;max-height:450px;margin-top:12px}
+.comparison .runScroll th{position:sticky;top:0;background:var(--panel);z-index:1}
+.comparison .runScroll td,.comparison .runScroll th{text-align:center;padding:7px 4px}
+.comparison .runScroll td:nth-child(-n+2),.comparison .runScroll th:nth-child(-n+2){width:13%}
+.comparison .runScroll input{font:14px var(--mono);padding:0 6px}
+.comparison .runScroll input[aria-invalid=true]{border-color:#df862a}
+.comparison .runScroll input:read-only{background:transparent;border-color:transparent}
+.comparison input[type=range]{accent-color:var(--ice);height:28px}
+#shiftBox{margin-top:16px;display:block}
+#shiftBox output{color:var(--ice)}
+#shiftBox input{margin-top:8px}
+#barChart{margin-top:22px}
+#barChart>div{display:grid;grid-template-columns:96px minmax(0,1fr) 76px;align-items:center;gap:10px;margin:12px 0;font-size:13px}
+#barChart>div:nth-child(3){margin-top:25px}
+#barChart i{height:12px;background:var(--line);border-radius:2px}
+#barChart i span{height:100%;border-radius:2px;display:block;background:var(--secondary)}
+#barChart .sample i span{background:var(--ice)}
+#benchSummary{border-top:1px solid var(--line);margin-top:24px}
+#signalInfo:not(:empty){margin-bottom:12px}
+@media(max-width:500px){
+ #barChart>div{grid-template-columns:84px minmax(0,1fr) 58px;gap:6px;font-size:12px}
+ #barChart output{font-size:12px}
+ .comparison .runScroll td,.comparison .runScroll th{padding:6px 2px}
+ .comparison .runScroll input{font-size:12px}
+}
+
+#referenceEffect{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.studyData{text-decoration:underline;text-underline-offset:3px}

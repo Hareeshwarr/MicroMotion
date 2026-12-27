@@ -1,5 +1,15 @@
 # MicroMotion • Prototype workbench
 
+## Bench comparison
+
+At /compute, choose Compare on bench after a search or import. The link carries model settings and the selected candidate. Opening /bench-study directly uses the 65,536-candidate capsule example.
+
+Choose a sample size and randomisation seed before collecting readings. The default 24 pairs demonstrate the workflow. The sample size for an actual experiment requires a separate precision or power calculation. Match the conditions within each pair, run the indicated design first and record values in the correct A and B columns. Use a fresh setup for independent pairs. Export CSV to resume work with the same design and plan.
+
+For the capsule stroke output, load internal mass displacement relative to the shell, with header time_s,position_mm. Select A or B to use that design’s drive frequency. Check calibration, sample timing and the fit residual before accepting the amplitude. The estimate is the fundamental peak, not peak-to-peak displacement. The actuator must be in steady state for the model to apply.
+
+Choose Try synthetic data to explore an additive B-only measurement offset, then return to your original entries. The comparison between A and B uses an exact McNemar test on discordant pairs. It cannot establish physical validation. To reproduce the separate fixed-design sensitivity check with ten new seeds, run `node capsule-sensitivity.mjs`. Offset rows within a seed use common draws.
+
 ## Batch design
 
 Use /compute to search a model in the browser or download its self-contained notebook. The evaluation budgets cover 512, 8,192 and 65,536 candidates with 256, 1,024 and 2,048 draws each. Browser computations stay in a worker. Colab runs are started manually in your own runtime. The Python notebook returns an audit link and a small JSON file. No project credentials are included.

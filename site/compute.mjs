@@ -24,7 +24,7 @@ export const compute=`
  <div id="hist"></div>
  <div id="counts"></div>
  <div class="tablebox"><table><thead><tr><th>Parameter</th><th>Start</th><th>Selected</th></tr></thead><tbody id="values"></tbody></table></div>
- <div class="actions"><a id="buildDesign" class="btn">Open in builder</a><a class="outline" id="tolerance">Check tolerances</a><button id="saveResult" class="outline">Result JSON</button><button id="samples" class="outline">Audit CSV</button></div>
+ <div class="actions"><a id="buildDesign" class="btn">Open in builder</a><a class="outline" id="compareBench">Compare on bench</a><a class="outline" id="tolerance">Check tolerances</a><button id="saveResult" class="outline">Result JSON</button><button id="samples" class="outline">Audit CSV</button></div>
  </div>
  </section>
  <details class="instrument" id="colab"><summary>Run on Google Colab</summary>

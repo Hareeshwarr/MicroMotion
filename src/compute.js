@@ -89,6 +89,7 @@ function draw(data,restored,remember,reference){
  $('values').innerHTML=r.inputs.map(([label,unit],i)=>'<tr><td>'+label+(unit?' ('+unit+')':'')+'</td><td>'+num(start.v[i])+'</td><td class="'+(selected.v[i]===start.v[i]?'':'changed')+'">'+num(selected.v[i])+'</td></tr>').join('')
  const params={robot:r.id,...pack(selected.v)}
  $('buildDesign').href='/builder?'+new URLSearchParams(params)
+ $('compareBench').href='/bench-study#batch='+btoa(JSON.stringify(result))
  $('tolerance').href='/tolerances?'+new URLSearchParams({...params,output:j.output,target:j.target,band:j.band,spread:j.spread,seed:j.seed,n:auditN})
  if(!remember)return
  const list=recent().filter(rec=>JSON.stringify(rec)!==JSON.stringify(result))

@@ -26,6 +26,7 @@ export const labs=[
  ['tools/Swarm','Swarm control','Explore delay and control gain.'],
  ['tools/Nano','Nanoscale transport','Examine thermal spread over time.']]],
  ['testing','Bench testing','Plan trials and capture signals.',[
+ ['bench-study','Bench comparison','Test two batch designs in randomised pairs and import measurements.'],
  ['tools/Tracker','Video tracker','Calibrate a marker and measure travel from video.'],
  ['tools/Logger','Bench logger','Capture sensor data or replay a test signal.'],
  ['tools/Design','Experiment planner','Generate a randomised run sheet.'],
