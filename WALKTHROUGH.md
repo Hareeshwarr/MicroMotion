@@ -1,5 +1,11 @@
 # MicroMotion • Prototype workbench
 
+## Navigation
+
+Start at / for the featured models, /robots for the searchable library, or /tools for the four workspaces. The complete, filterable directory is at /tools/all. In any tool, use the MicroMotion logo to return home.
+
+Open /guides for step-by-step exercises in video tracking, capsule testing and trajectory prediction. Use /research for benchmarks and data sources. /my-lab links to projects, the trial vault and design history. It also offers an optional offline installation for the hosted site. The Python package already contains these files.
+
 ## Studio 19 · fault testing
 
 Open /resilience to compare nominal and fault-trained controllers. Replay a freeze, switch the plot to Sensor, and inspect the detector activation. Use the regression filter to see a case where B performs worse. Choose Analyse pairs to transfer 192 virtual trials into /paired. Prepare a blank AB/BA plan or import a completed CSV for a separate bench comparison.

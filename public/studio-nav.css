@@ -1,7 +1,7 @@
 html:root{--rail:0px}
 body .content{margin:0!important}
 html body .content>header.toolnav{display:flex;align-items:center;gap:18px;padding:0 20px;background:var(--bg);position:sticky;top:0;z-index:16;height:44px}
-.toolnav :is(.wordmark,.mine,#studioLinks,#studioLinks a){display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:var(--g2);text-decoration:none;height:44px;white-space:nowrap}
+.toolnav :where(.wordmark,.mine,#studioLinks,#studioLinks a){display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;color:var(--g2);text-decoration:none;height:44px;white-space:nowrap}
 .toolnav .wordmark{font-size:18px;letter-spacing:-.045em;font-weight:600;color:var(--g1);margin-right:12px}
 .toolnav .wordmark img{width:26px;height:26px}
 [data-theme=light] .toolnav .wordmark img{filter:invert(1)}
@@ -14,8 +14,9 @@ html body .toolnav #menu,.toolnav #where{display:none!important}
 @media(max-width:1023px){
  html body .content>header.toolnav{gap:6px;padding:0 10px}
  html body .toolnav #menu{display:inline-flex!important}
- .toolnav #studioLinks{display:none;position:absolute;top:100%;left:0;right:0;padding:12px 22px;background:var(--surface);border-block:1px solid var(--border);height:auto;z-index:30}
- .toolnav #studioLinks.open{display:block}
+ .toolnav #studioLinks:not(.open){display:none}
+ .toolnav #studioLinks{position:absolute;top:100%;left:0;right:0;padding:12px 22px;background:var(--surface);border-block:1px solid var(--border);height:auto;z-index:30}
+ .toolnav #studioLinks.open{display:block;max-height:calc(100dvh - 52px);overflow:auto}
  .toolnav .wordmark{margin-right:auto}
  .toolnav .mine{margin-right:8px}
 }
@@ -30,5 +31,11 @@ html body .toolnav #menu,.toolnav #where{display:none!important}
 }
 @media(max-width:420px){
  html body .toolnav #units{display:none}
- html body .toolnav #studioLinks.open #units{display:block}
+ html body .toolnav #studioLinks.open #units{display:block;width:110px}
+}
+.toolnav #studioLinks a{color:var(--g3)}
+.toolnav #studioLinks a[aria-current],.toolnav .mine[aria-current]{color:var(--g1);font-weight:550}
+@media(max-width:360px){
+ html body .toolnav #menu,html body .toolnav #find,html body .toolnav #theme{min-width:34px;width:34px}
+ .toolnav .mine{margin-right:0}
 }

@@ -59,8 +59,7 @@ if(el('filter')){
   for(const a of items)a.hidden=!!((scale?.value&&a.dataset.scale!==scale.value)||![...a.children].map(t=>t.textContent).join(' ').toLowerCase().includes(text))
   for(const block of all('.block'))block.hidden=!block.querySelector('.item:not([hidden])')
   el('empty').hidden=items.some(a=>!a.hidden)
-  if(!scale)document.querySelector('.cards').hidden=!!text
-  else{
+  if(scale){
    const list=query.get('layout')==='list'
    document.querySelector('.models').classList.toggle('aslist',list)
    el('grid').setAttribute('aria-pressed',!list);el('list').setAttribute('aria-pressed',list)

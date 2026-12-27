@@ -60,7 +60,7 @@ const nav=[
  ['Motion analysis'],['/trajectory-fit',ChartScatter,'Trajectory fit'],['/forecast',ChartSpline,'Motion forecast'],['/track-benchmark',ChartNoAxesCombined,'Forecast benchmark'],['/motion',Activity,'Motion lab'],['/datasets',Database,'Datasets'],
  ['Bench'],['/tools/Workbench',ChartSpline,'Experiment studio'],['/tools/Tracker',ScanLine,'Video tracker'],['/tools/Logger',AudioLines,'Bench logger'],['/tools/Bench',ChartSpline,'Data bench'],['/tools/Actuator',Waves,'Sequencer'],['/tools/Design',Table2,'Experiment planner'],['/tools/Challenge',Activity,'Fault injection'],['/tools/Runbook',ClipboardCheck,'Runbook'],
  ['Experiments'],['/sweep',Grid2X2,'Parameter sweep'],['/design',Component,'Design search'],['/experiments',FolderOpen,'Experiments'],['/compare',Scale,'Compare'],
- ['Research'],['/design-study',ChartScatter,'Design benchmark'],['/replication',Waves,'Three-sphere swimmer'],['/papers',BookOpen,'Literature'],['/tools/Feed',Book,'Monitor'],['/tools/Research',Library,'Research guide'],['/tools',Layers,'All tools']]
+ ['Research'],['/design-study',ChartScatter,'Design benchmark'],['/replication',Waves,'Three-sphere swimmer'],['/papers',BookOpen,'Literature'],['/tools/Feed',Book,'Monitor'],['/tools/Research',Library,'Research guide'],['/tools/all',Layers,'All tools']]
 $('find').innerHTML=icon(Search,18)
 $('guide').innerHTML=icon(CircleHelp,17)
 $('menu').innerHTML=icon(PanelLeft,18)
@@ -75,7 +75,7 @@ function positionUnits(){
 positionUnits()
 window.addEventListener('resize',()=>{closeMenu();positionUnits()})
 closeMenu()
-function isFront(path){return /^\/(?:robots|research|tools|my-lab|about|guides(?:\/[a-z-]+)?|labs\/[a-z-]+)?$/.test(path)}
+function isFront(path){return /^\/(?:robots|research|tools(?:\/all)?|my-lab|about|guides(?:\/[a-z-]+)?|labs\/[a-z-]+)?$/.test(path)}
 const cssRoutes={builder:'optimizer calibration',map:'optimizer calibration',validate:'optimizer calibration',optimize:'optimizer calibration',revisions:'optimizer calibration',arena:'policy',policy:'policy',campaigns:'policy','swarm-study':'policy',adaptive:'twin', 'design-study':'loop', 'trajectory-fit':'track-benchmark',forecast:'track-benchmark'}
 for(const name of 'projects match tolerances twin acceptance compliance impact track-benchmark loop servo replication resilience identify paired'.split(' '))cssRoutes[name]=name
 function pageStyles(path){
@@ -205,6 +205,11 @@ async function route(){
  if(location.pathname!=='/'&&location.pathname.endsWith('/'))history.replaceState({},'',location.pathname.replace(/\/+$/,'')+location.search)
  const path=location.pathname,part=path.split('/')[2];active=path==='/workbench'?'Lab3D':path.startsWith('/tools/')&&Object.hasOwn(instruments,part)?part:'';
  closeMenu();pageStyles(path)
+ const area=/^\/(robots|components)(\/|$)/.test(path)?'/robots':/^\/(papers|replication|design-study|track-benchmark|swarm-study|datasets|tools\/(Data|Feed|Study|Archive|Research))$/.test(path)?'/research':/^\/(projects|notebook|experiments|revisions)$/.test(path)?'/my-lab':'/tools'
+ for(const link of document.querySelectorAll('#studioLinks a,.toolnav .mine')){
+  if(link.pathname===area)link.setAttribute('aria-current','location')
+  else link.removeAttribute('aria-current')
+ }
  document.body.classList.toggle('benchview',active==='Lab3D')
  const isLibrary=path==='/'||/^\/(robots|components|transport|physics)(\/|$)/.test(path)
  const highlight=path.startsWith('/robots')?'/':path.startsWith('/components/')?'/components':active==='Lab3D'?'/workbench':active&&!nav.some(x=>x[0]===path)?'/tools':path
