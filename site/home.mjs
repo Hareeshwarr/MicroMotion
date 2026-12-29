@@ -23,6 +23,7 @@ const studies=protocols.map(([slug,title,model,q,steps],i)=>{
 export default `<link rel="stylesheet" href="/home.css">
 <div class="hm-heading hm-start"><h1>Workspace</h1><a href="/projects">All projects ${glyph(ArrowRight,15)}</a></div>
 <section class="hm-choices" aria-label="Quick actions">${choices.map(([url,ic,t,desc])=>`<a href="${url}">${glyph(ic,22)}<div><strong>${t}</strong><span>${desc}</span></div>${glyph(ChevronRight,16)}</a>`).join('')}</section>
+<a class="hm-updates" id="researchUpdates" href="/research/library?tab=watch" hidden></a>
 <section id="localProjects" hidden><div class="hm-heading"><h2>Recent projects on this device</h2></div><div class="hm-library"></div></section>
 <section id="recentTools" hidden><div class="hm-heading"><h2>Recently opened</h2><a href="/my-lab">My lab ${glyph(ArrowRight,15)}</a></div><div class="list"></div></section>
 <section class="hm-hero" aria-label="Featured studies" aria-roledescription="carousel">

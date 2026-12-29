@@ -1,5 +1,5 @@
 export default `<link rel="stylesheet" href="/experiment.css"><article class="fieldlab" id="px">
-<div class="fl-row"><a href="/research">← Research</a><a href="/research/graph" id="pxGraph">Research graph →</a></div>
+<div class="fl-row"><a id="pxLibrary" href="/research/library">← Paper library</a><input id="pxFile" aria-label="Experiment JSON" type="file" hidden accept=".json,application/json"><button class="outline" id="pxImport">Open JSON</button><a href="/research/graph" id="pxGraph">Research graph →</a></div>
 <div class="fl-row"><h1>Paper to experiment</h1><select aria-label="Example study" id="pxStudy"></select></div>
 <div class="fl-panel"><aside>
 <small>01 &nbsp; Source</small>
@@ -19,7 +19,8 @@ export default `<link rel="stylesheet" href="/experiment.css"><article class="fi
 <p id="pxMeaning"></p><div id="pxPresets" class="fl-row"></div>
 <details open><summary>Assumptions and limits</summary><p id="pxLimit"></p><p id="pxOrigin"></p></details>
 <label>Observation<textarea id="pxNotes" rows="2" maxlength="3000" placeholder="Record what changed and what you would check next"></textarea></label>
-<div class="fl-row"><button class="btn" id="pxReport">Download report ↓</button><button class="outline" id="pxJson">JSON ↓</button></div>
+<div id="pxProject"></div>
+<div class="fl-row"><button class="btn" id="pxReport">Download report ↓</button><button class="outline" id="pxJson">JSON ↓</button><button class="outline" id="pxCsv">CSV ↓</button></div>
 </section></div>
-<p>Independent educational analysis. Excerpts and observations stay in this tab until you export them. A DOI lookup sends only the identifier to metadata services.</p>
+<p>Independent educational analysis. Save run keeps inputs and observations on this device. Project sync and project exports carry only the source link and comparison title. Download the experiment report for the full result. A DOI lookup sends only the identifier to metadata services.</p>
 </article><script type="module" src="/experiment.js"></script>`

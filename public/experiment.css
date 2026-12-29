@@ -21,3 +21,13 @@
 #px #pxNext{min-height:36px}
 #px button:disabled{opacity:.45;cursor:default}
 @media(max-width:890px){#px .fl-panel{grid-template-columns:minmax(0,1fr)}#px aside{border-right:0;border-bottom:1px solid var(--line)}}
+#pxProject{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+#pxProject .rl-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#pxProject select{flex:1;min-width:min(170px,100%);max-width:100%}
+#pxProject button{padding:0 16px;border:1px solid var(--edge)}
+#pxProject p{margin:8px 0 12px}
+#pxProject a{text-decoration:underline}
+#px{min-height:calc(100svh - 90px)}
+#pxStudy{min-width:min(270px,100%)}
+#pxChart{min-height:220px}
+#pxSource{min-height:80px}

@@ -91,7 +91,7 @@ main.width:has(#xl.focus){width:96%;max-width:1800px}
 #xl .strip{font-size:13px}
 #xl .strip a{padding:9px 0}
 #xl #visual{height:clamp(240px,62vw,340px)}
-#xl #diagram svg{transform:scale(1.18)}
+#xl #diagram svg{transform:none}
 #xl #metrics{font-size:11px;padding:10px 8px;gap:2px}
 #xl #metrics em{display:block;font-size:10px}
 #xl #scatter,#xl #scope,#xl aside,#xl .kit>div{padding:14px}

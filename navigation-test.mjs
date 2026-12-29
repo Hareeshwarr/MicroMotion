@@ -10,7 +10,7 @@ for(const [path,html] of Object.entries(docs)){
  assert.match(html,/<main [^>]*id="main-content" tabindex="-1"/)
  assert.match(html,/<dialog id="palette" aria-label="Search MicroMotion"/)
  if(/^\/(optics|bench)\//.test(path)||path==='/optics'){
-  assert(html.includes('href="/tools"  aria-current="page"'),path)
+  assert.match(html,/<a href="\/tools"[^>]*aria-current="page"/,path)
   assert(docs['/labs/testing'].includes('href="'+path+'"'),path+' missing from bench testing')
  }
 }

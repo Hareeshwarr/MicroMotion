@@ -1,5 +1,6 @@
 // A project is a local research index. Trial contents and account identifiers
 // never enter a bundle. Only editable text, references and public controls do.
+import {cleanDOI} from './graph-core.js'
 import {benchLink} from './catalog.js'
 import {config} from './trials.js'
 
@@ -35,7 +36,11 @@ const size=s=>new TextEncoder().encode(s).length
 // keys. Reconstruct query strings from the same controls the vault shares.
 export function projectURL(s){
  if(typeof s!=='string'||!s||s.length>4096||/[\s\\#]/.test(s))return null
- if(pmc.test(s))return s
+ if(pmc.test(s)||s==='/research/experiment')return s
+ if(s.startsWith('/research/experiment?doi=')){
+  const doi=cleanDOI(new URLSearchParams(s.split('?')[1]).get('doi'))
+  return doi&&s==='/research/experiment?doi='+encodeURIComponent(doi)?s:null
+ }
  const [path,query,...extra]=s.split('?')
  if(extra.length||path[0]!=='/'||(!routes.has(path.slice(1))&&!/^\/components\/[a-z-]{1,40}$/.test(path)))return null
  if(!query)return path
@@ -88,7 +93,12 @@ function checked(p,local=false){
    const url=projectURL(o.url)
    if(o.url!==''&&!url||o.kind==='paper'&&!pmc.test(url)||o.kind==='tool'&&!url||o.kind!=='paper'&&pmc.test(url))invalid('The file contains an unsupported link.')
    const pin={kind:o.kind,url:url||'',title:string(o.title,800),detail:string(o.detail,240),annotation:string(o.annotation,2000)}
-   if(local&&localId(o.local))pin.local=o.local
+   if(local&&localId(o.local)){
+    pin.local=o.local
+    // Raw input rows and observations stay local, including on sync and export.
+    if(o.kind==='trial'&&url?.startsWith('/research/experiment')&&o.localRun&&
+      typeof o.localRun.mode==='string'&&o.localRun.parameters&&JSON.stringify(o.localRun).length<=16000)pin.localRun=o.localRun
+   }
    return pin
   })}
 }
@@ -186,7 +196,7 @@ export function projectsPage({root,api,toast,download,session}){
   ${projects.length?'<button id="pj-cancel" type="button">Cancel</button>':''}</div></form></section>
   </div><div class="right15"><section class="panel12"><h2>On this browser</h2>
   <div class="pj-list">${list()}</div><p>Projects stay in this browser, including after sign-out. Export a copy before clearing site data.</p>
-  </section><div class="refs12"><a href="/notebook">Trial vault</a><a href="/papers">Literature</a></div></div></div>`
+  </section><div class="refs12"><a href="/notebook">Trial vault</a><a href="/research/library">Literature</a></div></div></div>`
   wireList()
   if($('cancel'))$('cancel').onclick=()=>open(projects[0].id)
   $('preset').onchange=()=>{
@@ -221,7 +231,7 @@ export function projectsPage({root,api,toast,download,session}){
   <div id="pj-pins"></div>
   </section>
   </div><div class="right15">
-  <section class="panel12"><div class="line12"><h2>Literature watch</h2><a href="/papers">Search</a></div>
+  <section class="panel12"><div class="line12"><h2>Literature watch</h2><a href="/research/library">Search</a></div>
   <label class="control15">Topic<select id="pj-topic">${topics.map(t=>option(t,t,t===current.topic)).join('')}</select></label>
   <div class="tools15"><button id="pj-refresh">Refresh</button><label class="pj-check">
   <input type="checkbox" id="pj-auto">Every 15 min</label></div>
@@ -303,8 +313,10 @@ export function projectsPage({root,api,toast,download,session}){
  function drawPins(){
   $('pins').innerHTML=current.items.map((r,i)=>{
    const hasLocal=r.local&&records.some(a=>a.id===r.local)
-   const summary=`<span><strong>${esc(r.title)}</strong><small>${esc(r.detail)}${r.url&&r.kind==='trial'?' · Reopen settings':''}</small></span>`
-   return `<div class="pj-item">${r.url?link(r.url,summary+'<span aria-hidden="true">›</span>'):'<div>'+summary+'</div>'}
+   const experiment=r.url.startsWith('/research/experiment')&&r.kind==='trial'
+   const href=r.localRun&&experiment?r.url+'#'+new URLSearchParams({project:current.id,run:r.local}):r.url
+   const summary=`<span><strong>${esc(r.title)}</strong><small>${esc(r.detail)}${experiment&&!r.localRun?' · Source only':r.url&&r.kind==='trial'?' · Reopen settings':''}</small></span>`
+   return `<div class="pj-item">${r.url?link(href,summary+'<span aria-hidden="true">›</span>'):'<div>'+summary+'</div>'}
     <details><summary>${r.annotation?'View annotation':'Details'}</summary>
     <label>Annotation<textarea rows="2" maxlength="2000" data-annotation="${i}"></textarea></label>
     <div class="actions12">${hasLocal?`<button data-open="${esc(r.local)}">Open original</button>`:''}
@@ -363,7 +375,7 @@ export function projectsPage({root,api,toast,download,session}){
   if(projects.length&&q.get('new')!=='1')open(wanted?.id||projects[0].id);else start()
  }catch{
   alert('Local project storage unavailable. Enable site storage and reload this page.')
-  $('body').innerHTML='<div class="refs12"><a href="/notebook">Trial vault</a><a href="/papers">Literature</a></div>'
+  $('body').innerHTML='<div class="refs12"><a href="/notebook">Trial vault</a><a href="/research/library">Literature</a></div>'
   $('new').disabled=$('import').disabled=true
   return ()=>{}
  }

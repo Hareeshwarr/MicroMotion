@@ -1,3 +1,4 @@
+import library from './library.mjs'
 import hub from './hub.mjs'
 import {desk,hasDesk} from './workspace.mjs'
 import syncPage from './sync.mjs'
@@ -100,6 +101,7 @@ add('/research/exeter/attribution','Wall attribution',attribution)
 add('/research/capsule','Capsule progression study',capsuleStudy)
 stations.forEach(([slug,n,title],i)=>add('/research/exeter'+slug,title,station(i)))
 add('/research/exeter/analysis','Advanced capsule analysis',exeter)
+add('/research/library','Paper library',library)
 add('/research','Research',hub)
 add('/guides','Guides',intro('Guides',cta('investigations','Guided studies'))+`<div class="guides">${guides.map(([slug,name,cat,desc])=>`<a href="/guides/${slug}"><small>${cat}</small><h2>${name}</h2><p>${desc}</p>${icon(ArrowUpRight,22)}</a>`).join('')}</div>`)
 for(const [slug,name,cat,desc,steps] of guides)add('/guides/'+slug,name,back('guides','Guides')+`<article class="reading"><small>${cat}</small><h1>${name}</h1><p>${desc}</p>${steps.map(([title,text,href,label],i)=>`<section><small>0${i+1}</small><div><h2>${title}</h2><p>${text}</p><a class="outline" href="/${href}">${label}${icon(ArrowUpRight,16)}</a></div></section>`).join('')}</article>`,desc)
@@ -111,7 +113,7 @@ add('/about','About MicroMotion',`<article class="reading"><h1>About MicroMotion
 <h2>What the results mean</h2><p>The illustrations show conceptual assemblies. The numerical tools use simplified models with different assumptions. Check each model’s units and limits before comparing runs. The lab has no clinical or hardware validation.</p>
 <h2>Evidence</h2><p>The trajectory tools include measurements of artificial microswimmers from Smita Sontakke’s CC0 dataset. They can test a tracking pipeline. Capsule contact, controller trials and stiffness exercises use simulated data unless you provide measurements.</p>
 <h2>Storage</h2><p>Guest records are stored in this browser. Export important work before clearing site data. Recently opened tools are listed by name on this device without their settings or files.</p>${cta('research','Explore the studies')}</article>`)
-export const searchIndex=[['','MicroMotion home','Platform and research highlights.'],['workspace','Workspace overview','Recent projects and featured investigations.'],...nav,...(localPreview?[['sync','Project sync','Transfer, sign in and sync research projects.']]:[]),['study','Study record','Reopen a frozen plan and report your comparison.'],['robots/explorer','Robot studio','Robot explorer. Inspect 3D assemblies, isolate components and launch a simulation.'],...validations.slice(1).map(([path,name,d])=>[path.slice(1),name,d]),['tools/all','All tools'],...protocols.map(([id,n,,q])=>['investigations/'+id,n,q]),['my-lab','My lab'],['about','About & methods'],...labs.flatMap(([slug,name,,tools])=>[['labs/'+slug,name],...tools]),...research.flatMap(r=>r[1]).filter(([path])=>!labs.some(l=>l[3].some(([p])=>p===path))),...personal,...tour,...robots.map(r=>['robots/'+r.id,r.name,r.drive])].map(([p,n,d])=>['/'+p,n,d||''])
+export const searchIndex=[['','MicroMotion home','Platform and research highlights.'],['research/library','Paper library','Follow topics, find papers and datasets, and open a comparison.'],['workspace','Workspace overview','Recent projects and featured investigations.'],...nav,...(localPreview?[['sync','Project sync','Transfer, sign in and sync research projects.']]:[]),['study','Study record','Reopen a frozen plan and report your comparison.'],['robots/explorer','Robot studio','Robot explorer. Inspect 3D assemblies, isolate components and launch a simulation.'],...validations.slice(1).map(([path,name,d])=>[path.slice(1),name,d]),['tools/all','All tools'],...protocols.map(([id,n,,q])=>['investigations/'+id,n,q]),['my-lab','My lab'],['about','About & methods'],...labs.flatMap(([slug,name,,tools])=>[['labs/'+slug,name],...tools]),...research.flatMap(r=>r[1]).filter(([path])=>!labs.some(l=>l[3].some(([p])=>p===path))),...personal,...tour,...robots.map(r=>['robots/'+r.id,r.name,r.drive])].map(([p,n,d])=>['/'+p,n,d||''])
 // Embed the front-page routes in the studio HTML so routing and search work before any fetch.
 const studioPages=searchIndex.filter(([path])=>Object.hasOwn(documents,path))
 export const studioNav=logo+'<nav id="studioLinks" aria-label="Primary">'+links('')+'</nav>'+myLab+

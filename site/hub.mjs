@@ -13,7 +13,7 @@ const papers=articles.map(r=>{
  return `<article class="hub-paper" data-group="paper" data-key="${esc(r.doi+' '+r.authors.join(' '))}"><a href="/research/graph?doi=${encodeURIComponent(r.doi)}"><span>${r.year} · ${r.topic} · ${esc(org)}</span><strong>${esc(r.title)}</strong><span>${esc(r.authors.slice(0,4).join(', '))}${r.authors.length>4?' et al.':''}</span></a><a href="https://doi.org/${r.doi}" target="_blank" rel="noopener noreferrer" aria-label="Open DOI for ${esc(r.title)}">DOI ${glyph(ArrowUpRight,15)}</a></article>`
 })
 export default `<link href="/hub.css" rel="stylesheet">
-<div class="intro"><h1>Research hub</h1><a class="outline" href="/papers">Search Europe PMC ${glyph(ArrowUpRight,16)}</a></div>
+<div class="intro"><h1>Research hub</h1><a class="outline" href="/research/library">Paper library ${glyph(ArrowUpRight,16)}</a></div>
 <div id="hub">
 <div class="hub-features">
 ${feature('exeter','Exeter studies','Capsule dynamics and contact','<img src="/models/capsule.webp" alt="" width="400" height="220">')}

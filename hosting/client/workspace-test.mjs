@@ -1,4 +1,5 @@
 // Serve only local release assets through Chromium request interception.
+import {verifyLibrary} from './library-test.mjs'
 import {verifyOffline} from './offline-test.mjs'
 import {chromium} from 'playwright-core'
 import {existsSync,readFileSync,writeFileSync,mkdirSync} from 'node:fs'
@@ -58,7 +59,7 @@ async function check(path,width,theme){
  if([390,1440].includes(width)&&['/','/workspace','/research','/robots/explorer'].includes(path))await page.screenshot({path:out+'/'+(path.slice(1).replace('/','-')||'home')+'-'+width+'.png'})
 }
 try{
- for(const path of ['/','/workspace','/research','/robots/explorer','/robots','/my-lab','/sync','/guides','/tools','/tools/all','/investigations']){
+ for(const path of ['/','/workspace','/research','/robots/explorer','/robots','/my-lab','/sync','/guides','/tools','/tools/all','/investigations','/research/library','/research/experiment','/research/exeter','/research/graph','/research/world']){
   for(const width of [320,390,768,1024,1440,3840]){
    await check(path,width,[320,768,3840].includes(width)?'light':'dark')
   }
@@ -117,6 +118,7 @@ try{
  await $('#rxFocus').click()
  await page.keyboard.press('Escape')
  assert.equal(await $('#rxFocus').getAttribute('aria-pressed'),'false')
+ await verifyLibrary(page,host)
  assert.deepEqual(issues,[])
  console.log('Desktop and mobile flows passed.')
  await verifyOffline(browser)

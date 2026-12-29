@@ -1,3 +1,6 @@
+import {projectAction,experimentLink} from './research-project.js'
+import {projectStore} from './projects.js'
+import {subject} from './library-core.js'
 import {examples,run,convert,extract} from './paper-core.js'
 import catalog from './research-catalog.json'
 import seed from './world-seed.json'
@@ -7,6 +10,17 @@ const lib=indexRecords(seed,catalog),study=$('pxStudy'),method=$('pxMethod'),fie
 const names={sampling:'Camera sampling',mobility:'Swimmer mobility',capsule:'Capsule repeats',track:'Trajectory sampling',speed:'Signed speed comparison'}
 const axes={sampling:['Time (ms)','Drive','Camera frames'],mobility:['Stroke','Reported','Model'],capsule:['Repeat','Published peak','Run speed'],track:['Lag (s)','All frames','Thinned'],speed:['Time (s)','Reference','Interpolated']}
 let chosen,example,mode,values={},bindings={},result,synthetic=false,tracks,epoch=0,sourceText
+let saveRun,pending,restoreProject,restoreKey,expected
+const restore=new URLSearchParams(location.hash.slice(1))
+try{
+ if(restore.has('project')){
+  const p=projectStore(localStorage).read(restore.get('project'))
+  const pin=p.items.find(r=>r.localRun&&r.local===restore.get('run'))
+  if(pin&&pin.url===experimentLink(new URLSearchParams(location.search).get('doi'))){
+   pending=pin.localRun;restoreProject=p.id;restoreKey=location.hash
+  }
+ }
+}catch{}
 const fmt=n=>String(+n.toPrecision(6))
 for(const [doi,ex] of Object.entries(examples))study.add(new Option(ex.label,doi))
 study.add(new Option('Other DOI or pasted text','manual'))
@@ -49,7 +63,7 @@ function draw(r){
  if(mode==='sampling'){
   const hz=+values.hz.input.value
   base=Array.from({length:401},(_,i)=>[i*10/hz,Math.cos(2*Math.PI*i/100)])
-  series=series.map(([t,y])=>[t*1000,y]).filter(([t])=>t<=40/hz+1e-8)
+  series=series.map(([t,y])=>[t*1000,y]).filter(([t])=>t<=4000/hz+1e-8)
  }
  const all=base.concat(series),xs=all.map(v=>v[0]),ys=all.map(v=>v[1])
  let left=Math.min(...xs),right=Math.max(...xs),lo=Math.min(0,...ys),hi=Math.max(0,...ys)
@@ -81,7 +95,7 @@ function draw(r){
   if(mode!=='sampling'||i)for(const [x,y] of points)add('circle',{cx:X(x),cy:Y(y),r:i?3.5:4.5,fill:i?color:'var(--bg)',stroke:color})
  }
  box.replaceChildren(svg)
- $('pxLegend').replaceChildren(el('b',obs),'  /  '+ref+'  ·  '+(mode==='sampling'?'normalised amplitude, first four cycles':mode==='speed'?'travel in mm':r.unit))
+ $('pxLegend').replaceChildren(el('b',obs),'  /  '+ref+'  ·  '+(mode==='sampling'?('normalised amplitude, first four cycles'+(r.samplesPerCycle*4>=100?' · first 100 samples shown':'')):mode==='speed'?'travel in mm':r.unit))
 }
 function calculate(){
  const p={}
@@ -107,6 +121,8 @@ function calculate(){
   for(const id of ['pxMeaning','pxLegend','pxOrigin'])$(id).replaceChildren()
   $('pxChart').replaceChildren(el('p',err.message))
  }
+ $('pxCsv').disabled=!result
+ if(saveRun)saveRun.disabled=!result
  $('pxJson').disabled=$('pxReport').disabled=!result
 }
 function configure(){
@@ -152,7 +168,26 @@ function configure(){
   control('travel','Signed travel','mm','',null,-1e7,1e7)
   control('duration','Duration','s','',null,.000001,1e7)
  }
+ if(pending&&mode===pending.mode&&(mode!=='track'||tracks)){
+  const snapshot=pending
+  pending=null
+  for(const [k,v] of Object.entries(values)){
+   if(Object.hasOwn(snapshot.parameters,k)){
+    v.input.value=String(snapshot.parameters[k])
+    if(bindings[k]?.converted!==Number(v.input.value))delete bindings[k]
+   }
+  }
+  expected=snapshot.expected
+  synthetic=mode==='capsule'&&snapshot.parameters.synthetic===true
+  $('pxNotes').value=typeof snapshot.notes==='string'?snapshot.notes.slice(0,3000):''
+  $('pxStatus').textContent='Reopened local inputs · recalculated with the current model'
+ }
  review();calculate()
+ if(expected!==undefined){
+  const same=result&&Math.abs(result.output.observed-expected)<=1e-9*Math.max(1,Math.abs(expected))
+  $('pxStatus').textContent=same?'Recalculated · matches saved result':'Check inputs · result differs from saved value'
+  expected=undefined
+ }
 }
 function setStudy(record){
  ++epoch
@@ -160,6 +195,7 @@ function setStudy(record){
  example=examples[doi];study.value=example?doi:'manual'
  chosen={doi,title:record?.title||'Manual source',authors:record?.authors||[],year:record?.year,locator:example?.locator||record?.origin||'User excerpt'}
  $('pxDoi').value=doi
+ $('pxLibrary').href='/research/library'+(doi?'?record='+encodeURIComponent(doi):'')
  $('pxGraph').href='/research/graph'+(doi?'?doi='+encodeURIComponent(doi):'')
  $('pxStatus').textContent=example?'Curated method':doi?'No curated match · choose a manual check':'Enter a DOI or paste methods below.'
  $('pxSource').replaceChildren(doi?link(chosen.title+' ↗','https://doi.org/'+doi):el('strong',chosen.title),el('p',chosen.locator))
@@ -169,13 +205,21 @@ function setStudy(record){
  $('pxExtract').open=!example
  method.replaceChildren()
  for(const key of new Set([example?.mode,'speed','sampling'].filter(Boolean)))method.add(new Option(names[key],key))
- history.replaceState(null,'',location.pathname+(doi?'?doi='+encodeURIComponent(doi):''))
+ if(pending&&[...method.options].some(o=>o.value===pending.mode))method.value=pending.mode
+ else pending=null
+ history.replaceState(null,'',experimentLink(doi)+(pending?restoreKey:''))
+ saveRun=projectAction($('pxProject'),{...chosen,topic:subject(chosen)},()=>result&&({
+  label:names[mode]+' · '+chosen.title.slice(0,120)+(synthetic?' · Practice':''),
+  created:new Date().toISOString(),title:chosen.title,mode,expected:result.output.observed,parameters:result.parameters,notes:$('pxNotes').value
+ }))
+ if(pending&&restoreProject)$('pxProject').querySelector('select').value=restoreProject
  configure()
 }
 async function find(input){
  const doi=cleanDOI(input)
  if(!doi){$('pxStatus').textContent='Enter a DOI such as 10.21227/tk3a-1g56.';return}
- if(examples[doi]){setStudy(lib.get(doi));return}
+ if(examples[doi]||lib.has(doi)){setStudy(lib.get(doi));return}
+ if(pending){setStudy({doi,title:pending.title||doi,origin:'Saved source'});return}
  ++epoch;$('pxDoi').value=doi;$('pxStatus').textContent='Looking up metadata…'
  const ticket=epoch
  try{
@@ -199,8 +243,41 @@ function save(md){
 $('pxLookup').onsubmit=e=>{e.preventDefault();find($('pxDoi').value)}
 $('pxReport').onclick=()=>save(true);$('pxJson').onclick=()=>save(false)
 $('pxText').oninput=review
-method.onchange=configure;study.onchange=()=>setStudy(lib.get(study.value))
+method.onchange=()=>{pending=null;configure()}
+study.onchange=()=>{pending=null;setStudy(lib.get(study.value))}
 window.addEventListener('resize',()=>{if(result)draw(result.output)})
 $('pxDoi').oninput=()=>{$('pxStatus').textContent='Choose Find to load a new source. The calculation below retains its current reference.'}
 const start=new URLSearchParams(location.search).get('doi')
-if(start)find(start);else setStudy(lib.get(study.value))
+if(start)find(start);else setStudy(pending?undefined:lib.get(study.value))
+$('pxCsv').onclick=()=>{
+ if(!result)return
+ const header=mode==='sampling'?'time_s,camera_sample':mode==='speed'?'time_s,model_mm,reference_mm':mode==='track'?'lag_s,thinned_um2,all_um2':'step,observed,reference'
+ download('comparison.csv',[header,...result.output.points.map(row=>row.join(','))].join('\r\n')+'\r\n','text/csv')
+}
+$('pxImport').onclick=()=>$('pxFile').click()
+$('pxFile').onchange=async()=>{
+ const file=$('pxFile').files[0]
+ if(!file)return
+ $('pxFile').value=''
+ try{
+  if(file.size>250000)throw Error()
+  const doc=JSON.parse(await file.text()),doi=cleanDOI(doc.source?.doi)
+  if(doc.schema!=='micromotion.experiment.1'||!doc.source||(doc.source.doi&&!doi)||
+   ![examples[doi]?.mode,'sampling','speed'].includes(doc.mode)||typeof doc.mode!=='string'||
+   !Number.isFinite(doc.output?.observed)||!doc.parameters)throw Error()
+  const p=doc.parameters
+  if(doc.mode==='track'){
+   if(!tracks){
+    const data=await (await fetch('/api/tracks')).json()
+    if(!Array.isArray(data)||data.length!==20)throw Error()
+    tracks=data
+   }
+   if(!Number.isInteger(p.track)||tracks[p.track]?.group!==examples[doi].group)throw Error()
+  }
+  if(doc.mode==='capsule'&&(typeof p.rows!=='string'||p.rows.length>500))throw Error()
+  run(doc.mode,p,tracks?.[p.track])
+  pending={mode:doc.mode,parameters:p,expected:doc.output.observed,notes:doc.notes}
+  restoreProject=null;restoreKey=''
+  setStudy(lib.get(doi)||{doi,title:doi||'Imported comparison',origin:'Imported file · unverified'})
+ }catch{$('pxStatus').textContent='Cannot open this comparison. Check the experiment JSON and source data.'}
+}

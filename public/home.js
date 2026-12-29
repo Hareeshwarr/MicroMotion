@@ -52,3 +52,18 @@ function recentProjects(){
 recentProjects()
 window.addEventListener('pageshow',e=>{if(e.persisted)recentProjects()})
 window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith(projectPrefix))recentProjects()})
+
+function researchUpdates(){
+ const link=document.getElementById('researchUpdates')
+ link.hidden=true
+ try{
+  const {watches}=JSON.parse(localStorage.getItem('mm:library:2')||'{}')
+  if(!watches?.length)return
+  const n=new Set(watches.flatMap(w=>w.fresh)).size
+  link.textContent=(n?n+' new research record'+(n===1?'':'s')+' · ':'')+'Review followed searches →'
+  link.hidden=false
+ }catch{}
+}
+researchUpdates()
+window.addEventListener('pageshow',researchUpdates)
+window.addEventListener('storage',e=>{if(!e.key||e.key==='mm:library:2')researchUpdates()})

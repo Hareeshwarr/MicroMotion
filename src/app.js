@@ -546,7 +546,7 @@ async function datasets(v){
 }
 async function papers(v){
  const lib=await api('library');if(v!==version)return;
- $page.innerHTML=head('Literature','Search across robotics publications indexed by Europe PMC.',link('/projects',FolderOpen,'Research projects')+link('/tools/Feed',Clock3,'Monitor topics')+link('/tools/Research',Library,'Research guide'))+
+ $page.innerHTML=head('Literature','Search across robotics publications indexed by Europe PMC.',link('/research/library',Library,'Paper library')+link('/projects',FolderOpen,'Research projects')+link('/tools/Feed',Clock3,'Monitor topics')+link('/tools/Research',Library,'Research guide'))+
  '<div class="stack"><form class="panel pad stack" id="search"><div class="row"><input aria-label="Paper search" type="search" id="query" placeholder="Search titles, journals or authors" maxlength="120"><button class="primary">'+icon(Search)+'Search live</button></div><div class="between"><select id="topic" aria-label="Topic"><option value="">All topics</option>'+Object.keys(lib.topics).map(t=>'<option>'+esc(t)+'</option>').join('')+'</select><small id="count"></small></div></form><div class="stack" id="list"></div></div>'
  function draw(items,source){
   const unique=[...new Map(items.filter(x=>x.id&&x.source).map(x=>[x.source+x.id,x])).values()]

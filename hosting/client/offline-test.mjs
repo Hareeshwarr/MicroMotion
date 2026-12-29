@@ -65,6 +65,11 @@ export async function verifyOffline(browser){
   assert.equal(await page.locator('#studyPosition').textContent(),'02 / 08')
   assert((await page.reload()).fromServiceWorker())
   assert.equal(await page.title(),'Workspace · MicroMotion')
+  await page.goto(base+'/research/library?tab=ready')
+  await page.locator('#rlRows button').filter({hasText:'Soft microchannel'}).click()
+  await page.locator('#rlDetail .rl-go').click()
+  await page.waitForSelector('#pxChart svg')
+  assert.match(await page.locator('#pxTitle').textContent(),/Mean squared displacement/)
   assert.deepEqual(errors,[])
   console.log('Offline homepage, study and workspace passed.')
  }finally{

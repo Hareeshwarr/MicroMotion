@@ -58,3 +58,16 @@
 @media(max-width:370px){.desk .wordmark{font-size:15px}.desk .wordmark img{width:21px}}
 @media(prefers-reduced-motion:reduce){.desk *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 .desk .skip:focus{position:fixed;z-index:20}
+.desk-path a:hover{text-decoration:underline;text-underline-offset:4px}
+.desk .desk-path a{display:inline-flex;align-items:center;min-height:44px}
+.desk #nav a{white-space:normal}
+.desk :is(.desk-create,#search){min-height:44px}
+.desk :is(.fieldlab,.fieldlab h1,.fieldlab h2){min-width:0}
+.desk :is(.fieldlab,.fl-panel) :is(aside,section){min-width:0}
+.desk .fieldlab h1{font-size:clamp(26px,2.6vw,36px);letter-spacing:-.045em}
+@media(min-width:981px) and (max-width:1120px){
+ .desk .desk-path{gap:4px}
+ .desk .desk-path>a:first-child,.desk .desk-path>svg{display:none}
+ .desk #nav a{gap:8px;padding:0 9px;font-size:13px}
+ .desk .fieldlab .fl-panel{grid-template-columns:minmax(282px,38%) minmax(0,1fr)}
+}

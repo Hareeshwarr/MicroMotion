@@ -54,6 +54,7 @@ export async function world(url,request=fetch){
  const rec=dataEntry((await read(dc+'/'+doi)).data)
  return {records:rec?.doi===doi?[rec]:[],stamp,provider:'DataCite'}
  }
+ if(kind==='literature')return crossrefSearch(url,request)
  if(kind==='dataset'){
  const page=size=>read(dc+'?'+new URLSearchParams({query:'titles.title:('+(term?'"'+term+'"':'microrobot* OR microswimmer*')+')','resource-type-id':'dataset','page[size]':size,sort:'-created'}))
  const d=await page(10).catch(()=>page(4))
@@ -75,4 +76,32 @@ export async function world(url,request=fetch){
  const d=await read(ep+new URLSearchParams({query,format:'json',pageSize:40,sort:'FIRST_PDATE_D desc'}))
  const records=unique(d.resultList.result.map(r=>r&&product(r.doi,r.title,r.pubYear,String(r.authorString||'').split(', '))))
  return {records,stamp,provider:'Europe PMC',query}
+}
+
+// Crossref uses ranked title matches. Apply a subject check before displaying results.
+const subjects={
+ 'Capsule robotics':['capsule robot',/capsul/i],
+ 'Magnetic control':['magnetic microrobot',/magnet|helic/i],
+ 'Swarm robotics':['microrobot swarm',/swarm/i],
+ 'Micro & milli':['microrobot',/micro|milli/i],
+ 'Nano & biohybrid':['nanorobot',/nano|biohybrid/i]
+}
+export async function crossrefSearch(url,request=fetch){
+ const key=url.searchParams.get('topic')
+ const [hint,filter]=Object.hasOwn(subjects,key)?subjects[key]:['microrobot',/./]
+ const words=plain(url.searchParams.get('q'),120)
+ const args=new URLSearchParams({'query.title':hint,rows:60,select:'DOI,title,author,published,container-title'})
+ if(words)args.set('query.bibliographic',words)
+ const response=await request('https://api.crossref.org/works?'+args,{signal:AbortSignal.timeout(8500),headers:{Accept:'application/json'}})
+ if(!response.ok)throw Error('Crossref unavailable')
+ const {message}=await response.json()
+ const records=unique(message.items.map(item=>{
+  const title=plain(item.title?.[0])
+  if(!filter.test(title)||!/(?:micro|milli|nano)[ -]?(?:robot|bot|swimmer|motor|gripper|spinner)|(?:robot.{0,40}capsule|capsule.{0,40}robot)|vibro.impact capsule/i.test(title)||/symani|alzheimer|telesurg|aerial|drone/i.test(title))return null
+  const rec=product(item.DOI,title,item.published?.['date-parts']?.[0]?.[0],(item.author||[]).map(a=>[a.given,a.family].filter(Boolean).join(' ')))
+  if(!rec)return null
+  const text=[title,rec.doi,...rec.authors].join(' ').toLowerCase()
+  return words.toLowerCase().split(/\s+/).every(w=>text.includes(w))?rec:null
+ }).filter(Boolean)).sort((a,b)=>b.year-a.year).slice(0,40)
+ return {records,stamp:new Date().toISOString(),provider:'Crossref'}
 }

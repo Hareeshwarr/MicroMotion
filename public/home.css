@@ -89,3 +89,5 @@
 #localProjects .item::after{content:'›';font-size:20px;color:var(--secondary)}
 #recentTools .list{border:none;margin:0}
 @media(max-width:520px){#localProjects h2{font-size:17px}#localProjects .item{padding-inline:4px}}
+.hm-updates{display:flex;align-items:center;min-height:44px;margin-top:10px;font-size:14px}
+.hm-updates:hover{text-decoration:underline;text-underline-offset:4px}
