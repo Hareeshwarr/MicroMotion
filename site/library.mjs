@@ -18,5 +18,5 @@ export default `<link rel="stylesheet" href="/library.css">
 <section id="rlResults" aria-label="Search results"><div id="rlRows"></div><button class="outline" id="rlMore" hidden>More results</button></section>
 <aside id="rlDetail" aria-label="Selected record" tabindex="-1"></aside>
 </div>
-<p id="rlInfo">The offline index combines curated studies, datasets and a Europe PMC snapshot. Online searches send your query to Europe PMC, with Crossref as a fallback. The Datasets tab searches DataCite.</p>
+<p id="rlInfo">The offline index combines curated studies, datasets and a Europe PMC snapshot. Online searches send your query to Europe PMC, with Crossref as a fallback. The Datasets tab searches DataCite, with Figshare as a fallback.</p>
 </div><script type="module" src="/library.js"></script>`

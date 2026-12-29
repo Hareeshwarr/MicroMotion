@@ -71,5 +71,11 @@ export async function verifyLibrary(page,host){
  assert.equal(sequence,4)
  await page.unroute('**/api/papers?*')
  await page.unroute('**/api/world?*')
+ await page.route('**/api/world?*',route=>route.fulfill({json:{provider:'Figshare',records:[{doi:'10.1234/fig-test',title:'Motion dataset',kind:'dataset'}]}}))
+ await $('[data-tab="data"]').click()
+ await $('#rlFetch').click()
+ await page.waitForFunction(()=>document.querySelector('#rlCount').textContent.includes('Figshare'))
+ assert.match(await $('#rlRows').innerText(),/Dataset/)
+ await page.unroute('**/api/world?*')
  console.log('Search, bookmarks, alerts, comparison, local replay and JSON import passed.')
 }

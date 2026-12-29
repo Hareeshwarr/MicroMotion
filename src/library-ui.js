@@ -21,13 +21,13 @@ function button(label,fn){
 function otherRecord(raw,provider,filter=topic.value){
  const r=reference(raw,provider)
  if(!r)return null
- return {...r,key:r.doi,kind:provider==='DataCite'?'Dataset':'Paper',topics:(raw.topics||[filter]).filter(t=>topics.includes(t))}
+ return {...r,key:r.doi,kind:['DataCite','Figshare'].includes(provider)?'Dataset':'Paper',topics:(raw.topics||[filter]).filter(t=>topics.includes(t))}
 }
 function read(){
  try{
   const data=JSON.parse(localStorage.getItem(storage)||'{}')
   auto=data.auto===true
-  for(const r of data.cache||[])merge(db,[['Crossref','DataCite'].includes(r.origin)?otherRecord(r,r.origin):fromPMC(r,r.topic)])
+  for(const r of data.cache||[])merge(db,[['Crossref','DataCite','Figshare'].includes(r.origin)?otherRecord(r,r.origin):fromPMC(r,r.topic)])
   bookmarks=new Set((data.saved||[]).filter(k=>db.has(k)))
   watches=(data.watches||[]).filter(w=>typeof w.q==='string'&&(!w.topic||topics.includes(w.topic))&&['keys','fresh','seen'].every(k=>Array.isArray(w[k]))).slice(0,8)
  }catch{message='Saved searches could not be read.'}
@@ -36,7 +36,7 @@ const compact=r=>({id:r.pmc.split('/').pop(),source:r.pmc.split('/').at(-2),titl
 function persist(){
  try{
   const keys=new Set([...bookmarks,...watches.flatMap(w=>w.keys)])
-  const cache=[...keys].map(k=>db.get(k)).filter(Boolean).flatMap(r=>r.pmc?[compact(r)]:['DataCite','Crossref'].includes(r.origin)?[r]:[])
+  const cache=[...keys].map(k=>db.get(k)).filter(Boolean).flatMap(r=>r.pmc?[compact(r)]:['DataCite','Crossref','Figshare'].includes(r.origin)?[r]:[])
   localStorage.setItem(storage,JSON.stringify({auto,saved:[...bookmarks],watches,cache}))
   return true
  }catch{message='Storage unavailable. Changes apply to this tab only.';return false}
@@ -133,7 +133,7 @@ function render(){
  root.querySelector('[data-tab="watch"]').lastChild.textContent=unseen?' Following ('+unseen+')':' Following'
 
  const tracking=tab==='watch',active=activeWatch()
- $('rlFetch').lastChild.textContent=tab==='data'?' Search DataCite':' Search online'
+ $('rlFetch').lastChild.textContent=tab==='data'?' Search datasets':' Search online'
  topic.disabled=tab==='data'
  watchPanel()
  for(const b of tabs)b.setAttribute('aria-pressed',String(tab===b.dataset.tab))
@@ -195,6 +195,7 @@ async function retrieve(phrase,filter,dataOnly,ticket){
    const data=await fetchRows('/api/world?'+query,dataOnly?19000:10500)
    if(ticket!==session)return
    if(!Array.isArray(data.records))throw Error()
+   if(dataOnly&&data.provider==='Figshare')provider='Figshare'
    records=data.records.map(p=>otherRecord(p,provider,filter))
   }
   const found=merge(new Map(),records)

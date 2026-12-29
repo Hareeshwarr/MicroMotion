@@ -31,8 +31,8 @@ export async function world(url,request=fetch){
  const q=url.searchParams,doi=doiKey(q.get('doi')),kind=q.get('kind')
  const term=plain(q.get('q'),80).replace(/[^\p{L}\p{N} .-]/gu,' ').trim()
  const stamp=new Date().toISOString()
- const read=async u=>{
- const r=await request(u,{signal:AbortSignal.timeout(8500),headers:{Accept:'application/json'}})
+ const read=async (u,timeout=8500)=>{
+ const r=await request(u,{signal:AbortSignal.timeout(timeout),headers:{Accept:'application/json'}})
  if(!r.ok)throw Error('Service unavailable')
  return r.json()
  }
@@ -56,9 +56,25 @@ export async function world(url,request=fetch){
  }
  if(kind==='literature')return crossrefSearch(url,request)
  if(kind==='dataset'){
- const page=size=>read(dc+'?'+new URLSearchParams({query:'titles.title:('+(term?'"'+term+'"':'microrobot* OR microswimmer*')+')','resource-type-id':'dataset','page[size]':size,sort:'-created'}))
- const d=await page(10).catch(()=>page(4))
- return {records:unique(d.data.map(dataEntry).filter(r=>r?.kind==='dataset')),stamp,provider:'DataCite'}
+ const page=size=>read(dc+'?'+new URLSearchParams({query:'titles.title:('+(term?'"'+term+'"':'microrobot* OR microswimmer*')+')','resource-type-id':'dataset','page[size]':size,sort:'-created'}),3000)
+ try{
+  const d=await page(10).catch(()=>page(4))
+  const records=unique(d.data.map(dataEntry).filter(r=>r?.kind==='dataset'))
+  return {records,stamp,provider:'DataCite'}
+ }catch{
+  // Figshare item_type 3 is a dataset. Keep only records with a resolvable DOI format.
+  const response=await request('https://api.figshare.com/v2/articles/search',{
+   method:'POST',signal:AbortSignal.timeout(8000),headers:{'Content-Type':'application/json',Accept:'application/json'},
+   body:JSON.stringify({search_for:term||'microswimmer',item_type:3,page_size:15})
+  })
+  if(!response.ok)throw Error('Dataset providers unavailable')
+  const data=await response.json()
+  const records=unique(data.filter(r=>r?.defined_type_name==='dataset').map(r=>{
+   const rec=product(r.doi,r.title,String(r.published_date||'').slice(0,4),[])
+   return rec?{...rec,kind:'dataset'}:null
+  }).filter(Boolean))
+  return {records,stamp,provider:'Figshare'}
+ }
  }
  const topic=Object.hasOwn(fields,q.get('topic'))?q.get('topic'):'All'
  const query=fields[topic]+(term?' AND "'+term+'"':'')

@@ -58,3 +58,12 @@ const mixedSearch=await world(new URL('https://local/?kind=dataset'),async()=>Re
 ]}))
 assert.deepEqual(mixedSearch.records.map(r=>r.doi),['10.1234/dataset'])
 console.log('Unique DOI lists, topic coverage and dataset filtering passed')
+const failover=await world(new URL('https://local/?kind=dataset&q=microswimmer'),async(url,init)=>{
+ if(url.startsWith('https://api.datacite.org/'))throw Error('timeout')
+ assert.equal(url,'https://api.figshare.com/v2/articles/search')
+ assert.deepEqual(JSON.parse(init.body),{search_for:'microswimmer',item_type:3,page_size:15})
+ const row={doi:'10.6084/m9.figshare.33424420.v2',defined_type_name:'dataset',title:'Soft microchannel',published_date:'2026-02-03'}
+ return Response.json([row,row,{...row,doi:'bad'},{...row,doi:'10.1234/paper',defined_type_name:'journal contribution'}])
+})
+assert.equal(failover.provider,'Figshare')
+assert.deepEqual(failover.records.map(r=>[r.kind,r.year,r.doi]),[['dataset',2026,'10.6084/m9.figshare.33424420.v2']])
