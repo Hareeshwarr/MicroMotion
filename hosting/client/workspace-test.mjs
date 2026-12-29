@@ -1,4 +1,5 @@
 // Serve only local release assets through Chromium request interception.
+import {verifyOffline} from './offline-test.mjs'
 import {chromium} from 'playwright-core'
 import {existsSync,readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {resolve,sep} from 'node:path'
@@ -50,14 +51,14 @@ async function check(path,width,theme){
   theme:document.documentElement.dataset.theme,
   headings:document.querySelectorAll('main h1').length
  }))
- const budget={'/':680000,'/research':580000,'/robots/explorer':1100000}
+ const budget={'/':240000,'/workspace':680000,'/research':580000,'/robots/explorer':1100000}
  if(budget[path]&&stats.bytes>budget[path])issues.push({path,width,bytes:stats.bytes,budget:budget[path]})
  if(stats.width>width+1||stats.theme!==theme||stats.headings!==1)issues.push({path,width,theme,stats})
  records.push({path,viewport:width,...stats})
- if([390,1440].includes(width)&&['/','/research','/robots/explorer'].includes(path))await page.screenshot({path:out+'/'+(path.slice(1).replace('/','-')||'home')+'-'+width+'.png'})
+ if([390,1440].includes(width)&&['/','/workspace','/research','/robots/explorer'].includes(path))await page.screenshot({path:out+'/'+(path.slice(1).replace('/','-')||'home')+'-'+width+'.png'})
 }
 try{
- for(const path of ['/','/research','/robots/explorer','/robots','/my-lab','/sync','/guides','/tools','/tools/all','/investigations']){
+ for(const path of ['/','/workspace','/research','/robots/explorer','/robots','/my-lab','/sync','/guides','/tools','/tools/all','/investigations']){
   for(const width of [320,390,768,1024,1440,3840]){
    await check(path,width,[320,768,3840].includes(width)?'light':'dark')
   }
@@ -77,6 +78,28 @@ try{
  await $('#hubTools').click()
  assert.equal(await $('.hub-group .item:visible').count(),28)
  await check('/',1440,'dark')
+ assert.equal(await $('#motion').getAttribute('aria-label'),'Play animation')
+ await $('#nextFig').click()
+ assert.equal(await $('#figLink').getAttribute('href'),'/investigations/helix')
+ await $('#prevFig').click()
+ await $('#prevFig').click()
+ assert.equal(await $('#figLink').getAttribute('href'),'/investigations/diffusion')
+ await $('#motion').click()
+ await page.waitForFunction(()=>document.querySelector('#motion').getAttribute('aria-label')==='Pause animation')
+ await $('#motion').click()
+ await page.evaluate(()=>{
+  localStorage.setItem('micromotion.project.v1:sample',JSON.stringify({name:'Private sample',modified:'2026-01-01',items:[]}))
+  localStorage.setItem('mm-recent',JSON.stringify(['/tools/Tracker','https://untrusted.invalid/']))
+ })
+ await page.reload()
+ assert.equal(await page.getByText('Private sample').count(),0)
+ await $('.front-cta a[href="/workspace"]').click()
+ await $('#localProjects a').waitFor()
+ assert.equal(await $('#localProjects a').getAttribute('href'),'/projects?project=sample')
+ await $('#recentTools .list a').first().waitFor()
+ assert.equal(await $('#recentTools .list a').count(),1)
+ assert.equal(await $('#recentTools .list a').getAttribute('href'),'/tools/Tracker')
+ await page.evaluate(()=>{localStorage.removeItem('micromotion.project.v1:sample');localStorage.removeItem('mm-recent')})
  await $('#foldDesk').click()
  assert.equal(await $('#foldDesk').getAttribute('aria-expanded'),'false')
  await $('#nextStudy').click()
@@ -96,6 +119,7 @@ try{
  assert.equal(await $('#rxFocus').getAttribute('aria-pressed'),'false')
  assert.deepEqual(issues,[])
  console.log('Desktop and mobile flows passed.')
+ await verifyOffline(browser)
 }finally{
  writeFileSync(out+'/report.json',JSON.stringify({issues,records},null,2))
  await browser.close()

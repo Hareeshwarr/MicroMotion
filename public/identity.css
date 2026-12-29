@@ -39,3 +39,8 @@ header .wordmark img{width:27px;height:27px}
 @media(max-width:740px){
  main input:not([type=range]),main select,main textarea,#term{font-size:16px}
 }
+#nav .workspace-link,#studioLinks .workspace-link{display:flex;align-items:center;justify-content:center;gap:9px;min-width:36px}
+.workspace-link span{display:none}
+@media(max-width:1180px){body:not(.desk) header #nav:not(.open),header #studioLinks:not(.open){gap:16px}}
+#nav.open .workspace-link,#studioLinks.open .workspace-link{justify-content:flex-start}
+.open .workspace-link span{display:inline}

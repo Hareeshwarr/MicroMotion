@@ -4,7 +4,9 @@
 
 MicroMotion is a browser-based laboratory for exploring small-scale robots, designing experiments and comparing simulated responses with measurements. The lab runs locally with Node.js 24. GPU acceleration through the included Colab notebook is optional.
 
-## v69 workspace
+## v70 laboratory
+
+[Visit the public homepage](https://micromotion-lab-preview.vercel.app/) to explore the platform, or [open the workspace](https://micromotion-lab-preview.vercel.app/workspace) to resume a study or project. See the [v70 guide](RELEASE-v70.md) for navigation, privacy and browser checks.
 
 [Open the robot studio](https://micromotion-lab-preview.vercel.app/robots/explorer) to inspect assemblies and compare model inputs. [Search the research hub](https://micromotion-lab-preview.vercel.app/research) for the related evidence. See the [v69 walkthrough and test guide](RELEASE-v69.md) for a capsule study, response curves and current limitations.
 

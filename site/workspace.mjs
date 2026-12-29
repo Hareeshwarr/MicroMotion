@@ -3,7 +3,7 @@ export const glyph=(ic,size=18)=>`<svg width="${size}" height="${size}" viewBox=
 export const ui={ArrowUpRight,ArrowLeft,ArrowRight,Move3d,ClipboardList,Folder,Layers3,Activity,Globe2,Network,ScanSearch,Search,ChevronRight,SlidersHorizontal,Maximize2,Minimize2,Rotate3d,Focus,Box}
 const portable=process.env.MM_HOST==='portable'
 const links=[
- ['/',LayoutDashboard,'Overview'],
+ ['/workspace',LayoutDashboard,'Overview'],
  ['/robots/explorer',Box,'Robot studio'],
  ['/robots',Boxes,'Robot library'],
  ['/tools',FlaskConical,'Lab tools'],
@@ -18,7 +18,7 @@ const links=[
  ...(portable?[['/sync',Cloud,'Project sync']]:[]),
  ['/guides',BookOpen,'Guides']
 ]
-export const hasDesk=p=>['/','/research','/robots/explorer','/robots','/my-lab','/sync','/guides','/tools','/tools/all','/investigations'].includes(p)
+export const hasDesk=p=>['/workspace','/research','/robots/explorer','/robots','/my-lab','/sync','/guides','/tools','/tools/all','/investigations'].includes(p)
 export function desk(p,logo){
  const path=p==='/tools/all'?'/tools':p
  const label=links.find(([url])=>url===path)[2]

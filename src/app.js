@@ -90,7 +90,7 @@ import {planNav} from './plan-nav.js'
 const studioPages=JSON.parse($('studioPages')?.textContent||'[]')
 const pagePaths=new Set(studioPages.map(([path])=>path))
 function isFront(path){
- if(path==='/robots/explorer'||path==='/study')return true
+ if(path==='/workspace'||path==='/robots/explorer'||path==='/study')return true
  if(pagePaths.size)return pagePaths.has(path)
  // Older cached HTML may lack the route directory.
  return /^\/(?:robots$|research|validation|investigations|optics|bench|compute|bench-study|tools(?:\/all)?$|my-lab|about|guides|labs)?(?:\/|$)/.test(path)

@@ -21,14 +21,16 @@ const studies=protocols.map(([slug,title,model,q,steps],i)=>{
  </article>`
 })
 export default `<link rel="stylesheet" href="/home.css">
-<h1 class="sr-only">Robotics workspace</h1>
+<div class="hm-heading hm-start"><h1>Workspace</h1><a href="/projects">All projects ${glyph(ArrowRight,15)}</a></div>
+<section class="hm-choices" aria-label="Quick actions">${choices.map(([url,ic,t,desc])=>`<a href="${url}">${glyph(ic,22)}<div><strong>${t}</strong><span>${desc}</span></div>${glyph(ChevronRight,16)}</a>`).join('')}</section>
+<section id="localProjects" hidden><div class="hm-heading"><h2>Recent projects on this device</h2></div><div class="hm-library"></div></section>
+<section id="recentTools" hidden><div class="hm-heading"><h2>Recently opened</h2><a href="/my-lab">My lab ${glyph(ArrowRight,15)}</a></div><div class="list"></div></section>
 <section class="hm-hero" aria-label="Featured studies" aria-roledescription="carousel">
 <a class="hm-index" href="/investigations">Featured study ${glyph(ChevronRight,14)}</a>
 <div aria-live="polite" aria-atomic="true">${studies.join('')}</div>
 <div class="hm-nav"><button aria-label="Previous study" id="previousStudy">${glyph(ArrowLeft)}</button>
 <output id="studyPosition">01 / 08</output><button aria-label="Next study" id="nextStudy">${glyph(ArrowRight)}</button>
 </div></section>
-<section class="hm-choices" aria-label="Quick actions">${choices.map(([url,ic,t,desc])=>`<a href="${url}">${glyph(ic,22)}<div><strong>${t}</strong><span>${desc}</span></div>${glyph(ChevronRight,16)}</a>`).join('')}</section>
 <div class="hm-heading"><h2>Robot library</h2><a href="/robots">All robots ${glyph(ArrowRight,15)}</a></div>
 <section class="hm-shelf" aria-label="Explore robot models">${['helix','gripper','janus','catheter'].map(id=>{
  const r=robots.find(x=>x.id===id)

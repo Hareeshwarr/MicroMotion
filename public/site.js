@@ -77,7 +77,7 @@ all('.pager button').forEach((b,i)=>b.onclick=()=>{
  slides.forEach((s,j)=>s.hidden=j!==slide)
  document.querySelector('.pager b').textContent=String(slide+1).padStart(2,'0')
 })
-if(location.pathname==='/'&&location.hash.startsWith('#trial='))location.replace('/tools/Workbench'+location.hash)
+if(['/','/workspace'].includes(location.pathname)&&location.hash.startsWith('#trial='))location.replace('/tools/Workbench'+location.hash)
 if(el('filter')){
  const input=el('filter'),scale=el('scale'),items=all(scale?'.model':'.block .item')
  input.value=query.get('q')||''
@@ -179,15 +179,17 @@ if(el('directory')){
  window.addEventListener('pageshow',e=>{if(e.persisted)refresh()})
  window.addEventListener('storage',e=>{if(!e.key||e.key===pinsKey)refresh()})
 }
-if(el('savedTools')){
+if(el('recentTools')){
  const resumeTools=async()=>{
-  const data=await entries()
+  const data=paths(pinsKey).length||paths('mm-recent').length?await entries():[]
   for(const [key,id] of [[pinsKey,'savedTools'],['mm-recent','recentTools']]){
+   if(!el(id))continue
    const items=paths(key).map(p=>data.find(d=>d[0]===p)).filter(Boolean).slice(0,key===pinsKey?100:3)
    el(id).hidden=!items.length
    el(id).querySelector('.list').replaceChildren(...items.map(row=>link(...row)))
   }
  }
+ window.addEventListener('storage',e=>{if(!e.key||[pinsKey,'mm-recent'].includes(e.key))resumeTools()})
  resumeTools();window.addEventListener('pageshow',e=>{if(e.persisted)resumeTools()})
 }
 if(el('foldDesk')){

@@ -1,6 +1,6 @@
 const query=new URLSearchParams(location.search)
 const views={
- rig:['/workbench','#tools iframe'],home:['/','main h1'],tools:['/tools/all','main .item'],
+ rig:['/workbench','#tools iframe'],home:['/workspace','main h1'],tools:['/tools/all','main .item'],
  bench:['/labs/testing','main .item'],case:['/optics','#ocPlot svg'],
  signals:['/optics/signals','#wtPlot svg'],sampling:['/optics/sampling','#wsTable button'],world:['/research/world','#wInfo h2'],
  explorer:['/robots/explorer','#rxList button'],wall:['/research/exeter/transit','#trialPicker button'],

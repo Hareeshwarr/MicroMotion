@@ -1,0 +1,75 @@
+// Service workers need a real origin. Serve the packed release on loopback,
+// including the two public data responses covered by the cache integrity map.
+import assert from 'node:assert/strict'
+import {once} from 'node:events'
+import {createServer} from 'node:http'
+import {readFile} from 'node:fs/promises'
+import {resolve,sep} from 'node:path'
+import {dispatch} from '../../dist/preview/api/[name].js'
+
+const web=resolve('dist/preview/web')
+const config=JSON.parse(await readFile('dist/preview/vercel.json','utf8'))
+const headers=Object.fromEntries(config.headers[0].headers.map(({key,value})=>[key,value]))
+const mime={js:'text/javascript',css:'text/css',json:'application/json',woff2:'font/woff2',
+ svg:'image/svg+xml',webp:'image/webp',html:'text/html',wasm:'application/wasm',png:'image/png',
+ webmanifest:'application/manifest+json'}
+async function serve(req,res){
+ const url=new URL(req.url,'http://127.0.0.1'),path=url.pathname
+ if(['/api/library','/api/tracks'].includes(path)){
+  const r=await dispatch(new Request(url))
+  res.writeHead(r.status,Object.fromEntries(r.headers))
+  res.end(Buffer.from(await r.arrayBuffer()))
+  return
+ }
+ const dest=config.rewrites.find(r=>r.source===path)?.destination
+ const file=resolve(web,'.'+(dest||(path==='/'?'/index.html':path)))
+ if(!file.startsWith(web+sep))throw Error('Outside release')
+ const data=await readFile(file)
+ res.writeHead(200,{...headers,'Content-Type':mime[file.split('.').at(-1)]||'application/octet-stream'})
+ res.end(data)
+}
+export async function verifyOffline(browser){
+ const server=createServer((req,res)=>serve(req,res).catch(()=>{res.writeHead(404);res.end()}))
+ server.listen(0,'127.0.0.1')
+ await once(server,'listening')
+ const base='http://127.0.0.1:'+server.address().port
+ const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'})
+ try{
+  const page=await context.newPage(),errors=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.goto(base)
+  await page.evaluate(async()=>{
+   const reg=await navigator.serviceWorker.register('/sw.js')
+   const worker=reg.installing
+   if(worker)await new Promise((ok,fail)=>{
+    const check=()=>{
+     if(worker.state==='activated')ok()
+     if(worker.state==='redundant')fail(Error('Failed to cache the release'))
+    }
+    worker.addEventListener('statechange',check)
+    check()
+   })
+  })
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+  await context.setOffline(true)
+  assert((await page.reload()).fromServiceWorker())
+  await page.click('#nextFig')
+  assert.equal(await page.locator('#figLink').getAttribute('href'),'/investigations/helix')
+  await page.click('#figLink')
+  await page.waitForURL('**/investigations/helix')
+  assert.match(await page.title(),/Magnetic propulsion/)
+  await page.goto(base)
+  await page.click('.front-cta .btn')
+  await page.waitForURL('**/workspace')
+  await page.click('#nextStudy')
+  assert.equal(await page.locator('#studyPosition').textContent(),'02 / 08')
+  assert((await page.reload()).fromServiceWorker())
+  assert.equal(await page.title(),'Workspace · MicroMotion')
+  assert.deepEqual(errors,[])
+  console.log('Offline homepage, study and workspace passed.')
+ }finally{
+  await context.close()
+  server.close()
+  server.closeAllConnections()
+ }
+}

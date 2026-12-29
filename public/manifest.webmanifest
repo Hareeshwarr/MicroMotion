@@ -5,7 +5,7 @@
   "description": "Browser lab for small-scale robotics prototype development: video tracking, data bench, experiment planning, fault replay and capsule dynamics.",
   "lang": "en-GB",
   "dir": "ltr",
-  "start_url": "/",
+  "start_url": "/workspace",
   "scope": "/",
   "display": "standalone",
   "display_override": [
