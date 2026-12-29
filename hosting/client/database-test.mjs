@@ -1,12 +1,6 @@
-import {PGlite} from '@electric-sql/pglite'
-import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-const db=new PGlite()
-await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);
-create function auth.uid() returns uuid language sql stable as $$select current_setting('app.uid',true)::uuid$$;
-grant usage on schema auth to authenticated;
-insert into auth.users values ('00000000-0000-0000-0000-000000000001'),('00000000-0000-0000-0000-000000000002');`)
-await db.exec(readFileSync('public/micromotion-sync.sql','utf8'))
+import {testDatabase} from './fixture.mjs'
+const db=await testDatabase()
 const who=async n=>db.exec("reset role; set role authenticated;set app.uid='00000000-0000-0000-0000-00000000000"+n+"'")
 const save=async(id,rev,obj)=> (await db.query('select * from public.mm_save_project($1,$2,$3)',[id,rev,JSON.stringify(obj)])).rows[0]
 const del=(id,rev)=>db.query('select public.mm_remove_project($1,$2)',[id,rev])

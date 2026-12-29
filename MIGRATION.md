@@ -14,7 +14,7 @@ This release runs calculations through the hosted Node API. Static files include
 
 Use a POSIX shell, Node 24, npm and Python 3. Install with `npm ci` followed by `npm ci --prefix qa/optics` and `npm ci --prefix hosting/client`. Run `npm run test:preview` to build, unpack and run both the dedicated hosting checks and the regression suite in portable mode. Run `bash hosting/smoke-container.sh` to test the optional API container with Docker. For the original host use `npm run test:review` in a separate checkout, since the two build modes share the dist directory.
 
-The included GitHub Actions workflow builds and tests pull requests or manual runs. It does not publish a site. It only becomes active when committed to a GitHub repository. No secrets are required for the checks.
+The included GitHub Actions workflow builds and tests pushes to main, pull requests and manual runs. It does not publish a site. It only becomes active when committed to a GitHub repository. No secrets are required for the checks.
 
 ## Deploy or roll back
 

@@ -72,6 +72,12 @@ assert.equal(d.querySelector('#sc-reset').hidden,true)
 if(configured){
  assert.equal(d.querySelector('#sc-server').textContent,new URL(process.env.MM_SUPABASE_URL).hostname)
  assert.equal(d.querySelector('#sc-domain').textContent,'MicroMotion research account')
+ if(process.env.MM_SUPABASE_URL==='https://anxboofoxnvgcwohugod.supabase.co'){
+  d.querySelector('#sc-mode').click()
+  assert.match(d.querySelector('#sc-msg').textContent,/team members/)
+  d.querySelector('#sc-mode').click()
+  assert.equal(d.querySelector('#sc-msg').textContent,'')
+ }
 }
 assert.equal(d.querySelector('#sc-rows button').textContent,'Export JSON')
 w.close()

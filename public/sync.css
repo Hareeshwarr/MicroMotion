@@ -7,7 +7,7 @@
 .sc-head{min-height:64px;border-block:1px solid var(--edge)}
 #syncLab h2{font-size:19px;letter-spacing:-.025em;margin:0}
 #syncLab p,#syncLab small{color:var(--secondary);font-size:14px;line-height:1.55;display:block;margin:12px 0}
-#syncLab small{font-size:13px;margin:5px 0}
+#syncLab small{width:auto;max-width:100%;font-size:13px;font-family:inherit;text-transform:none;letter-spacing:normal;margin:5px 0}
 #syncLab summary{padding:14px 0;cursor:pointer;font-size:14px}
 #syncLab details{border-top:1px solid var(--line);margin-top:24px}
 #syncLab form label{display:block;font-size:14px;margin:14px 0}

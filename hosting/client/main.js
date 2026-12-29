@@ -11,7 +11,7 @@ const message=t=>$('msg').textContent=t
 const stamp=t=>new Date(t).toLocaleString()
 const explain={
  offline:'Local copy',local:'Only on this device',remote:'Only in the cloud',upload:'Local edits',download:'Cloud edits',
- conflict:'Both copies changed. Keep both before merging.',removed:'Cloud copy removed',current:'Up to date'
+ conflict:'Both copies changed',removed:'Cloud copy removed',current:'Up to date'
 }
 function action(container,label,fn,primary=false){
  const b=element('button',label)
@@ -24,7 +24,12 @@ function draw({p,r,state}){
  const row={p,r,state},card=element('article','')
  const name=element(p?'a':'strong',p?.name||r.name)
  if(p)name.href='/projects?project='+encodeURIComponent(p.id)
- card.append(name,element('small',explain[state]+(r?' · Version '+r.revision:'')+' · '+stamp(p?.modified||r.modified)))
+ card.append(name)
+ if(state==='conflict'){
+  card.append(element('small',explain[state]+'. Keep both to compare your edits.'),
+   element('small','Device · '+stamp(p.modified)),
+   element('small','Cloud · Version '+r.revision+' · '+stamp(r.modified)))
+ }else card.append(element('small',explain[state]+(r?' · Version '+r.revision:'')+' · '+stamp(p?.modified||r.modified)))
  const bar=element('div','')
  card.append(bar)
  const send=separate=>async()=>{
@@ -144,7 +149,8 @@ $('mode').onclick=()=>{
  $('auth-submit').textContent=signup?'Create account':'Sign in'
  $('mode').textContent=signup?'Use existing account':'Create account'
  $('password').autocomplete=signup?'new-password':'current-password'
- message('')
+ const pilot=config?.url==='https://anxboofoxnvgcwohugod.supabase.co'
+ message(signup&&pilot?'Only Supabase team members can receive confirmation emails during this pilot. You can transfer projects with Export JSON and Import JSON without an account.':'')
 }
 $('auth').onsubmit=e=>{
  e.preventDefault()

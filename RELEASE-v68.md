@@ -38,3 +38,9 @@ Local copies are visible to anyone using the same browser profile. Use a trusted
 Only the research project bundle transfers. It contains the title, research question, notes, topic, pinned titles, annotations and approved links. Raw trials, recordings, frozen plans, signed-in Sites records and local vault identifiers are excluded. Limits are 50 cloud projects per account, 120 references per project and 1.5 MB per bundle. Avoid patient data and other sensitive material.
 
 Use Node 24 on Linux. Run npm ci, npm ci --prefix qa/optics, npm ci --prefix hosting/client, then npm run test:preview. The PostgreSQL test uses PGlite with a simulated auth.uid() and user table. The browser tests run the Supabase SDK against simulated responses. These checks do not establish a live Supabase connection. Confirm email, RLS policies and two-device sync against the chosen workspace before using it for research.
+
+### Project sync browser checks
+
+After `npm run test:preview`, run `node hosting/client/browser-test.mjs`. Set `CHROME_BIN` to the Chrome or Chromium executable if it is outside the usual Linux paths. GitHub Actions also runs this test and saves screenshots under `outputs/browser`.
+
+The test exercises the packaged interface in two isolated browser profiles. It transfers a project, edits both copies, keeps both versions, verifies both JSON downloads, removes the cloud copy and signs out. It checks for overflow at 1440, 390 and 320 pixels. Requests are intercepted locally. The database runs the project SQL in PGlite, while authentication and the HTTP adapter are simulated. The test sends no email and writes no live records.
