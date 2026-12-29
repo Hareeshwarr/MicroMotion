@@ -3,7 +3,7 @@ const resume=document.querySelector('.hm-choices a[href="/my-lab"]')
 function refreshStudy(){
  const hasStudy=plans().length>0||!!wallRecord()
  resume.href=hasStudy?'/study':'/my-lab'
- resume.querySelector('strong').textContent=hasStudy?'Resume study':'Continue research'
+ resume.querySelector('strong').textContent=hasStudy?'Resume study':'My lab'
  resume.querySelector('span').textContent=hasStudy?'Review notes and export results':'Open saved trials and projects'
 }
 refreshStudy()

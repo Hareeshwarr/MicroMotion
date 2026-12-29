@@ -1,3 +1,4 @@
+import {responseCurve} from './response-curve.js'
 // Parametric geometry is shared with the robot builder. Display separation and
 // orientation are deliberately excluded from all numerical model inputs.
 import * as T from 'three'
@@ -94,6 +95,7 @@ export function start(){
  const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.01,100000)
  const field=$('Field'),list=$('List'),pointer=new T.Raycaster()
  let canvas=$('View'),renderer,ctx,robot,model,v,selected,solo=false,spin=false,amount=0,animate=0
+ let baseline=null
  let yaw=.42,pitch=.21,zoom=1,tick=0,last=0,drag=null
  const url=new URL(location.href)
  const query=url.searchParams
@@ -112,7 +114,7 @@ export function start(){
    renderer.setPixelRatio(Math.min(2,devicePixelRatio))
    renderer.toneMapping=T.ACESFilmicToneMapping
    const room=new RoomEnvironment(),gen=new T.PMREMGenerator(renderer)
-   scene.environment=gen.fromScene(room,.03).texture;gen.dispose();room.dispose()
+   scene.environment=gen.fromScene(room,.035,.1,100,{size:64}).texture;gen.dispose();room.dispose()
    const key=new T.DirectionalLight(0xffffff,2.4),rim=new T.DirectionalLight(0xffffff,2)
    key.position.set(-4,7,3);rim.position.set(4,1,-4)
    scene.add(key,rim,new T.HemisphereLight(0xffffff,0x404040,.65))
@@ -134,11 +136,37 @@ export function start(){
   }
   history.replaceState(history.state,'',next)
  }
+ function curve(){
+  const axis=+$('Axis').value,metric=+$('Metric').value
+  const {lo,hi,min,max,samples}=responseCurve(robot,v,axis,metric)
+  const coord=p=>[6+428*(p.x-lo)/(hi-lo),max===min?63:106-82*(p.y-min)/(max-min)]
+  const point=samples.find(p=>p.x===v[axis]),[x,y]=coord(point)
+  const label=robot.parts[metric].unit
+  $('Low').textContent=fmt(lo)+' '+robot.inputs[axis][1]
+  $('High').textContent=fmt(hi)+' '+robot.inputs[axis][1]
+  $('Plot').setAttribute('aria-label',robot.parts[metric].out+' varies from '+fmt(min)+' to '+fmt(max)+' '+label+' with other inputs fixed. Current value '+fmt(point.y)+' '+label)
+  $('Plot').innerHTML='<path d="M6 24H434 M6 65H434 M6 106H434" stroke="var(--edge)" stroke-dasharray="2 4"/>'+
+    '<path d="M'+x+' 20V110" stroke="var(--soft)" stroke-dasharray="3 3"/>'+
+    '<polyline fill="none" stroke="currentColor" stroke-width="1.8" points="'+samples.map(p=>coord(p).join(',')).join(' ')+'"/>'+
+    '<circle fill="currentColor" stroke="var(--surface)" stroke-width="2" r="5" cx="'+x+'" cy="'+y+'"/>'+
+    '<text x="5" y="13" fill="var(--secondary)">'+fmt(max)+' '+label+'</text>'+
+    (max===min?'':'<text x="435" y="13" text-anchor="end" fill="var(--secondary)">Min '+fmt(min)+' '+label+'</text>')
+ }
  function refresh(){
   const options=linksFor(robot,v)
   $('Launch').href=options.run;$('Build').href=options.builder;$('Transfer').textContent=options.transfer
   const results=robot.solve(v)
   $('Readings').innerHTML=robot.parts.map((p,i)=>'<div>'+p.out+'<output>'+fmt(results[i])+' '+p.unit+'</output></div>').join('')
+  curve()
+  $('Compare').hidden=!baseline
+  $('Pin').textContent=baseline?'Replace baseline':'Set baseline'
+  if(baseline){
+   const original=robot.solve(baseline)
+   $('Delta').textContent='Change from baseline · '+robot.parts.map((p,i)=>{
+    const delta=results[i]-original[i]
+    return p.out+' '+(delta>0?'+':'')+fmt(delta)+' '+p.unit
+   }).join(' · ')
+  }
   $('Notes').textContent=assemblyNote(robot)
   $('Limits').textContent=robot.model
   $('Descriptor').textContent=robot.drive+' · '+robot.size+' nominal'
@@ -180,6 +208,7 @@ export function start(){
     if(!m.isMesh)return
     if(!materials.has(m.material))materials.set(m.material,m.material.clone())
     m.material=materials.get(m.material)
+    if(robot.id==='capsule'&&g.name==='Return spring')m.material.color.setHex(0xc67845)
    })
    g.userData.bounds=new T.Box3().setFromObject(g)
   }
@@ -188,6 +217,12 @@ export function start(){
  }
  function changeRobot(r,values,index){
   cancelAnimationFrame(animate)
+  if(robot!==r){
+   baseline=null
+   $('Axis').innerHTML=r.inputs.map(([name],i)=>'<option value="'+i+'">'+name+'</option>').join('')
+   $('Metric').innerHTML=r.parts.map((m,i)=>'<option value="'+i+'">'+m.out+'</option>').join('')
+   $('Axis').value=r.id==='capsule'?'3':'0'
+  }
   robot=r;v=values;selected=index??defaultSelection[r.id]??0
   $('Robot').value=r.id;solo=false
   $('Poster').src='/models/'+r.id+'.webp'
@@ -199,7 +234,7 @@ export function start(){
    input.setAttribute('aria-label',name+(unit?' in '+unit:''))
    const update=()=>{out.textContent=fmt(v[i])+' '+unit;input.setAttribute('aria-valuetext',out.textContent)}
    update()
-   input.oninput=()=>{v[i]=+input.value;update();rebuild()}
+   input.oninput=()=>{v[i]=+input.value;$('Axis').value=String(i);update();rebuild()}
    input.onchange=saveView
    return label
   }))
@@ -312,6 +347,23 @@ export function start(){
   }
   animate=requestAnimationFrame(step)
  }
+ $('Metric').onchange=$('Axis').onchange=curve
+ $('Pin').onclick=()=>{baseline=[...v];refresh()}
+ $('Restore').onclick=()=>{changeRobot(robot,[...baseline],selected);saveView()}
+ $('Clear').onclick=()=>{baseline=null;refresh();$('Pin').focus()}
+ function expand(active){
+  const main=$('Focus').closest('.rx-main')
+  main.classList.toggle('rx-expanded',active)
+  for(const el of document.querySelectorAll('body>header,body>footer,.rx-head,.rx-grid aside,.rx-adjust,body>.skip'))el.inert=active
+  if(active)canvas.focus({preventScroll:true})
+  else $('Focus').focus({preventScroll:true})
+  press('Focus',active)
+  const label=active?'Exit expanded view':'Expand viewport'
+  $('Focus').title=label;$('Focus').setAttribute('aria-label',label)
+  request()
+ }
+ $('Focus').onclick=()=>expand($('Focus').getAttribute('aria-pressed')!=='true')
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('Focus').getAttribute('aria-pressed')==='true')expand(false)})
  $('Default').onclick=()=>{changeRobot(robot,initialValues(robot),selected);saveView()}
  new ResizeObserver(request).observe(field)
  document.addEventListener('visibilitychange',request)

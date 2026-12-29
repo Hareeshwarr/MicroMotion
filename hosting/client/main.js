@@ -96,6 +96,7 @@ function setUser(next){
  $('rows').replaceChildren();confirming=null
  $('session').hidden=!user
  $('guest').hidden=!!user
+ $('guest').removeAttribute('aria-busy')
  $('auth').hidden=!config
  $('off').hidden=!!config
  $('user').textContent=user?.email||''
@@ -118,8 +119,14 @@ async function init(){
  await refresh()
  const raw=localStorage.getItem(key)
  if(raw||defaults){
-  const saved=raw?JSON.parse(raw):defaults
-  config=connection(saved.url,saved.key)
+  try{
+   const saved=raw?JSON.parse(raw):defaults
+   config=connection(saved.url,saved.key)
+  }catch{
+   message('Saved workspace settings could not be read. Choose a different workspace or reset the connection.')
+   setUser(null)
+   return
+  }
   client=createClient(config.url,config.key,{auth:{detectSessionInUrl:false,storage:sessionStorage,storageKey:'mm68-'+new URL(config.url).hostname,autoRefreshToken:true,persistSession:true}})
   const {data}=await client.auth.getSession()
   if(data.session){

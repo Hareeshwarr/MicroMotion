@@ -2,6 +2,8 @@
 
 ## Start here
 
+- [Workspace, Research hub and Robot studio](../RELEASE-v69.md) includes an Exeter study and the browser testing guide.
+
 - [Project sync and account setup](../RELEASE-v68.md) covers the [Vercel pilot](https://micromotion-lab-preview.vercel.app/sync), local transfers and cloud storage limits.
 - [Deployment guide](../MIGRATION.md) covers the portable build and rollback.
 - [Exeter lab tour](../RELEASE-v66.md) includes the study workflow and CSV format.

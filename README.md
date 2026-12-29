@@ -4,7 +4,11 @@
 
 MicroMotion is a browser-based laboratory for exploring small-scale robots, designing experiments and comparing simulated responses with measurements. The lab runs locally with Node.js 24. GPU acceleration through the included Colab notebook is optional.
 
-## v68 project sync
+## v69 workspace
+
+[Open the robot studio](https://micromotion-lab-preview.vercel.app/robots/explorer) to inspect assemblies and compare model inputs. [Search the research hub](https://micromotion-lab-preview.vercel.app/research) for the related evidence. See the [v69 walkthrough and test guide](RELEASE-v69.md) for a capsule study, response curves and current limitations.
+
+## Project sync
 
 The [Vercel pilot](https://micromotion-lab-preview.vercel.app/) supports local projects and optional cloud storage. Choose **My lab → Project sync** to upload or download a project. Raw recordings and trials stay on the device. Email confirmation on the pilot is limited to Supabase team members until a custom sender is configured.
 

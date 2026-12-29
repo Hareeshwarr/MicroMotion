@@ -26,3 +26,5 @@
 #syncLab #sc-status:not(:empty),#syncLab #sc-msg:not(:empty){color:var(--ink);background:var(--panel);padding:10px 13px;border-radius:7px}
 #syncLab .sc-note{color:var(--ink)}
 @media(max-width:780px){.sync-grid{display:flex;flex-direction:column;gap:30px}#syncLab .intro{margin-bottom:18px}#syncLab .sc-head h2{font-size:17px}#syncLab form input{font-size:16px}}
+
+#sc-guest[aria-busy=true]{visibility:hidden}

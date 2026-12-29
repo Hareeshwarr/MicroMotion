@@ -4,8 +4,9 @@ el('theme').onclick=()=>{
  const root=document.documentElement
  root.dataset.theme=root.dataset.theme==='dark'?'light':'dark'
  if(query.has('theme')){
-  query.delete('theme')
-  history.replaceState(history.state,'',location.pathname+(query.size?'?'+query:'')+location.hash)
+  const current=new URL(location.href)
+  current.searchParams.delete('theme');query.delete('theme')
+  history.replaceState(history.state,'',current)
  }
  try{localStorage.setItem('lab-theme',root.dataset.theme)}catch{}
 }
@@ -188,4 +189,14 @@ if(el('savedTools')){
   }
  }
  resumeTools();window.addEventListener('pageshow',e=>{if(e.persisted)resumeTools()})
+}
+if(el('foldDesk')){
+ const fold=el('foldDesk'),root=document.documentElement
+ const update=()=>fold.setAttribute('aria-expanded',String(root.dataset.rail!=='narrow'))
+ update()
+ fold.onclick=()=>{
+  root.dataset.rail=root.dataset.rail==='narrow'?'wide':'narrow'
+  update()
+  try{localStorage.setItem('mm:rail',root.dataset.rail)}catch{}
+ }
 }

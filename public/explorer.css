@@ -37,7 +37,7 @@
 #rxList button{display:flex;width:100%;justify-content:space-between;border:0;border-radius:0;padding:0 10px;min-height:48px;height:auto;font-size:15px;text-align:left;color:var(--secondary)}
 #rxList button+button{border-top:1px solid var(--line)}
 #rxList button[aria-pressed=true]{background:var(--over);color:var(--ink)}
-#rxList button[aria-pressed=true]:after{content:'✓';font-size:17px}
+#rxList button[aria-pressed=true]:after{content:'';width:6px;height:11px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-right:5px}
 #rxInspect{padding-top:18px}
 #rxInspect p,#rx .rx-output p{font-size:15px;line-height:1.56}
 #rxInspect a,#rx .rx-output a{text-decoration:underline;text-underline-offset:4px}
@@ -79,3 +79,47 @@
  #rxReadings output{font-size:16px}
  #rx .rx-output{min-width:0}
 }
+#rx .rx-head{align-items:center;margin:26px 0 22px}
+#rx h1{font-size:32px}
+#rx .rx-tools{gap:8px;padding:8px 12px}
+#rx .rx-tools input{flex:1;max-width:none;width:0;margin-inline:9px}
+#rx .rx-main.rx-expanded{position:fixed;inset:0;z-index:30;background:var(--surface);grid-template-rows:minmax(0,1fr) auto}
+body:has(.rx-expanded){overflow:hidden}
+#rx .rx-expanded .rx-field{min-height:0}
+#rx .rx-output h2{margin:0}
+#rx .rx-line{gap:10px}
+#rx .rx-line button,#rxCompare button{font-size:13px;min-height:44px;height:auto;line-height:1.25;padding:6px 10px}
+#rx .rx-adjust{margin-top:24px;gap:3%}
+#rxPlot{width:100%;display:block;margin-top:12px;font:12px var(--mono)}
+.rx-curve{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:10px 16px;margin:8px 0 18px}
+.rx-selects,.rx-ends{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--secondary);font:12px var(--mono)}
+#rx .rx-selects select{width:0;flex:auto;min-width:0;font:13px Inter,sans-serif;color:var(--ink);cursor:pointer}
+#rxDelta{font-size:14px;line-height:1.6;margin-bottom:7px}
+#rxCompare{padding:12px 0}
+#rx .rx-tools button{padding-inline:10px}
+#rxField{min-height:clamp(380px,30vw,610px)}
+#rx .rx-grid{background:var(--surface)}
+#rx .rx-hud span{font-size:12px}
+@media(min-width:1011px) and (max-width:1240px){#rx .rx-tools button{padding-inline:8px;font-size:13px}#rx .rx-grid{grid-template-columns:minmax(0,1fr) 286px}#rx aside{padding:14px}#rx .rx-tools{gap:4px}}
+@media(max-width:700px){
+ #rx .rx-head{align-items:stretch;gap:15px;margin:18px 0 14px}
+ #rx h1{font-size:26px}
+ #rx #rxField{min-height:clamp(292px,75vw,366px)}
+ #rx .rx-tools{grid-template-columns:repeat(5,minmax(44px,1fr));gap:6px}
+ #rx .rx-tools button{padding:0;font-size:13px}
+ #rx .rx-tools input{grid-column:3/-1;margin:0 4px;width:calc(100% - 8px)}
+ #rxBurst{grid-column:1/3}#rxSpin{grid-column:1}
+ #rx .rx-line h2{font-size:17px}
+ #rx .rx-selects{display:grid;grid-template-columns:1fr}
+ #rx .rx-selects select{width:100%}
+ #rx .rx-selects span{display:none}
+ #rx .rx-line{flex-wrap:wrap}
+}
+
+#rx .rx-ends span{max-width:50%;overflow-wrap:anywhere}
+#rx .rx-output,#rxInputs,#rx .rx-selects{min-width:0}
+#rxList:empty{min-height:240px}
+#rxInputs:empty{min-height:260px}
+#rxReadings:empty{min-height:100px}
+@media(max-width:1010px){#rxList:empty{min-height:96px}}
+@media(max-width:380px){#rxList:empty{min-height:146px}#rx .rx-hud span{font-size:10px}}

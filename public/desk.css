@@ -1,0 +1,60 @@
+.desk{--rail:218px;--top:64px;--gutter:clamp(22px,3.2vw,64px);--surface:#0c0c0e;--faint:#141416;--bg:#040405;--line:#272729;--ink:#fcfcfd;--secondary:#a8a8ae;--soft:#94949b;padding-left:var(--rail);background:var(--bg)}
+[data-theme=light] .desk{--bg:#fff;--surface:#f6f6f8;--faint:#eaeaee;--line:#dedee2;--ink:#18181b;--secondary:#56565e;--soft:#66666e}
+.desk>.width{width:min(calc(100% - 2 * var(--gutter)),1640px);margin-inline:auto;min-width:0}
+.desk-top{height:var(--top);padding:0 var(--gutter);display:flex;align-items:center;gap:12px;position:sticky;top:0;background:var(--bg);z-index:10}
+.desk-brand,.desk #nav{background:var(--surface);width:var(--rail);border-right:1px solid var(--line);position:fixed;left:0}
+.desk-brand{top:0;height:var(--top);display:flex;align-items:center;padding-left:22px}
+.desk-brand .wordmark{font-size:19px;gap:9px;letter-spacing:-.04em}
+.desk #nav{display:flex;align-items:stretch;flex-direction:column;gap:3px;top:var(--top);bottom:0;padding:21px 14px;overflow:auto;overscroll-behavior:contain}
+.desk #nav a{font-size:14px;font-weight:470;letter-spacing:-.014em;border-radius:8px;gap:13px;min-height:44px;padding:0 13px;color:var(--secondary)}
+.desk #nav a::after{display:none}
+.desk #nav a:hover{color:var(--ink);background:var(--faint)}
+.desk #nav a[aria-current]{background:var(--over);color:var(--ink);font-weight:560}
+.desk #nav small{font:10.5px var(--mono);letter-spacing:.12em;margin:27px 13px 9px;color:var(--soft)}
+.desk-path{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--secondary)}
+.desk-path strong{font-weight:500;color:var(--ink)}
+#foldDesk{color:var(--secondary);margin-left:-12px}
+.desk .utilities{margin-left:auto;gap:9px}
+.desk #search{width:clamp(154px,17vw,240px);height:36px;justify-content:start;font-size:13px;background:var(--surface)}
+.desk #search span{display:inline;font-size:13px}
+.desk kbd{display:inline;margin-left:auto;letter-spacing:0;font-size:11px}
+.desk-create{display:flex;gap:6px;font-size:13px;align-items:center;justify-content:center;border-radius:7px;padding:0 14px;height:36px;font-weight:550;color:var(--bg);background:var(--ink)}
+.desk-create:hover{opacity:.86}
+.desk :is(input,button,a,select){touch-action:manipulation}
+.desk main{scroll-margin-top:var(--top)}
+.desk #main-content>.intro{margin-block:30px 22px}
+.desk #main-content>.intro h1{font-size:32px}
+.desk footer{margin-top:50px}
+.desk :is(main,footer) a:focus-visible{outline-offset:2px}
+@media(min-width:981px){
+ [data-rail=narrow] .desk{--rail:74px}
+ [data-rail=narrow] .desk #nav a span,[data-rail=narrow] .desk #nav small{display:none}
+ [data-rail=narrow] .desk #nav small+a{margin-top:22px}
+ [data-rail=narrow] .desk .desk-brand a{font-size:0;gap:0}
+ [data-rail=narrow] .desk #nav a{justify-content:center;padding:0}
+}
+@media(max-width:1180px){.desk{--rail:189px;--gutter:24px}.desk #nav{padding-inline:10px}.desk-brand{padding-left:17px}}
+@media(max-width:980px){
+ .desk{--rail:0px;--top:60px;--gutter:clamp(16px,4vw,30px)}
+ .desk-top{gap:8px}
+ .desk .desk-brand{width:auto;position:static;padding:0;border:0;background:none;height:auto}
+ .desk #nav{display:none;max-height:calc(100dvh - var(--top));width:min(80vw,285px);padding-top:12px;box-shadow:0 20px 50px #0003}
+ .desk #nav.open{display:flex}
+ .desk #menu{display:flex!important;order:-1;margin-left:-10px}
+ #foldDesk,.desk-path{display:none}
+ .desk .utilities{gap:3px}
+ .desk :is(.desk-create,#theme,#menu,#search){min-width:44px;height:44px}
+}
+@media(max-width:690px){
+ .desk #search{width:44px;justify-content:center;border:none;padding:0;background:none}
+ .desk #search span,.desk #search kbd,.desk-create span{display:none}
+ .desk-create{color:var(--ink);background:transparent;padding:0}
+ .desk .utilities{gap:0;margin-right:-9px}
+ .desk-top{gap:0}
+ .desk-brand .wordmark{font-size:17px;gap:5px}
+ .desk #main-content>.intro h1{font-size:26px}
+ .desk #main-content>.intro{margin-top:22px}
+}
+@media(max-width:370px){.desk .wordmark{font-size:15px}.desk .wordmark img{width:21px}}
+@media(prefers-reduced-motion:reduce){.desk *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.desk .skip:focus{position:fixed;z-index:20}

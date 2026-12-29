@@ -19,6 +19,8 @@ jobs:
           node-version: 24
       - run: npm ci && npm ci --prefix qa/optics && npm ci --prefix hosting/client
       - run: npm run test:preview
+      - name: Check workspace navigation, performance budgets and responsive layouts
+        run: node hosting/client/workspace-test.mjs
       - name: Verify project sync in Chrome
         run: node hosting/client/browser-test.mjs
       - run: bash hosting/smoke-container.sh
@@ -31,4 +33,5 @@ jobs:
             dist/cloud-run
             outputs/review
             outputs/browser
+            outputs/workspace
           retention-days: 7
