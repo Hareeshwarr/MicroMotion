@@ -70,6 +70,10 @@ export async function verifyOffline(browser){
   await page.locator('#rlDetail .rl-go').click()
   await page.waitForSelector('#pxChart svg')
   assert.match(await page.locator('#pxTitle').textContent(),/Mean squared displacement/)
+  await page.goto(base+'/robots/designs')
+  await page.locator('#rxExamples a').first().click()
+  await page.waitForSelector('#rxCompare')
+  assert.equal(await page.locator('#rxMaterial').inputValue(),'Brass')
   assert.deepEqual(errors,[])
   console.log('Offline homepage, study and workspace passed.')
  }finally{

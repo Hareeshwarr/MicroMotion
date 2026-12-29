@@ -123,3 +123,87 @@ body:has(.rx-expanded){overflow:hidden}
 #rxReadings:empty{min-height:100px}
 @media(max-width:1010px){#rxList:empty{min-height:96px}}
 @media(max-width:380px){#rxList:empty{min-height:146px}#rx .rx-hud span{font-size:10px}}
+
+/* Assembly configurations */
+#rx [hidden]{display:none!important}
+#rx :is(button,a){gap:7px}
+#rx .rx-open{padding:0 6px}
+#rx :is(select,input:not([type=range])){min-height:44px;border:1px solid var(--edge);border-radius:8px;min-width:0;padding:0 8px;font-size:14px}
+#rx aside{padding:15px 18px}
+#rxList button{min-height:44px;font-size:14px}
+#rx .rx-spec{padding:14px 0;border-bottom:1px solid var(--line)}
+#rx .rx-spec label{display:grid;grid-template-columns:71px minmax(0,1fr);align-items:center;font-size:14px;margin-bottom:7px}
+#rx :is(#rxEffect,#rxDescription,#rxUnits,#rxMethod){font-size:14px;line-height:1.48;color:var(--secondary)}
+#rxEffect{margin-top:10px}
+#rxInspect{padding-top:12px}
+#rxSaveForm,#rx .rx-strip,#rx .rx-strip>div,#rxSlice label{display:flex;align-items:center;gap:8px}
+#rxSaveForm{justify-content:flex-end;flex-wrap:wrap;margin:0 0 14px}
+#rxSaveForm label{display:flex;flex:1;gap:10px;align-items:center;font-size:14px;min-width:min(100%,300px)}
+#rxName{flex:1;background:var(--surface);color:var(--ink)}
+#rxStatus:not(:empty){font-size:14px;margin-bottom:12px}
+#rxStatus a{text-decoration:underline}
+#rxWarning{padding:13px 16px;font-size:14px;border-radius:8px;margin-top:12px;background:#f59e0b14}
+#rxWarning,#rx.shelf a .rx-alert{color:light-dark(#8b4300,#ffbf61)}
+#rx .rx-strip{margin:18px 0;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}
+#rx .rx-strip [role=group]{gap:0;border:1px solid var(--edge);border-radius:9px;padding:2px;background:var(--surface)}
+#rx .rx-strip [role=group] button{border:0;border-radius:6px}
+#rxBill button{width:100%;display:grid;grid-template-columns:1fr 1fr .7fr auto;gap:8px;text-align:left;border:0;border-radius:0;border-top:1px solid var(--line);padding:10px 12px}
+#rxBill button[aria-pressed=true]{background:var(--over);color:var(--ink)}
+#rxUnits,#rxMethod{margin-top:12px}
+#rxCheck{margin-top:22px}
+#rxMeasurements>div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+#rxDepth{flex:1}
+#rxDrawing svg{display:block;width:100%;max-height:490px}
+#rxDrawing{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+#rx.shelf h2{margin:38px 0 14px}
+#rxShelf,#rxExamples{border-block:1px solid var(--line);margin-bottom:14px}
+#rx.shelf p,#rxShelf>div>div,#rx.shelf small{font-size:14px;line-height:1.55;color:var(--secondary)}
+#rxShelf>p{padding:24px 0}
+#rxShelf>div,#rxShelf>div>div,#rx.shelf :is(#rxExamples,#rxShelf>div)>a{display:flex;align-items:center;gap:12px}
+#rxShelf>div+div,#rxExamples>a+a{border-top:1px solid var(--line)}
+#rx.shelf :is(#rxExamples,#rxShelf>div)>a{width:100%;padding:15px 6px;text-align:left;justify-content:flex-start;min-width:0}
+#rx.shelf :is(#rxExamples,#rxShelf>div)>a:hover{background:var(--over);text-decoration:none}
+#rx.shelf img{object-fit:contain;flex:none}
+#rx.shelf strong{display:block;font-size:16px;font-weight:550;overflow-wrap:anywhere}
+#rx.shelf small{display:block;font-weight:400}
+#rx.shelf a span:last-child{margin-left:auto;font-size:22px}
+#rxShelf>div>div{justify-content:flex-end;gap:8px}
+#rxShelf select{max-width:155px}
+#rxShelf>div>div a{padding:0 5px;color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:1120px){
+ #rxShelf>div{display:block}
+ #rxShelf>div>div{padding-bottom:10px;justify-content:start}
+}
+@media(max-width:840px){
+ #rx:not(.shelf) .rx-head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px 6px}
+ #rx:not(.shelf) .rx-choose{display:contents}
+ #rx h1{font-size:24px}
+ #rxRobot{grid-column:1/3;width:100%!important}
+ #rx #rxSave{padding-inline:8px}
+ #rx .rx-strip>div{width:100%}
+ #rx .rx-strip [role=group] button{flex:1;padding:0 4px;font-size:13px}
+ #rxFormat{flex:1}
+}
+@media(max-width:550px){
+ #rxBill button{grid-template-columns:1fr auto auto;padding:10px 6px}
+ #rxBill button strong{grid-column:1/-1}
+ #rxShelf>div>div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:3px}
+ #rxShelf>div>div span{grid-column:1/-1}
+ #rxShelf select{max-width:100%}
+ #rx.shelf img{width:58px}
+ #rx.shelf .rx-choose>*{padding-inline:8px;flex:1}
+ #rx.shelf .rx-choose{gap:4px}
+ #rxSaveForm label{flex-wrap:wrap}
+ #rxInputs label{font-size:14px}
+}
+@media(max-width:390px){
+ #rx .rx-head h1{font-size:21px}
+ #rx .rx-head :is(.rx-open,#rxSave) svg{display:none}
+ #rx.shelf .rx-choose>*{font-size:13px}
+ #rx :is(.rx-open,#rxSave){font-size:13px}
+ #rx aside{padding:12px}
+}
+#rx .rx-output #rxLegend:not(:empty){font-size:13px;margin-top:10px;color:var(--secondary)}
+#rx.shelf a>span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#rx.shelf a small{width:100%;max-width:100%;overflow-wrap:anywhere;font:400 13px/1.5 Inter,sans-serif;letter-spacing:0;text-transform:none;white-space:normal;margin-top:3px}
+#rx.shelf a span:last-child{flex:none}

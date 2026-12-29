@@ -1,3 +1,4 @@
+import {capsuleDimensions,stock,finishes,reviewDesign} from './designs.js'
 import {section,vectorSlice} from './sections.js'
 // Geometry stays in the specimen's display unit. The physical scale is applied
 // once on GLB export. Explode transforms are confined to the display tree.
@@ -20,7 +21,7 @@ const notes={
  acoustic:'Body and face use the equivalent radius as a drawing scale. Resonator dimensions are illustrative.',
  chain:'Touching spheres with axial magnetic cores. Increasing bead count extends the chain. The coating depth is illustrative.',
  light:'An absorbing hemisphere covers a spherical body. The illustrative layer occupies 8% of the radius.',
- biohybrid:'The 30 µm concept has a fixed wavy tail and a payload. Motility and drag change the speed estimate only.',
+ biohybrid:'The 30 µm concept has a wavy tail and a payload. Motility and drag change the speed estimate only.',
  electric:'The nominal rod length is twice the equivalent radius. Its banded geometry illustrates a separate sphere-based drag approximation.'
 }
 export const assemblyNote=robot=>notes[robot.id]||''
@@ -50,7 +51,9 @@ function hemisphere(r,t){
  const b=seq(32,f=>[(r-t)*cos(f*PI/2),(r-t)*sin(f*PI/2)])
  return lathe([...a,...b,a[0]])
 }
-export function buildAssembly(robot,v){
+export function buildAssembly(robot,v,config){
+ const slots=config||stock(robot.id)
+ const option=i=>slots[i]?.variant===1
  const root=new T.Group()
  root.name=robot.name
  root.userData={id:robot.id,parameters:Array.from(v),unit:unit[robot.scale][0],model:'Concept assembly',assumptions:assemblyNote(robot)}
@@ -75,10 +78,11 @@ export function buildAssembly(robot,v){
   const prop=group('Helical propeller',-5),hub=group('Coupler',3),rotor=group('Magnetic rotor',13)
   tube(prop,silver,seq(224,t=>new V((t-1)*4*d,e*cos(8*PI*t),e*sin(8*PI*t))),.62,256)
   tube(hub,satin,seq(18,t=>new V(3.9*t,e*(1-t*t*(3-2*t)),0)),.62,32)
-  disc(hub,carbon,3.5,1.7,2.25);ring(hub,silver,3.55,1.69,.16)
+  disc(hub,carbon,3.5,1.7,2.25);ring(hub,silver,option(1)?3.05:3.55,1.69,.16)
+  if(option(1))ring(hub,silver,4.05,1.69,.16)
   ball(rotor,silver,8,4.8)
   disc(rotor,carbon,8,4.87,2.7)
-  for(let i=-3;i<=3;i++)ring(rotor,satin,8+.34*i,4.87,.065)
+  if(!option(2))for(let i=-3;i<=3;i++)ring(rotor,satin,8+.34*i,4.87,.065)
   break
  }
  case 'capsule':{
@@ -86,21 +90,24 @@ export function buildAssembly(robot,v){
   const outer=seq(24,t=>[-7.5-5.5*cos(PI*t/2),5.5*sin(PI*t/2)])
   const inner=seq(24,t=>[-7.5-5*cos(PI*t/2),5*sin(PI*t/2)]).reverse()
   const section=[...outer,[7.5,5.5],[7.5,5],...inner].map(([x,r])=>new T.Vector2(r,x))
-  add(body,new T.LatheGeometry(section,64,PI*.48,PI*1.14).rotateZ(-PI/2),satin)
+  add(body,new T.LatheGeometry(section,64,PI*(option(0)?.59:.48),PI*(option(0)?.92:1.14)).rotateZ(-PI/2),satin)
   ring(body,carbon,-7.5,5.26,.24);ring(body,silver,7.5,5.26,.24)
   disc(body,carbon,-8.2,4.6,1.2)
-  const w=a/(PI*9*.0193),D=6.6,wire=Math.pow(b/1000*8*D**3*7/79000,.25)
-  tube(spring,silver,seq(224,t=>new V(-7.5+(8.5-w/2)*t,D/2*cos(14*PI*t),D/2*sin(14*PI*t))),wire/2,256)
-  disc(piston,silver,1,3,w);disc(piston,carbon,1-w/2,3.56,.31)
-  for(let i=-1;i<=1;i++)ring(piston,satin,1+i*w*.23,3,.06)
-  disc(stop,carbon,6.75,4.8,1.22);disc(stop,satin,6.06,3.1,.23)
+  const {length:w,diameter,coils,wire,stop:face}=capsuleDimensions(v,slots)
+  const D=6.6,R=diameter/2
+  tube(spring,silver,seq(224,t=>new V(-7.5+Math.max(.01,8.5-w/2-.155)*t,D/2*cos(coils*2*PI*t),D/2*sin(coils*2*PI*t))),wire/2,256)
+  disc(piston,silver,1,R,w);disc(piston,carbon,1-w/2,R+.56,.31)
+  for(let i=-1;i<=1;i++)ring(piston,satin,1+i*w*.23,R,.06)
+  disc(stop,carbon,6.75,4.8,1.22);disc(stop,satin,(face+6.06)/2,3.1,6.29-face)
+  if(option(4))ring(cap,carbon,9.5,5.12,.12)
   add(cap,hemisphere(5.5,.5),silver,7.5);ring(cap,carbon,8.3,5.35,.11)
   break
  }
  case 'gripper':{
   const mount=group('Mount',-100),arms=group('Flexure beams'),pads=group('Gripper jaws',105)
   box(mount,satin,-120,0,0,240,330,72,11);box(mount,carbon,-177,0,39,80,285,11,4)
-  for(let i=-2;i<=2;i++)box(mount,silver,-177,48*i,46,72,18,8,3)
+  const n=option(0)?1:2
+  for(let i=-n;i<=n;i++)box(mount,silver,-177,48*i,46,72,18,8,3)
   for(const sign of [-1,1]){
    const y=sign*(108-a)
    for(const ofs of [-22,22]){
@@ -111,7 +118,8 @@ export function buildAssembly(robot,v){
    box(pads,satin,b+20,y,0,40,68,38,5)
    box(pads,silver,b+108,y-sign*14,0,144,40,38,5)
    box(pads,carbon,b+146,y-sign*41,0,65,16,38,3)
-   for(let j=0;j<5;j++)box(pads,ceramic,b+121+12*j,y-sign*50,0,6,6,35,2)
+   if(option(2))box(pads,ceramic,b+146,y-sign*50,0,64,6,35,2)
+   else for(let j=0;j<5;j++)box(pads,ceramic,b+121+12*j,y-sign*50,0,6,6,35,2)
   }
   break
  }
@@ -120,7 +128,7 @@ export function buildAssembly(robot,v){
   const angle=a*b*d/c,outer=b+.22,at=(t,k=0)=>new V((angle?d*sin(t*angle)/angle:t*d)-k*sin(t*angle),(angle?d*(1-cos(t*angle))/angle:0)+k*cos(t*angle),0)
   tube(shaft,carbon,seq(64,t=>at(t)),Math.max(.04,b-.07))
   tube(cable,ceramic,seq(64,t=>at(t,b)),.054)
-  const count=Math.ceil(d/.95)
+  const count=Math.ceil(d/(option(2)?1.7:.95))
   for(let i=0;i<count;i++){
    const t=(i+.5)/count,p=at(t),h=.42*d/count
    const g=lathe([[-h,outer-.1],[-h,outer-.04],[-h+.04,outer],[h-.04,outer],[h,outer-.04],[h,outer-.1],[-h,outer-.1]],32)
@@ -131,8 +139,9 @@ export function buildAssembly(robot,v){
  case 'tracer':{
   const core=group('Nanosphere',b?-1.1*(a+b):0),marks=group('Surface markers',b?-1.1*(a+b):a*1.7)
   ball(core,satin,0,a)
-  for(let i=0;i<96;i++){
-   const h=(i+.5)/48-1,z=Math.sqrt(1-h*h)
+  const markers=option(1)?32:96
+  for(let i=0;i<markers;i++){
+   const h=(i+.5)*2/markers-1,z=Math.sqrt(1-h*h)
    ball(marks,ceramic,a*.98*h,a*.046,z*a*.98*cos(i*2.4),z*a*.98*sin(i*2.4))
   }
   if(b>0){
@@ -144,18 +153,20 @@ export function buildAssembly(robot,v){
  case 'roller':{
   const tread=group('Rolling surface',-.92*b),hub=group('Magnetic hub',1.1*b)
   ball(tread,satin,0,b*.946)
-  for(let i=-4;i<=4;i++){const h=i*b*.19;ring(tread,i%2?carbon:silver,h,Math.sqrt((b*.96)**2-h*h),b*.04)}
+  const n=option(0)?2:4
+  for(let i=-n;i<=n;i++){const h=i*b*.76/n;ring(tread,i%2?carbon:silver,h,Math.sqrt((b*.96)**2-h*h),b*.04)}
   disc(hub,carbon,0,b*.46,1.76*b)
   for(const sign of [-1,1])disc(hub,silver,sign*b*.9,.37*b,.055*b)
+  if(option(1))for(const sign of [-1,1])disc(hub,carbon,sign*b*.95,.22*b,.071*b)
   break
  }
  case 'acoustic':{
   const drum=group('Resonator',-.75*b),cavity=group('Cavity rim',.4*b),face=group('Membrane',1.2*b)
   disc(drum,carbon,-.18*b,b*.87,1.1*b)
   for(let i=0;i<7;i++)ring(drum,silver,(i*.145-.62)*b,b*.9,b*.064)
-  ring(cavity,satin,.45*b,b*.83,b*.17)
+  ring(cavity,satin,.45*b,b*.83,b*(option(1)?.09:.17))
   disc(face,ceramic,.43*b,.73*b,b*.05)
-  for(let j=1;j<=4;j++)ring(face,satin,.46*b,.13*b*j,b*.011)
+  if(!option(2))for(let j=1;j<=4;j++)ring(face,satin,.46*b,.13*b*j,b*.011)
   break
  }
  case 'janus':
@@ -164,7 +175,7 @@ export function buildAssembly(robot,v){
   const core=group('Particle core',-.72*r),shell=group(janus?'Catalytic cap':'Absorbing cap',.72*r)
   ball(core,silver,0,r-w);add(shell,hemisphere(r,w),janus?satin:carbon)
   ring(shell,ceramic,0,r-w/2,w*.49)
-  if(janus)for(let j=1;j<=5;j++)ring(shell,carbon,j*.14*r,Math.sqrt(1-(j*.14)**2)*r,.008*r)
+  if(janus!==option(1))for(let j=1;j<=5;j++)ring(shell,carbon,j*.14*r,Math.sqrt(1-(j*.14)**2)*r,.008*r)
   break
  }
  case 'chain':{
@@ -178,19 +189,45 @@ export function buildAssembly(robot,v){
  }
  case 'biohybrid':{
   const tail=group('Flagellar drive',-3),joint=group('Connector',1),cargo=group('Payload body',5)
-  tube(tail,silver,seq(120,t=>new V(20*t-20,1.3*sin(6*PI*t),.55*sin(4*PI*t))),.23)
-  disc(joint,carbon,.89,.84,1.9);for(let i=0;i<4;i++)ring(joint,silver,.24+i*.4,.84,.11)
-  add(cargo,new T.CapsuleGeometry(2.8,3,16,40).rotateZ(PI/2),silver,5.7)
-  disc(cargo,satin,5.7,2.85,2.6);ring(cargo,carbon,5.7,2.84,.18)
+  tube(tail,silver,seq(120,t=>new V(20*t-20,1.3*sin((option(0)?10:6)*PI*t),.55*sin(4*PI*t))),.23)
+  disc(joint,carbon,.89,.84,1.9);for(let i=0;i<(option(1)?2:4);i++)ring(joint,silver,.24+i*(option(1)?.9:.4),.84,.11)
+  add(cargo,new T.CapsuleGeometry(2.8,option(2)?1:3,16,40).rotateZ(PI/2),silver,option(2)?4.7:5.7)
+  disc(cargo,satin,option(2)?4.7:5.7,2.85,2.6);ring(cargo,carbon,5.7,2.84,.18)
   break
  }
  case 'electric':{
   const rod=group('Dielectric shell',-.75*c),rings=group('Surface electrodes',.75*c)
   add(rod,new T.CapsuleGeometry(.36*c,1.28*c,16,48).rotateZ(PI/2),silver)
-  for(let i=-2;i<=2;i++)disc(rings,i%2?satin:carbon,i*.255*c,.393*c,.19*c)
+  const n=option(1)?1:2
+  for(let i=-n;i<=n;i++)disc(rings,i%2?satin:carbon,i*.255*c,.393*c,.19*c)
   break
  }
  default: throw new Error('Unknown assembly')
+ }
+ if(config){
+  root.userData.slots=slots.map(s=>({...s}))
+  const review=reviewDesign(robot,v,slots)
+  root.userData.assumptions=robot.id==='capsule'?review.note:assemblyNote(robot)
+  root.userData.warnings=review.alerts
+  root.children.forEach((g,i)=>{
+   const {material,variant}=slots[i]
+   Object.assign(g.userData,{material,variant})
+   const color=finishes[material]??0x999da0
+   const coatings=new Map()
+   for(const mesh of g.children){
+    const base=mesh.material
+    const key=base.uuid+(base===carbon&&g.children[0]===mesh?'first':'')
+    if(coatings.has(key)){mesh.material=coatings.get(key);continue}
+    mesh.material=base.clone()
+    coatings.set(key,mesh.material)
+    if(base!==carbon||g.children.length===1||g.children[0]===mesh)
+     mesh.material.color.setHex(color).multiplyScalar(base===satin?.77:1)
+    if(['Polymer','Hydrogel','Silicone','Silica','PEEK','Protein'].includes(material)){
+     mesh.material.metalness=.08
+     mesh.material.roughness=.44
+    }
+   }
+  })
  }
  return root
 }
