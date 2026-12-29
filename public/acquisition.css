@@ -1,0 +1,47 @@
+.aq{--muted:var(--secondary);--rule:1px solid var(--line);overflow-wrap:anywhere}
+.aq .aq-steps,.aq-caption,.aq-saved,.aq-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.aq-steps a{padding:11px 12px;border-radius:7px;color:var(--secondary)}
+.aq-steps a[aria-current]{background:var(--over);color:var(--ink)}
+.aq-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(305px,31%);border:var(--rule);border-radius:12px;overflow:hidden;margin-top:12px;background:var(--panel)}
+.aq-layout>section,.aq-layout>aside{padding:clamp(16px,2.2vw,32px);min-width:0}
+.aq-layout>aside{border-left:var(--rule)}
+.aq-stage,#aqStrip{border:var(--rule);border-radius:8px;background:var(--bg);overflow:hidden}
+.aq-stage{min-height:180px;display:grid;align-items:center}
+.aq svg{display:block;width:100%;font:12px var(--mono)}
+.aq .aq-input{display:grid;grid-template-columns:1fr minmax(80px,34%) 48px;align-items:center;gap:9px;padding-bottom:10px;border-bottom:var(--rule)}
+.aq .aq-input input{font:14px var(--mono);text-align:right;appearance:textfield}
+.aq-input input::-webkit-inner-spin-button{appearance:none}
+.aq .aq-input span,.aq .aq-caption,.aq .aq-saved,.aq .aq-note{color:var(--secondary);font-size:13px}
+.aq .aq-caption{margin:12px 0 20px;gap:8px 22px}
+.aq .aq-data{color:var(--signal)}
+.aq-meters{display:flex;gap:10px 6%;margin:14px 0 22px;flex-wrap:wrap}
+.aq-meters strong{display:block;font:500 clamp(17px,1.65vw,26px)/1.45 var(--mono);letter-spacing:-.04em}
+.aq small{font-size:12px;letter-spacing:.07em}
+.aq .aq-warning{color:#f7b557}
+[data-theme=light] .aq .aq-warning{color:#8c4300}
+.aq .aq-saved{margin-top:15px}
+.aq .aq-saved a{color:var(--ink);padding:10px 0}
+.aq button:disabled{opacity:.48;cursor:default}
+.aq #aqLock{width:100%}
+.aq button,.aq .outline{white-space:normal;height:auto;min-height:44px}
+.aq #aqPresets{justify-content:flex-start}
+.aq .aq-group{border-top:var(--rule);padding:16px 0}
+.aq .aq-group p{font-size:14px}
+.aq .aq-note{margin:12px 0}
+@media(max-width:920px){.aq-layout{grid-template-columns:100%}.aq-layout>aside{border-left:0;border-top:var(--rule)}}
+@media(max-width:580px){.aq .aq-steps{gap:1px}.aq-steps a{font-size:13px;padding:12px 6px}.aq-meters{gap:10px 16px}.aq .aq-input{grid-template-columns:1fr 83px 44px}.aq .aq-stage{min-height:132px}.aq h2{font-size:19px}}
+.aq input[type=file]{padding:7px!important;font-size:13px!important;margin-top:6px}
+.aq input::file-selector-button{border:0;background:var(--over);color:var(--ink);border-radius:4px;padding:6px 8px;margin-right:8px;cursor:pointer}
+.aq .aq-line{display:flex;align-items:baseline;justify-content:space-between;border-bottom:var(--rule);padding:10px 0;gap:12px;font-size:14px}
+.aq .aq-line span:last-child{font-family:var(--mono);text-align:right}
+.aq .aq-actions{margin-top:14px}
+#rpList details{padding:6px 0}
+#rpList summary{font-size:15px;overflow-wrap:anywhere}
+#rpList summary span{float:right;font:14px var(--mono);padding:3px 0 4px 10px}
+#rpList details p{font-size:14px}
+#rpFinding{margin:16px 0}
+#rpPlan{margin-top:15px}
+#rpChart:empty{display:none}
+#rpChart:empty+.aq-caption{display:none}
+#rpNote{margin-top:8px}
+@media(max-width:480px){.aq .aq-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}.aq-steps a{display:flex;align-items:center}}

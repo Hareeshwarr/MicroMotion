@@ -1,0 +1,31 @@
+#ex{margin:32px auto 80px;line-height:1.55;max-width:1200px}
+#ex h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;margin:14px 0 0}
+#ex h2{font-size:21px;margin:8px auto 8px 0}
+#ex p{color:var(--secondary);margin:10px 0 18px;max-width:85ch}
+#ex a{text-decoration:underline;text-underline-offset:4px;color:inherit}
+#ex .rig{display:grid;grid-template-columns:minmax(0,1fr) 310px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+#ex aside{padding:20px;background:var(--over)}
+#ex small{font:12px var(--mono);text-transform:uppercase;letter-spacing:.1em}
+#ex #stage{position:relative;height:clamp(240px,32vw,440px);background:#090a0b;color:white}
+#ex #view,#ex #view canvas{width:100%;height:100%;display:block}
+#ex #stamp{position:absolute;top:16px;left:18px;pointer-events:none}
+#ex .controls,#ex .tabs{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+#ex .rig .controls,#ex #sample{padding:0 16px}
+#ex button{font:inherit;font-size:14px;font-weight:500;min-height:44px;border-radius:8px;padding:8px 13px;color:inherit;border:1px solid var(--edge);background:var(--panel);cursor:pointer}
+#ex button:hover,#ex button[aria-pressed=true],#ex #simulate{background:var(--ink);color:var(--bg)}
+#ex input{accent-color:var(--ink);max-width:100%}
+#ex label{display:block;margin:14px 0}
+#ex label input{display:block;width:100%;margin:8px 0}
+#ex output,#ex #sample,#ex .result{font:13px/1.6 var(--mono)}
+#ex label output{float:right}
+#ex #time{flex:1;min-width:60px}
+#ex #trace{width:100%;display:block;background:var(--panel);border-radius:10px}
+#ex .result,#ex details,#ex #papers a{display:block;padding:12px 0;border-top:1px solid var(--line)}
+#ex summary{cursor:pointer}
+#ex details,#ex section{margin-top:20px}
+@media(max-width:790px){#ex .rig{grid-template-columns:100%}#ex button{padding:6px 9px}#ex .tabs{gap:4px}}
+#ex #trace{height:185px}
+#ex button:disabled{opacity:.55;cursor:default}
+#ex #papers{overflow-wrap:anywhere}
+#ex #capture{padding:10px}
+#ex #view canvas{touch-action:none}

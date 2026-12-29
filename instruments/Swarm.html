@@ -30,11 +30,11 @@
 <div class="actions"><button id="play">Pause</button><input aria-label="Replay time" type="range" min="0" max="250" id="seek" value="0"><span id="clock"></span><button id="restart">Replay</button></div>
 </div>
 <div class="panel controls"><div class="row"><h2>Trial settings</h2><button id="reset">Reset</button></div>
-<label><span class="row">Swarm size<output id="nOut"></output></span><input id="n" type="range" min="10" max="100" step="10" value="50"></label>
-<label><span class="row">Current strength<output id="driftOut"></output></span><input id="drift" type="range" min="0" max="5" step=".25" value="2"></label>
-<label><span class="row">Random motion<output id="noiseOut"></output></span><input id="noise" type="range" min="0" max="3" step=".25" value="1.25"></label>
-<label><span class="row">Feedback gain<output id="gainOut"></output></span><input id="gain" type="range" min="0" max="3" step=".1" value="1.2"></label>
-<label><span class="row">Tracking delay<output id="lagOut"></output></span><input id="lag" type="range" min="0" max="40" value="4"></label>
+<label for="n"><span class="row">Swarm size<output id="nOut"></output></span><input id="n" type="range" min="10" max="100" step="10" value="50"></label>
+<label for="drift"><span class="row">Current strength<output id="driftOut"></output></span><input id="drift" type="range" min="0" max="5" step=".25" value="2"></label>
+<label for="noise"><span class="row">Random motion<output id="noiseOut"></output></span><input id="noise" type="range" min="0" max="3" step=".25" value="1.25"></label>
+<label for="gain"><span class="row">Feedback gain<output id="gainOut"></output></span><input id="gain" type="range" min="0" max="3" step=".1" value="1.2"></label>
+<label for="lag"><span class="row">Tracking delay<output id="lagOut"></output></span><input id="lag" type="range" min="0" max="40" value="4"></label>
 <div class="row"><span class="small" id="seed"></span><button id="new">New trial</button></div>
 <button class="run" id="run">Compare 30 paired trials</button>
 <div class="note">Try increasing tracking delay to 2 s and gain to 3. Does stronger correction still help?</div></div></div>

@@ -67,6 +67,7 @@ function sizePlate(){
  const extent=(Math.sin(angle)+(4/9)*Math.cos(angle))/2
  const available=toolbar>centre?Math.max(0,toolbar-centre-9)/extent:Infinity
  const width=Math.min(w*(w<=540 ? .8 : .66),Math.max(72,(h-reserve)*1.46),available,1220)
+ $('plate').dataset.fitted=key
  const plate=$('plate').style
  plate.setProperty('--size',width+'px')
  drawRuler(w,h,width/26.1)
@@ -273,7 +274,14 @@ for(const id of ['vertical','horizontal']){
  bar.onpointermove=e=>{if(!bar.hasPointerCapture(e.pointerId))return
  const vert=id==='vertical';document.documentElement.style.setProperty(vert?'--right':'--bottom',(vert?Math.max(250,Math.min(innerWidth*.55,innerWidth-e.clientX)):Math.max(155,Math.min(innerHeight*.65,innerHeight-e.clientY)))+'px');dirty=true}
 }
-window.onresize=()=>{dirty=true;if(window.innerWidth>850&&document.body.classList.contains('config'))$('stage').click()}
+window.onresize=()=>{
+ dirty=true
+ if(window.innerWidth>850&&document.body.classList.contains('config'))$('stage').click()
+ // Refit as soon as the nested viewport resizes, then after the responsive
+ // toolbar and inspector finish their layout. Unchanged geometry is a no-op.
+ sizePlate()
+ requestAnimationFrame(sizePlate)
+}
 document.addEventListener('keydown',e=>{
  if(e.key!=='Escape')return
  if(document.body.classList.contains('config'))$('stage').click()

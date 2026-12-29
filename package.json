@@ -15,7 +15,10 @@
     "benchmark:swarm": "node swarm-benchmark.mjs",
     "test:control": "node servo-test.mjs && node resilience-test.mjs && node identify-test.mjs && node paired-test.mjs",
     "test:automation": "node loop-test.mjs && node servo-test.mjs && node replication-test.mjs && node audit-test.mjs",
-    "test:research": "node match-test.mjs && node twin-test.mjs && node compliance-test.mjs && node acceptance-test.mjs && node projects-test.mjs && node research-test.mjs"
+    "test:research": "node motion-test.mjs && node optical-test.mjs && node optical-api-test.mjs && node acquisition-test.mjs && node world-test.mjs && node match-test.mjs && node twin-test.mjs && node compliance-test.mjs && node acceptance-test.mjs && node projects-test.mjs && node research-test.mjs",
+    "test:review": "node build.mjs && node qa/review.mjs",
+    "build:preview": "export MM_HOST=portable && node build.mjs && node hosting/pack.mjs && (cd dist/preview && node unpack.mjs) && node hosting/test.mjs && node hosting/container.mjs",
+    "test:preview": "npm run build:preview && node hosting/client/database-test.mjs && node hosting/client/flow-test.mjs && node hosting/client/auth-test.mjs && MM_HOST=portable node qa/review.mjs"
   },
   "keywords": [],
   "author": "",
@@ -23,6 +26,7 @@
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.19.3",
     "@fontsource-variable/inter": "^5.3.2",
+    "@mcap/core": "2.4.0",
     "@mujoco/mujoco": "4.2.0",
     "esbuild": "^0.25.12",
     "lucide": "^0.468.0",

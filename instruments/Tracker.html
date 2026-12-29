@@ -4,7 +4,7 @@
 @media(max-width:840px){.grid{display:block}.metrics{grid-template-columns:1fr 1fr}.card{padding:13px}}
 </style>
 <header><div class="top"><b>Motion tracker</b><span>Local video · No camera access</span></div></header>
-<main><div class="flex title"><div><h1>Marker tracking</h1><p>Track one coloured marker along a calibrated axis.</p></div><div class="flex"><button id="demo">Practice run</button><button class="primary" id="load">Open video</button><input id="file" type="file" accept="video/*" hidden></div></div>
+<main><div class="flex title"><div><h1>Marker tracking</h1><p>Track one coloured marker along a calibrated axis.</p></div><div class="flex"><button id="demo">Practice run</button><button class="primary" id="load">Open video</button><input id="file" aria-label="Open video" type="file" accept="video/*" hidden></div></div>
 <div class="grid"><div class="card stage"><div class="flex"><b id="origin"></b><small id="time"></small></div>
 <canvas id="view" width="800" height="400" role="img" aria-label="Video frame with calibration points and tracked positions"></canvas>
 <div class="flex"><small id="guide"></small><button id="clear">Recalibrate</button></div></div>

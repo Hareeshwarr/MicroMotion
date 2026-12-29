@@ -4,3 +4,5 @@ dist/
 *.sqlite*
 .wrangler/
 outputs/
+node_modules
+.vercel/

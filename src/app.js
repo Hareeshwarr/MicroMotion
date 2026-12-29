@@ -1,3 +1,5 @@
+import {addPlan,plans} from '../public/study-store.js'
+import {createInstrumentFrame} from '../public/instrument-frame.js'
 import '../public/bridge.js'
 import {catalog,matches,benchLink} from './catalog.js'
 import {share,readShare} from './trials.js'
@@ -65,9 +67,18 @@ $('find').innerHTML=icon(Search,18)
 $('guide').innerHTML=icon(CircleHelp,17)
 $('menu').innerHTML=icon(PanelLeft,18)
 const menuState=()=>{$('menu').setAttribute('aria-expanded',$('studioLinks').classList.contains('open'))}
-$('menu').onclick=()=>{$('studioLinks').classList.toggle('open');menuState()}
-function closeMenu(){$('studioLinks').classList.remove('open');menuState()}
+$('menu').onclick=()=>{
+ const opening=$('studioLinks').classList.toggle('open');menuState()
+ if(opening)$('studioLinks').querySelector('a')?.focus()
+}
+function closeMenu(){
+ const links=$('studioLinks')
+ if(!links.classList.contains('open'))return
+ links.classList.remove('open');menuState()
+ if(links.contains(document.activeElement))$('menu').focus()
+}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()})
+document.addEventListener('focusin',e=>{if(!e.target.closest('#menu,#studioLinks'))closeMenu()})
 function positionUnits(){
  const parent=innerWidth<=420?$('studioLinks'):$('theme').parentElement
  if($('units').parentElement!==parent)parent.insertBefore($('units'),innerWidth<=420?null:$('theme'))
@@ -75,7 +86,15 @@ function positionUnits(){
 positionUnits()
 window.addEventListener('resize',()=>{closeMenu();positionUnits()})
 closeMenu()
-function isFront(path){return /^\/(?:robots|research|compute|bench-study|tools(?:\/all)?|my-lab|about|guides(?:\/[a-z-]+)?|labs\/[a-z-]+)?$/.test(path)}
+import {planNav} from './plan-nav.js'
+const studioPages=JSON.parse($('studioPages')?.textContent||'[]')
+const pagePaths=new Set(studioPages.map(([path])=>path))
+function isFront(path){
+ if(path==='/robots/explorer'||path==='/study')return true
+ if(pagePaths.size)return pagePaths.has(path)
+ // Older cached HTML may lack the route directory.
+ return /^\/(?:robots$|research|validation|investigations|optics|bench|compute|bench-study|tools(?:\/all)?$|my-lab|about|guides|labs)?(?:\/|$)/.test(path)
+}
 const cssRoutes={builder:'optimizer calibration',map:'optimizer calibration',validate:'optimizer calibration',optimize:'optimizer calibration',revisions:'optimizer calibration',arena:'policy',policy:'policy',campaigns:'policy','swarm-study':'policy',adaptive:'twin', 'design-study':'loop', 'trajectory-fit':'track-benchmark',forecast:'track-benchmark'}
 for(const name of 'projects match tolerances twin acceptance compliance impact track-benchmark loop servo replication resilience identify paired'.split(' '))cssRoutes[name]=name
 function pageStyles(path){
@@ -89,7 +108,7 @@ function pageStyles(path){
  }
 }
 function toast(msg){clearTimeout(timer);$('toast').hidden=false;$('toast').textContent=msg;timer=setTimeout(()=>$('toast').hidden=true,4000)}
-function dialog(title,body){modal.innerHTML='<div class="between"><h2>'+esc(title)+'</h2>'+bare('close',X,'Close')+'</div>'+body+'<div class="err" id="error"></div>';$('close').onclick=()=>modal.close();if(!modal.open)modal.showModal()}
+function dialog(title,body){modal.setAttribute('aria-label',title);modal.innerHTML='<div class="between"><h2>'+esc(title)+'</h2>'+bare('close',X,'Close')+'</div>'+body+'<div class="err" id="error"></div>';$('close').onclick=()=>modal.close();if(!modal.open)modal.showModal()}
 function fail(e){if(modal.open)$('error').textContent=e.message;else toast(e.message)}
 window.addEventListener('unhandledrejection',e=>fail(e.reason))
 let session,theme='dark',demo=false,contextFamily='capsule',contextVersion=0
@@ -204,7 +223,7 @@ async function route(){
  const v=++version;if(touring&&location.pathname!=='/tools/Workbench'){touring=false;if(demo)present()}cleanup();cleanup=()=>{};modal.close();window.scrollTo(0,0)
  if(location.pathname!=='/'&&location.pathname.endsWith('/'))history.replaceState({},'',location.pathname.replace(/\/+$/,'')+location.search)
  const path=location.pathname,part=path.split('/')[2];active=path==='/workbench'?'Lab3D':path.startsWith('/tools/')&&Object.hasOwn(instruments,part)?part:'';
- closeMenu();pageStyles(path)
+ closeMenu();planNav();pageStyles(path)
  const area=/^\/(robots|components)(\/|$)/.test(path)?'/robots':/^\/(papers|replication|design-study|track-benchmark|swarm-study|datasets|tools\/(Data|Feed|Study|Archive|Research))$/.test(path)?'/research':/^\/(projects|notebook|experiments|revisions)$/.test(path)?'/my-lab':'/tools'
  for(const link of document.querySelectorAll('#studioLinks a,.toolnav .mine')){
   if(link.pathname===area)link.setAttribute('aria-current','location')
@@ -289,11 +308,19 @@ document.addEventListener('click',e=>{
 })
 
 $('find').onclick=()=>{
+ if(modal.open)return
  dialog('Find tools and trials','<input id="quick" type="search" placeholder="Search tools, families, faults and saved trials" aria-label="Search the workbench"><div class="searchlist" id="matches"></div>')
- const entries=[[ChartSpline,'Bench overlay',()=>go('/tools/Workbench?view=overlay')],[Waves,'Pneumatic sequencer',()=>go('/tools/Workbench?view=actuator')],[Play,'Guided tour',()=>go('/tools/Workbench?view=tour')],...matches().map(([n,url])=>[Component,n,()=>go(url)]),...nav.filter(a=>a[1]).map(([url,i,n])=>[i,n,()=>go(url)]),...Object.entries(instruments).filter(([k])=>!nav.some(t=>t[0]==='/tools/'+k)).map(([k,[n,d,i]])=>[i,n,()=>go('/tools/'+k)]),...Object.entries(families).map(([k,n])=>[Orbit,'Robot · '+n,()=>loadFamily(k)]),...Object.entries(faults).map(([k,n])=>[Activity,'Fault · '+n,()=>{if(['friction','spasm'].includes(k))setFamily('capsule');transfer('Lab3D',{kind:'fault',key:k})}]),...records.map(r=>[BookMarked,'Trial · '+r.title,()=>showRecord(r.id)])]
+ const pages=studioPages.filter(([path])=>!nav.some(([url])=>url===path))
+  .map(([path,name,description])=>[ChartSpline,name,()=>go(path),path+' '+description])
+ const entries=[...pages,[ChartSpline,'Bench overlay',()=>go('/tools/Workbench?view=overlay')],[Waves,'Pneumatic sequencer',()=>go('/tools/Workbench?view=actuator')],[Play,'Guided tour',()=>go('/tools/Workbench?view=tour')],...matches().map(([n,url])=>[Component,n,()=>go(url)]),...nav.filter(a=>a[1]).map(([url,i,n])=>[i,n,()=>go(url)]),...Object.entries(instruments).filter(([k])=>!nav.some(t=>t[0]==='/tools/'+k)).map(([k,[n,d,i]])=>[i,n,()=>go('/tools/'+k)]),...Object.entries(families).map(([k,n])=>[Orbit,'Robot · '+n,()=>loadFamily(k)]),...Object.entries(faults).map(([k,n])=>[Activity,'Fault · '+n,()=>{if(['friction','spasm'].includes(k))setFamily('capsule');transfer('Lab3D',{kind:'fault',key:k})}]),...records.map(r=>[BookMarked,'Trial · '+r.title,()=>showRecord(r.id)])]
  $('quick').oninput=()=>{
   $('matches').replaceChildren()
-  for(let [i,n,action] of entries.filter(a=>a[1].toLowerCase().includes($('quick').value.toLowerCase()))){
+  const q=$('quick').value.trim().toLowerCase(),terms=q.split(/\s+/)
+  const found=entries.filter(([,name,,hint=''])=>{
+   const text=(name+' '+hint).toLowerCase()
+   return terms.every(term=>text.includes(term))
+  }).sort((a,b)=>Number(b[1].toLowerCase().startsWith(q))-Number(a[1].toLowerCase().startsWith(q)))
+  for(let [i,n,action] of found){
    let b=document.createElement('button');b.innerHTML=icon(i)+esc(n);b.onclick=()=>{modal.close();action()};$('matches').append(b)
   }
   if($('quick').value.trim()){
@@ -303,7 +330,16 @@ $('find').onclick=()=>{
    $('matches').append(b)
   }
  }
- $('quick').onkeydown=e=>{if(e.key==='Enter')$('matches').firstElementChild?.click()}
+ const navigate=e=>{
+  if(e.isComposing||modal.open===false)return
+  if(e.key==='Enter'&&e.target===$('quick')){e.preventDefault();$('matches').firstElementChild?.click()}
+  if(!['ArrowDown','ArrowUp'].includes(e.key))return
+  e.preventDefault()
+  const rows=Array.from($('matches').children),i=rows.indexOf(e.target)
+  const next=e.key==='ArrowDown'?i+1:i<0?rows.length-1:i-1
+  ;(rows[next]||$('quick')).focus()
+ }
+ $('quick').onkeydown=$('matches').onkeydown=navigate
  $('quick').oninput();$('quick').focus()
 }
 let touring=false
@@ -316,7 +352,7 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();tourKey(e.key);return
  }
  if(free&&!demo&&['/','/workbench'].includes(location.pathname)&&e.key.toLowerCase()==='f'){go('/tools/Workbench?view=tour');return}
- if(!e.repeat&&!modal.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&(e.key.toLowerCase()==='f'||demo&&e.key==='Escape'))present();if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();$('find').click()}})
+ if(!e.repeat&&!modal.open&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&(e.key.toLowerCase()==='f'||demo&&e.key==='Escape'))present();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!e.repeat){e.preventDefault();if(modal.open&&$('quick'))modal.close();else $('find').click()}})
 $('guide').onclick=()=>dialog('Using MicroMotion','<p>Press F in the workbench or in Experiment studio for the 90-second tour. Use the arrow keys to step and Escape to exit. In other instruments F switches presentation mode. Use the sun icon for light mode. Start with a simulated trial in 3D lab. Send virtual measurements to Video tracker, then to Data bench or Fault injection.</p><h3>Simulation</h3><p>Change the magnetic drive and geometry in Simulator. Use Parameter sweep to test 1,620 drive combinations and Design search to explore geometry with uncertain field strength, flow and viscosity. Save two runs to compare their frequency responses.</p><h3>Working with data</h3><p>Use Datasets for trajectories and Motion lab for fault tests. All tools includes the video tracker and original experiments. Videos are processed locally. Sign in to keep records across devices. Guest records stay in this browser profile, separate from signed-in records. Export them before clearing browser storage or using a shared device. Unsaved controls and tool states reset on reload.</p><h3>Scope</h3><p>Educational models and published data for prototype planning. These tools have no clinical or device validation. Press Ctrl or ⌘ + K to find a tool.</p><div class="actions">'+link('/tools',Layers,'All tools')+link('/notebook',NotebookPen,'Trial vault')+'</div>')
 function network(){
  const offline=navigator.onLine===false
@@ -558,6 +594,15 @@ function ready(name){
  else protocol.restoreSnapshot(name,{state}).then(r=>{if(!r.ok||r.code)toast('This trial could not be reopened.')})}
 }
 async function openTool(name){
+ if(name==='Design'&&!restore){
+  const id=new URLSearchParams(location.search).get('plan')
+  if(id){
+   const state=plans().find(p=>p.settings.plan.id===id)
+   if(state)restore={module:name,state}
+   else toast('Plan unavailable on this browser. Showing a draft.')
+   const next=new URL(location.href);next.searchParams.delete('plan');history.replaceState(history.state,'',next)
+  }
+ }
  const root=$('tools');
  if(!root.querySelector('#toolhead'))root.innerHTML='<div id="toolhead"></div><div id="waitTool" aria-label="Loading instrument" class="shimmer"><i></i><i></i><i></i><i></i><i></i><i></i></div>'
  $('waitTool').hidden=!!frames.get(name)?.dataset.ready
@@ -574,13 +619,11 @@ async function openTool(name){
  $('expand').onclick=()=>frames.get(name)?.requestFullscreen()
  let frame=frames.get(name)
  if(!frame){
-  const [source,bridge]=['Lab3D','Logger','Workbench'].includes(name)?[]:await Promise.all(['/instruments/'+name+'.html','/bridge.js'].map(u=>fetch(u).then(r=>r.text())))
   if(active!==name)return
-  frame=document.createElement('iframe');frame.title=instruments[name][0];frame.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals')
-  if(['Lab3D','Logger','Workbench'].includes(name))frame.removeAttribute('sandbox')
-  frame.allow='fullscreen'+(name==='Logger'?'; camera':'')+(['Logger','Workbench'].includes(name)&&navigator.serial?'; serial':'')+(name==='Logger'&&navigator.bluetooth?'; bluetooth':'');frame.referrerPolicy='no-referrer'
+  frame=createInstrumentFrame(name,instruments[name][0],true)
   frame.onload=()=>{frame.dataset.ready=1; if(active===name)$('waitTool').hidden=true;ready(name)}
-  frames.set(name,frame);if(['Lab3D','Logger','Workbench'].includes(name))frame.src='/instruments/'+name+'.html';else frame.srcdoc=source.replace(/<script(?=[ >])/i,()=>'<script>window.__MM_MODULE__='+JSON.stringify(name)+';'+bridge+'</script><script');root.append(frame)
+  frames.set(name,frame)
+  root.append(frame)
  }else ready(name)
 }
 window.addEventListener('message',e=>{
@@ -588,6 +631,18 @@ window.addEventListener('message',e=>{
  if(e.data.kind==='labTrace'&&e.source===frames.get('Lab3D')?.contentWindow&&active==='Logger'){frames.get('Logger').contentWindow.postMessage(e.data,'*');return}
  if(!active||e.source!==frames.get(active)?.contentWindow)return
  const a=e.data
+ if(active==='Design'&&a.kind==='addPlan'){
+  const source=e.source
+  protocol.requestSnapshot('Design').then(record=>{
+   if(active!=='Design'||source!==frames.get('Design')?.contentWindow)return
+   try{
+    if(!record.ok||a.planId!==record.state?.settings?.plan?.id)throw Error()
+    addPlan(record.state)
+    location.assign('/study')
+   }catch{toast('Could not save the plan. Export the plan JSON to keep it.')}
+  })
+  return
+ }
  if(active==='Lab3D'&&e.data.kind==='saveView')return $('capture').click()
  if(active==='Workbench'){
   if(a.kind==='tourState'){

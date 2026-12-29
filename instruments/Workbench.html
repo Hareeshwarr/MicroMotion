@@ -100,13 +100,13 @@
     <div class="wb-two">
       <div class="panel pad">
         <div class="wb-sliders">
-          <label>Drive frequency <output id="out-f" class="mono"></output>
+          <label for="sl-f">Drive frequency <output id="out-f" class="mono"></output>
             <input type="range" id="sl-f" min="5" max="60" step="0.5" value="20"></label>
-          <label>Forward friction µ<sub>F</sub> <output id="out-muf" class="mono"></output>
+          <label for="sl-muf">Forward friction µ<sub>F</sub> <output id="out-muf" class="mono"></output>
             <input type="range" id="sl-muf" min="0.05" max="0.6" step="0.01" value="0.28"></label>
-          <label>Backward friction µ<sub>B</sub> <output id="out-mub" class="mono"></output>
+          <label for="sl-mub">Backward friction µ<sub>B</sub> <output id="out-mub" class="mono"></output>
             <input type="range" id="sl-mub" min="0.05" max="0.6" step="0.01" value="0.28"></label>
-          <label>Drive amplitude F<sub>0</sub> <output id="out-f0" class="mono"></output>
+          <label for="sl-f0">Drive amplitude F<sub>0</sub> <output id="out-f0" class="mono"></output>
             <input type="range" id="sl-f0" min="0.02" max="0.12" step="0.005" value="0.065"></label>
         </div>
         <div class="metrics wb-metrics" id="capsule-metrics"></div>
@@ -154,11 +154,11 @@
           <label>Figshare axis
             <select id="fs-axis"><option value="x">Signed X displacement</option><option value="path">Cumulative path length</option></select></label>
           <p hidden id="fs-info" class="sub v3-attrib" aria-live="polite">Smita Sontakke (2026), Figshare, CC0 1.0 · 0.2802 µm/px · 25 fps · 8 published tracks.</p>
-          <label>Delay <output id="out-delay" class="mono"></output>
+          <label for="sl-delay">Delay <output id="out-delay" class="mono"></output>
             <input type="range" id="sl-delay" min="0" max="0.2" step="0.005" value="0.04"></label>
-          <label>Gain <output id="out-gain" class="mono"></output>
+          <label for="sl-gain">Gain <output id="out-gain" class="mono"></output>
             <input type="range" id="sl-gain" min="0.7" max="1.3" step="0.01" value="0.94"></label>
-          <label>Tracking noise σ <output id="out-noise" class="mono"></output>
+          <label for="sl-noise">Tracking noise σ <output id="out-noise" class="mono"></output>
             <input type="range" id="sl-noise" min="0" max="0.3" step="0.01" value="0.05"></label>
           <label class="wb-check"><input type="checkbox" id="cb-align" checked> Align origins at overlap start</label>
         </div>
@@ -208,9 +208,9 @@
       <div class="panel pad v2-controls">
         <div class="wb-sliders">
           <label class="wb-check"><input type="checkbox" id="l3-cut-on" checked> Cutaway plane enabled</label>
-          <label>Cutaway plane offset <output id="l3-cut-out" class="mono"></output>
+          <label for="l3-cut">Cutaway plane offset <output id="l3-cut-out" class="mono"></output>
             <input type="range" id="l3-cut" min="-11" max="11" step="0.25" value="0"></label>
-          <label>4D replay time <output id="l3-time-out" class="mono"></output>
+          <label for="l3-time">4D replay time <output id="l3-time-out" class="mono"></output>
             <input type="range" id="l3-time" min="0" max="1000" step="1" value="0"></label>
         </div>
         <div class="wb-actions v2-actions">
@@ -260,20 +260,20 @@
     <div class="wb-two v2-act-grid">
       <div class="panel pad">
         <div class="wb-sliders">
-          <label>Chambers <output id="ac-n-out" class="mono"></output>
+          <label for="ac-n">Chambers <output id="ac-n-out" class="mono"></output>
             <input type="range" id="ac-n" min="4" max="8" step="1" value="6"></label>
-          <label>Peak pressure <output id="ac-peak-out" class="mono"></output>
+          <label for="ac-peak">Peak pressure <output id="ac-peak-out" class="mono"></output>
             <input type="range" id="ac-peak" min="0" max="60" step="0.5" value="20"></label>
-          <label>Safety cap <output id="ac-cap-out" class="mono"></output>
+          <label for="ac-cap">Safety cap <output id="ac-cap-out" class="mono"></output>
             <input type="range" id="ac-cap" min="5" max="60" step="0.5" value="30"></label>
-          <label>Wave speed <output id="ac-speed-out" class="mono"></output>
+          <label for="ac-speed">Wave speed <output id="ac-speed-out" class="mono"></output>
             <input type="range" id="ac-speed" min="2" max="60" step="0.5" value="12.5"></label>
-          <label>Phase lag override (cycles, blank = from wave speed) <output id="ac-lag-out" class="mono"></output>
+          <label for="ac-lag">Phase lag override (cycles, blank = from wave speed) <output id="ac-lag-out" class="mono"></output>
             <input type="range" id="ac-lag" min="-0.5" max="0.5" step="0.01" value="0"></label>
           <label class="wb-check"><input type="checkbox" id="ac-lag-on"> Use phase-lag override</label>
-          <label>Duty cycle <output id="ac-duty-out" class="mono"></output>
+          <label for="ac-duty">Duty cycle <output id="ac-duty-out" class="mono"></output>
             <input type="range" id="ac-duty" min="0.1" max="0.9" step="0.01" value="0.35"></label>
-          <label>Cycle period <output id="ac-period-out" class="mono"></output>
+          <label for="ac-period">Cycle period <output id="ac-period-out" class="mono"></output>
             <input type="range" id="ac-period" min="1" max="10" step="0.25" value="4"></label>
         </div>
         <div class="wb-seg v2-unit" role="group" aria-label="Pressure unit">

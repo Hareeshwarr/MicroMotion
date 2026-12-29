@@ -2,7 +2,7 @@
 
 <div class="viz-controls"><label class="form-label">Variation profile<select class="form-select" id="scenario"><option value="0">All inputs ±5%</option><option value="1">Controlled drive</option><option value="2">Damping dominates</option><option value="3" disabled>Custom</option></select></label>
 <label class="form-label">Sample seed<select id="seed" class="form-select"><option value="8388">8388 · reference</option><option value="21">21 · independent check</option></select></label></div>
-<div class="spread"><label class="form-label"><span class="key">Mass <output class="num" id="v0"></output></span><input class="form-range" id="s0" type="range" value="5" min="0" max="20" step=".1"></label><label class="form-label"><span class="key">Spring rate <output class="num" id="v1"></output></span><input class="form-range" id="s1" type="range" value="5" min="0" max="20" step=".1"></label><label class="form-label"><span class="key">Damping ratio <output class="num" id="v2"></output></span><input class="form-range" id="s2" type="range" value="5" min="0" max="20" step=".1"></label><label class="form-label"><span class="key">Drive frequency <output class="num" id="v3"></output></span><input class="form-range" id="s3" type="range" value="5" min="0" max="20" step=".1"></label><label class="form-label"><span class="key">Force <output class="num" id="v4"></output></span><input class="form-range" id="s4" type="range" value="5" min="0" max="20" step=".1"></label></div>
+<div class="spread"><label for="s0" class="form-label"><span class="key">Mass <output class="num" id="v0"></output></span><input class="form-range" id="s0" type="range" value="5" min="0" max="20" step=".1"></label><label for="s1" class="form-label"><span class="key">Spring rate <output class="num" id="v1"></output></span><input class="form-range" id="s1" type="range" value="5" min="0" max="20" step=".1"></label><label for="s2" class="form-label"><span class="key">Damping ratio <output class="num" id="v2"></output></span><input class="form-range" id="s2" type="range" value="5" min="0" max="20" step=".1"></label><label for="s3" class="form-label"><span class="key">Drive frequency <output class="num" id="v3"></output></span><input class="form-range" id="s3" type="range" value="5" min="0" max="20" step=".1"></label><label for="s4" class="form-label"><span class="key">Force <output class="num" id="v4"></output></span><input class="form-range" id="s4" type="range" value="5" min="0" max="20" step=".1"></label></div>
 <hr>
 <h3>Simulated stroke within band</h3>
 <div class="target">Free stroke &nbsp; 0.943219 ± 0.09432 mm</div><div id="rates" aria-live="polite"></div>
@@ -87,14 +87,14 @@
 <button class="btn btn-primary" id="fit">Fit sweep</button>
 </div>
 <div id="params">
-<div class="stack"><label class="form-label"><span class="lab">Field<output id="bv"></output></span><input type="range" id="field" min="2" max="12" step=".5" value="8" class="form-range"></label>
-<label class="form-label"><span class="lab">Viscosity<output id="etav"></output></span><input type="range" id="eta" min="1" max="10" step=".1" value="2.5" class="form-range"></label></div>
+<div class="stack"><label for="field" class="form-label"><span class="lab">Field<output id="bv"></output></span><input type="range" id="field" min="2" max="12" step=".5" value="8" class="form-range"></label>
+<label for="eta" class="form-label"><span class="lab">Viscosity<output id="etav"></output></span><input type="range" id="eta" min="1" max="10" step=".1" value="2.5" class="form-range"></label></div>
 </div>
 <div class="gap" role="status" id="msg"></div>
 <div id="helout">
 <div id="chart"></div>
 <div id="label" class="text-small gap"></div>
-<label class="form-label"><span class="lab">Drive frequency<output id="fread"></output></span><input id="drive" type="range" class="form-range" min="0" max="90" step=".1" value="43.7"></label>
+<label for="drive" class="form-label"><span class="lab">Drive frequency<output id="fread"></output></span><input id="drive" type="range" class="form-range" min="0" max="90" step=".1" value="43.7"></label>
 <div class="gap lab"><span>Model speed</span><output id="pred"></output></div>
 <div id="stats" class="gap"></div>
 <details><summary class="cursor-interaction">Model assumptions and fit</summary>

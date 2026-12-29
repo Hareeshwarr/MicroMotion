@@ -1,0 +1,44 @@
+const controls=[['f','Drive','Hz',10,35,1,20],['k','Spring','N/m',30,70,1,48],['mu','Friction','μ',.15,.45,.01,.28],['load','Wall traction','mN',0,24,1,12],['rate','Wave rate','Hz',.2,2,.1,1]]
+export default `<link rel="stylesheet" href="/exeter.css">
+<article id="ex">
+<a href="/research/exeter">← Exeter studies</a>
+<h1>Capsule research suite</h1>
+<p>Independent study of Exeter publications · Simulated apparatus · No hardware validation</p>
+<div class="rig">
+<div><div id="stage"><div id="view"></div><small id="stamp">01 / Virtual testbed</small></div>
+<div class="controls"><button id="play">Play</button><input aria-label="Replay time" id="time" type="range" min="0" max="1000" value="0"><output id="clock">0.000 s</output></div>
+<div class="controls"><button id="explode">Explode assembly</button><button id="cut">Hide wall</button><button id="homeView">Reset view</button></div>
+<p id="sample"></p>
+</div>
+<aside><small>Apparatus settings</small>
+${controls.map(([id,label,unit,min,max,step,value])=>`<label for="ex${id}">${label}<output id="n${id}"></output><input data-unit="${unit}" id="ex${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></label>`).join('')}
+<button id="simulate">Run comparison</button> <button id="defaults">Reset</button>
+<p role="status" id="state"></p></aside></div>
+<div id="analysis">
+<div class="controls"><h2>Shell displacement</h2><button id="csvRun">Trace CSV</button><button id="saveRun">Study JSON</button></div>
+<p id="summary"></p>
+<canvas id="trace" height="185" aria-label="Shell travel in millimetres over two seconds"></canvas>
+<div class="tabs">${['Experiment','Sensing','Bench check','Evidence'].map((t,i)=>`<button data-panel="${i}">${t}</button>`).join('')}</div>
+<section><h2>Which frequency moves the shell fastest?</h2>
+<p>Search ten settings from 10–35 Hz. A Gaussian process uses three initial runs, then balances predicted speed with uncertainty. The best sampled setting loads above.</p>
+<button id="find">Optimise frequency</button> <a href="/tools/Design">Plan physical repeats →</a>
+<div id="scores"></div>
+<details><summary>Practice diagnosing a stalled capsule</summary><p>The trace stays flat for half a second. What do you check first?</p><button id="raise">Increase drive</button> <button id="verify">Check an independent camera</button><p id="feedback"></p></details><details><summary>Assembly and model assumptions</summary>
+<p>Explode the rig to identify the 10 g shell, 3 g moving mass, spring and right bumper. Reassemble and scrub the timeline. Watch the internal stroke reach the 1.5 mm gap while the shell moves independently. Geometry and radial deformation are illustrative.</p>
+<p>The coupled mass solver uses a 65 mN sinusoidal drive, compliant bumper and Coulomb friction. The wall adds a prescribed travelling traction with a 60 mm wavelength. Its peak force is adjustable. The control disables this force. No pressure calibration, tissue mechanics or feedback from shell to wall is assumed.</p>
+<p>Speed is signed shell travel over two seconds from rest. The Gaussian process uses a 3 Hz radial basis length, 10 mm/s prior SD and upper confidence weight 1.8. Results depend on this short observation window.</p>
+<a href="/workbench">3D workbench</a> · <a href="/impact">Contact mechanics</a> · <a href="/tools/Actuator">Chamber sequencer</a></details></section>
+<section hidden><h2>Can vibration reveal stiffness?</h2><p>Fit a ridge model using five synthetic vibration features and 14 spring settings. Test on eight settings per scenario. Only drive frequency and friction carry over. This separate model estimates spring stiffness in N/m. It cannot diagnose tissue.</p><button id="fit">Run sensing study</button><div id="senseResults"></div><details><summary>How to read the scores</summary><p>R² near 1 means the predictions closely follow the simulated stiffness values. A negative score means the test-set mean would give lower squared error. RMSE is the typical error scale in N/m.</p><p>The clean test uses the same compliant bumper as training. Cross-plant tests change to rigid impacts and higher static friction. Other tests add surface or noise changes, or move outside the training range of 30–70 N/m. The combined case changes all three. The simulation provides the labels.</p></details><p><a href="/tools/Stiffness">Explore synthetic signals →</a></p></section>
+<section hidden><h2>Compare a recorded trace</h2>
+<p><a href="/tools/Logger">Capture serial or camera reference</a> · <a href="/tools/Tracker">Track video</a> · <a href="/validation/calibration">Calibrate</a></p>
+<details><summary>Read a displacement sensor</summary><div id="capture"></div></details><label>Logger CSV, Tracker CSV or time_s,position_mm<input id="file" type="file" accept=".csv"></label>
+<button id="removeTrace">Remove overlay</button><p id="diagnostic" role="status"></p><p>Align the first timestamp and position, then compare up to two seconds against interpolated simulation samples. Gaps over 100 ms break the blue line and the flat-span count. Check these gaps and repeated values against independent video. Check units, start trigger and direction before interpreting RMSE.</p>
+<a href="/tools/Challenge">Inject a freeze</a> · <a href="/tools/Runbook">Troubleshoot a trial</a></section>
+<section hidden><h2>Published evidence</h2>
+<a href="/research/capsule">Compare five runs with Zhang et al. · Figure 13 →</a>
+<p>The published pulse sweeps use different excitation from this sinusoidal model. Their reported peaks are separate reference conditions.</p>
+<a href="https://doi.org/10.1002/admt.71240">Bickerdike et al. · Programmable artificial colon ↗</a><br>
+<a href="https://doi.org/10.1002/advs.202517936">Fang et al. · Capsule vibration sensing ↗</a>
+<p><a href="/datasets">Trajectory datasets</a> · <a href="/tools/Research">Research guide</a></p>
+<button id="refresh">Refresh papers and datasets</button><p>Europe PMC and DataCite · refreshes every 30 minutes while Evidence is visible. Search matches require review.</p><div id="papers"></div></section>
+</div></article><script type="module" src="/exeter.js"></script>`

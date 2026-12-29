@@ -1,0 +1,241 @@
+[
+  {
+    "name": "CadQuery",
+    "url": "https://github.com/cadquery/cadquery",
+    "area": "Design",
+    "summary": "Python scripts define parametric solids and assemblies.",
+    "use": "Create a family of camera brackets and check how slot clearances change across print tolerances.",
+    "license": "Apache-2.0",
+    "tool": "/builder"
+  },
+  {
+    "name": "OpenSCAD",
+    "url": "https://github.com/openscad/openscad",
+    "area": "Design",
+    "summary": "Scripted geometry supports repeatable design revisions.",
+    "use": "Open the calibration jig drawing, vary one mounting dimension and check a printed ruler against a known length.",
+    "license": "GPL-2.0 with exception",
+    "tool": "/tools/Jig"
+  },
+  {
+    "name": "Magpylib",
+    "url": "https://github.com/magpylib/magpylib",
+    "area": "Design",
+    "summary": "Python models magnetic fields from magnets, currents and magnetic moments.",
+    "use": "Sample the field along the proposed swimming path to check the uniform-field assumption before a frequency sweep.",
+    "license": "BSD-2-Clause",
+    "tool": "/simulator"
+  },
+  {
+    "name": "BoTorch",
+    "url": "https://github.com/pytorch/botorch",
+    "area": "Design",
+    "summary": "Bayesian optimisation tools model uncertain responses and suggest the next experiment.",
+    "use": "Compare a proposed frequency against a fixed grid under an identical trial budget. Reserve fresh trials for evaluation.",
+    "license": "MIT",
+    "tool": "/adaptive"
+  },
+  {
+    "name": "SOFA",
+    "url": "https://github.com/sofa-framework/sofa",
+    "area": "Simulation",
+    "summary": "A framework for interactive mechanical and medical simulations.",
+    "use": "Compare a deformable wall against the prescribed capsule wave under the same load. Measure contact time and wall displacement.",
+    "license": "LGPL-2.1",
+    "tool": "/research/exeter/transit"
+  },
+  {
+    "name": "Simbody",
+    "url": "https://github.com/simbody/simbody",
+    "area": "Simulation",
+    "summary": "A multibody dynamics engine for constrained mechanical systems.",
+    "use": "Check the internal mass and shell model against a second set of equations. Start with friction and actuation disabled.",
+    "license": "Apache-2.0",
+    "tool": "/impact"
+  },
+  {
+    "name": "Python Control",
+    "url": "https://github.com/python-control/python-control",
+    "area": "Simulation",
+    "summary": "Linear and nonlinear control tools for designing and analysing feedback loops.",
+    "use": "Compare a linearised shuttle model with the larger simulation as sensor delay increases. Record overshoot and settling time.",
+    "license": "BSD-3-Clause",
+    "tool": "/servo"
+  },
+  {
+    "name": "Trackpy",
+    "url": "https://github.com/soft-matter/trackpy",
+    "area": "Measurement",
+    "summary": "Python locates particles and links detections into trajectories.",
+    "use": "Track several synthetic markers with a known crossing and count identity swaps after an occlusion.",
+    "license": "BSD-3-Clause",
+    "tool": "/tools/Tracker"
+  },
+  {
+    "name": "TrackMate",
+    "url": "https://github.com/fiji/TrackMate",
+    "area": "Measurement",
+    "summary": "Fiji tools support interactive object tracking and manual inspection.",
+    "use": "Review a stalled segment frame by frame, then compare corrected positions with the original trajectory.",
+    "license": "GPL-3.0",
+    "tool": "/research/exeter/diagnosis"
+  },
+  {
+    "name": "OpenPIV",
+    "url": "https://github.com/openpiv/openpiv-python",
+    "area": "Measurement",
+    "summary": "Particle image velocimetry estimates flow from pairs of images.",
+    "use": "Estimate fluid velocity from tracer images. Subtract the local flow vector from swimmer velocity to estimate propulsion.",
+    "license": "GPL-3.0",
+    "tool": "/tools/Live"
+  },
+  {
+    "name": "PyVISA",
+    "url": "https://github.com/pyvisa/pyvisa",
+    "area": "Measurement",
+    "summary": "Python bindings connect instruments through a compatible VISA implementation.",
+    "use": "Read a calibrated instrument alongside the position logger. Record units, sample times and the offset between clocks.",
+    "license": "MIT",
+    "tool": "/tools/Logger"
+  },
+  {
+    "name": "SALib",
+    "url": "https://github.com/SALib/SALib",
+    "area": "Analysis",
+    "summary": "Sensitivity analysis tools include Morris screening and Sobol indices.",
+    "use": "Screen moving mass, drive frequency and spring rate before spending trials on the strongest interactions.",
+    "license": "MIT",
+    "tool": "/research/sensitivity"
+  },
+  {
+    "name": "scikit-learn",
+    "url": "https://github.com/scikit-learn/scikit-learn",
+    "area": "Analysis",
+    "summary": "Model evaluation and machine learning tools include ridge regression and one-class SVMs.",
+    "use": "Hold out complete test conditions before fitting. Compare detection errors on new surfaces with those on familiar surfaces.",
+    "license": "BSD-3-Clause",
+    "tool": "/research/exeter/sensing"
+  },
+  {
+    "name": "scikit-image",
+    "url": "https://github.com/scikit-image/scikit-image",
+    "area": "Analysis",
+    "summary": "Image segmentation and region measurements support independent position estimates.",
+    "use": "Compare thresholded centroids with template matching under glare, using a separate hand-labelled set of frames.",
+    "license": "BSD-3-Clause and others",
+    "tool": "/tools/Challenge"
+  },
+  {
+    "name": "MCAP",
+    "url": "https://github.com/foxglove/mcap",
+    "area": "Data",
+    "summary": "A container format records timestamped messages on multiple channels.",
+    "use": "Export the four simulated control arms on separate MCAP topics. Compare shell and stop force at the same instant.",
+    "license": "MIT",
+    "tool": "/research/exeter/transit"
+  },
+  {
+    "name": "Zarr",
+    "url": "https://github.com/zarr-developers/zarr-python",
+    "area": "Data",
+    "summary": "Chunked and compressed arrays support selective reads of large datasets.",
+    "use": "Store a frequency-by-friction study in chunks and retrieve one slice with its units, seeds and solver version.",
+    "license": "MIT",
+    "tool": "/map"
+  },
+  {
+    "name": "EZC3D",
+    "url": "https://github.com/pyomeca/ezc3d",
+    "area": "Data",
+    "summary": "A C3D reader and writer supports motion capture points and analogue signals.",
+    "use": "Extract a tracked marker and synchronisation pulse from an optical capture. Check axis direction and units before comparing travel.",
+    "license": "MIT",
+    "tool": "/research/exeter/bench"
+  },
+  {
+    "name": "Liu et al. · Millimetre capsule",
+    "url": "https://doi.org/10.1007/s11012-020-01237-8",
+    "area": "Design",
+    "summary": "A 26 mm by 11 mm vibro-impact prototype connects numerical optimisation with experimental verification.",
+    "use": "Check which dimensions are fixed and separate predicted shell travel from internal displacement.",
+    "license": "CC BY 4.0",
+    "tool": "/research/exeter"
+  },
+  {
+    "name": "Zhang et al. · Magnetic capsule drive",
+    "url": "https://doi.org/10.1007/s11071-022-07539-8",
+    "area": "Simulation",
+    "summary": "An external magnetic field drives the capsule in simulations and physical experiments.",
+    "use": "Inspect the Figure 13 pulse conditions independently. Compare measured net travel only under matched excitation.",
+    "license": "CC BY 4.0",
+    "tool": "/research/capsule"
+  },
+  {
+    "name": "Bickerdike et al. · Artificial colon",
+    "url": "https://doi.org/10.1002/admt.71240",
+    "area": "Measurement",
+    "summary": "Pneumatic chambers vary contraction timing, location and amplitude in a modular testbed.",
+    "use": "Record chamber timing and capsule position together. Repeat each condition with propulsion disabled to isolate wall transport.",
+    "license": "CC BY 4.0",
+    "tool": "/tools/Actuator"
+  },
+  {
+    "name": "Fang et al. · Vibration sensing",
+    "url": "https://doi.org/10.1002/advs.202517936",
+    "area": "Analysis",
+    "summary": "The team, including Afebu, Bickerdike and Liu, used a one-class SVM trained on normal vibration signals.",
+    "use": "Compare the classification question with the lab’s synthetic spring regression. Identify the labels and test conditions each requires.",
+    "license": "CC BY 4.0",
+    "tool": "/research/exeter/sensing"
+  },
+  {
+    "name": "Sontakke · Soft microchannel",
+    "url": "https://doi.org/10.6084/m9.figshare.33424420.v2",
+    "area": "Data",
+    "summary": "Experimental microswimmer trajectories in a 206 kPa channel at confinement parameter P = 2.8.",
+    "use": "Compare mean squared displacement across sampling intervals at the same physical lag. Retain the confinement parameter in the report.",
+    "license": "CC0-1.0",
+    "tool": "/research/trajectories"
+  },
+  {
+    "name": "Sontakke · Rigid microchannel",
+    "url": "https://doi.org/10.6084/m9.figshare.33389575.v1",
+    "area": "Data",
+    "summary": "Experimental microswimmer trajectories under rigid confinement at P = 5.",
+    "use": "Compare with the soft-channel series. Both confinement and wall properties differ, so speed changes cannot isolate wall stiffness.",
+    "license": "CC0-1.0",
+    "tool": "/research/trajectories"
+  },
+  {
+    "name": "Bickerdike et al. · Shear-wave video",
+    "url": "https://doi.org/10.21227/tk3a-1g56",
+    "area": "Data",
+    "title": "Microrobot-Induced Shear-Wave Propagation in a 0.4% Agarose Microchannel at 300 Hz: Experimental and Numerical Comparison (Supplementary Video)",
+    "year": 2026,
+    "authors": [
+      "Andrew Bickerdike",
+      "Yang Liu",
+      "Gavin Tabor",
+      "Shyam Prasad"
+    ],
+    "summary": "Supplementary video comparing experimental and numerical displacement fields under 300 Hz magnetic excitation in an agarose channel.",
+    "use": "Check camera sampling against the drive frequency before interpreting apparent motion. The supplementary video is a visual comparison.",
+    "license": "CC BY 4.0",
+    "tool": "/tools/Tracker"
+  },
+  {
+    "name": "Najafi & Golestanian · Three-sphere swimmer",
+    "title": "Simple swimmer at low Reynolds number",
+    "year": 2004,
+    "authors": [
+      "Ali Najafi",
+      "Ramin Golestanian"
+    ],
+    "url": "https://doi.org/10.1103/PhysRevE.69.062901",
+    "area": "Analysis",
+    "summary": "A nonreciprocal swimming cycle combines four changes in arm length.",
+    "use": "Check the published net translation against a discrete mobility calculation and test convergence.",
+    "license": "Check publication terms",
+    "tool": "/validation"
+  }
+]

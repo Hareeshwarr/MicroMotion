@@ -1,0 +1,173 @@
+#xl{font-size:14px;line-height:1.55;padding:28px 0 60px;--trace:#96d7ff}
+#xl .topline,#xl small,#xl .strip b,#xl output,#xl pre,#xl .result,#xl .cell{font:12px/1.55 var(--mono);font-variant-numeric:tabular-nums}
+#xl small,#xl .topline,#xl .strip b{text-transform:uppercase;letter-spacing:.09em;color:var(--secondary);font-size:11px}
+#xl .topline span{float:right}
+#xl .flex{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#xl .heading{margin:14px 0 20px}
+#xl h1,#xl h2,#xl h3{letter-spacing:-.032em;font-weight:550;line-height:1.2;margin:0 auto 0 0}
+#xl h1{font-size:clamp(26px,3vw,38px)}
+#xl h2{font-size:22px;margin-block:10px}
+#xl h3{font-size:18px;margin-top:16px}
+#xl p{color:var(--secondary);margin:10px 0 16px}
+#xl a:hover{text-decoration:underline}
+#xl button,#xl select,#xl .dl{font-size:13px;height:auto;min-height:44px;padding:9px 14px;border:1px solid var(--edge);border-radius:8px;font-weight:500;max-width:100%}
+#xl select,#xl option{background:var(--panel)}
+#xl input{accent-color:var(--ink)}
+#xl .primary,#xl [aria-pressed=true]{color:var(--bg);background:var(--ink)}
+#xl button:disabled{opacity:.48;cursor:default}
+#xl .strip{display:flex;gap:26px;flex-wrap:wrap;border-bottom:1px solid var(--edge);margin-bottom:18px}
+#xl .strip a{color:var(--secondary);padding:10px 0 12px;border-bottom:2px solid transparent}
+#xl .strip b{margin-right:9px}
+#xl .strip a[aria-current]{color:var(--ink);border-color:currentColor}
+#xl .deck,#xl .kit{display:grid;grid-template-columns:minmax(0,1fr) minmax(308px,28%);background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#xl .kit{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+#xl .kit>div,#xl aside{padding:22px;min-width:0}
+#xl aside{border-left:1px solid var(--line)}
+#xl .kit small{display:block;margin-top:28px}
+#xl .kit small:first-child{margin:0}
+#xl .kit a,#xl .reading a,#xl .result a{display:inline-block;text-decoration:underline;text-underline-offset:4px;padding-block:7px}
+#xl pre{background:var(--bg);padding:14px;overflow-wrap:anywhere;white-space:pre-wrap;border-radius:7px}
+#xl .screen{position:relative;background:#090a0c;color:#eef0f2;min-width:0;--ink:#f4f6fa;--secondary:#a9aeb6;--line:#25272b;--edge:#3e4146;--panel:#141519}
+#xl #visual{height:clamp(350px,32vw,520px);overflow:hidden;background-image:radial-gradient(#292c30 .8px,transparent .8px);background-size:18px 18px}
+#xl #perspective,#xl #diagram,#xl #perspective canvas,#xl #diagram svg{width:100%;height:100%;display:block}
+#xl #diagram{padding:32px 0 42px}
+#xl #diagram .cuff{fill:#77808a;fill-opacity:.09;stroke:#8897aa;stroke-opacity:.27}
+#xl .hud,#xl #metrics{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;pointer-events:none;z-index:1}
+#xl #metrics{bottom:0;font:13px var(--mono);gap:10px;background:#090a0ce0}
+#xl #metrics span{white-space:nowrap}
+#xl #metrics em{font-style:normal;color:#9fa5ae;margin-right:6px}
+#xl .display>.flex,#xl .transport{padding:6px 18px}
+#xl .display>.flex:last-child{padding-bottom:14px}
+#xl .transport{display:grid;grid-template-columns:auto 1fr auto;gap:15px;align-items:center}
+#xl .transport input{height:36px}
+#xl .camera button{border-color:transparent}
+#xl .camera{border-bottom:1px solid var(--line)}
+#xl #count{margin-left:auto;color:var(--secondary)}
+#xl .sliders{margin-block:12px}
+#xl .sliders label,#xl .field{display:block;padding:8px 0;font-size:13px}
+#xl .sliders output{float:right}
+#xl .sliders input{display:block;margin:8px 0;height:16px}
+#xl .field select,#xl .field input{display:block;width:100%;margin-top:6px}
+#xl #job{font:12px/1.45 var(--mono);margin-bottom:0}
+#xl #reverse{margin-bottom:10px}
+#xl #review,#xl #residuals{margin-top:24px}
+#xl #plot,#xl #pairGraph{background:var(--panel);border-radius:10px}
+#xl canvas{display:block;width:100%}
+#xl #plot canvas,#xl #pairGraph canvas{height:216px;cursor:crosshair}
+#xl #scatter,#xl #scope{padding:24px;align-self:stretch}
+#xl #scatter canvas,#xl #scope canvas{height:clamp(240px,28vw,420px)}
+#xl #scatter p,#xl #scope p{color:var(--secondary)}
+#xl #scope .flex{justify-content:space-between}
+#xl #guess{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:16px 0}
+#xl .result{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0;gap:12px;flex-wrap:wrap}
+#xl .reading{display:grid;grid-template-columns:1fr 1fr;gap:6%;padding:32px 0;margin:0;max-width:none}
+#xl .log,#xl details{padding:15px 0;border-top:1px solid var(--line)}
+#xl summary{cursor:pointer;font-weight:500}
+#xl #cue{padding:14px 16px;background:var(--over);margin-bottom:16px;border-radius:10px}
+#xl #cue p{color:var(--ink);margin-top:0}
+#xl #matrix{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin-top:14px;align-items:center}
+#xl .cell{padding:4px}
+#xl #trialPicker{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#xl #trialPicker button{justify-content:space-between;flex:1 1 155px}
+#xl .score{font:500 25px var(--mono);margin:8px 0}
+#xl #history button{margin-left:auto}
+body:has(#xl.focus) header,body:has(#xl.focus) footer,#xl.focus .topline,#xl.focus .reading{display:none}
+main.width:has(#xl.focus){width:96%;max-width:1800px}
+#xl.focus #visual{height:56vh}
+#xl.focus{padding-top:0}
+@media(max-width:900px){
+#xl .deck,#xl .kit,#xl .reading{grid-template-columns:100%;gap:0}
+#xl .reading{gap:20px}
+#xl aside{border:0;border-top:1px solid var(--line)}
+#xl .sliders{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+#xl .strip{gap:0 16px}
+#xl .strip b{display:none}
+}
+@media(max-width:600px){
+#xl{padding-top:16px}
+#xl .topline span{display:block;float:none}
+#xl h1{width:100%;margin-bottom:6px}
+#xl .heading{margin-bottom:8px}
+#xl .strip{font-size:13px}
+#xl .strip a{padding:9px 0}
+#xl #visual{height:clamp(240px,62vw,340px)}
+#xl #diagram svg{transform:scale(1.18)}
+#xl #metrics{font-size:11px;padding:10px 8px;gap:2px}
+#xl #metrics em{display:block;font-size:10px}
+#xl #scatter,#xl #scope,#xl aside,#xl .kit>div{padding:14px}
+#xl .hud{padding:10px}
+#xl button,#xl select{padding:8px;font-size:12px}
+#xl .display>.flex,#xl .transport{padding-inline:9px;gap:5px}
+#xl .sliders{gap:0 16px}
+#xl .sliders output{display:block;float:none}
+#xl #matrix{gap:2px;font-size:10px}
+#xl #matrix button{min-width:0;padding:1px;font-size:10px}
+#xl #trialPicker button{flex-basis:130px}
+}
+#xl .result{overflow-wrap:anywhere}
+#xl #scope canvas,#xl #scatter canvas{max-height:420px}
+#xl .screen .score{color:white}
+#xl #history .result{display:block}
+#xl #history button{margin:4px}
+#xl #phase{position:absolute;top:42px;left:20px;font:12px var(--mono);color:#a7b3bf;pointer-events:none}
+#xl #phase.contact{color:#ffc072}
+#xl #phase,#xl #metrics{pointer-events:none}
+#xl #perspective{touch-action:none}
+#xl #matrix .cell{font-variant-numeric:tabular-nums}
+#xl #job{min-height:34px}
+#xl .kit a{overflow-wrap:anywhere}
+@media(max-width:600px){#xl #phase{left:10px;top:31px;font-size:10px}#xl #metrics{padding:7px 9px}}
+
+/* Wall transport: compare first, select a row to inspect its replay. */
+#xl[data-page="1"] .deck{grid-template-columns:minmax(380px,41%) minmax(0,1fr);align-items:stretch}
+#xl[data-page="1"] .display{min-width:0}
+#xl[data-page="1"]:not(.focus) #visual{height:clamp(310px,24vw,408px)}
+#xl[data-page="1"] #metrics{flex-wrap:wrap;padding:10px 14px}
+#xl[data-page="1"] .transport{grid-template-columns:auto minmax(0,1fr) auto}
+#xl #matched{border-right:1px solid var(--line);padding:clamp(16px,2vw,30px);display:flex;flex-direction:column;min-width:0}
+#xl #matched small{display:block;width:auto;font-size:12px;letter-spacing:.055em}
+#xl #matched #wallEffect{color:var(--ink);font-size:15px;line-height:1.5;margin:6px 0 14px}
+#xl #deltaRow{display:flex;align-items:baseline;gap:9px;font:16px var(--mono);color:var(--secondary);margin-top:10px}
+#xl #wallDelta{font:500 clamp(32px,3.5vw,48px)/1.12 var(--mono);letter-spacing:-.06em;color:var(--ink)}
+#xl #armHead{border-bottom:1px solid var(--line)}
+#xl #armHead h2{font-size:17px}
+#xl #matched #trialPicker{display:grid;grid-template-columns:100%;gap:0;margin:0 0 4px;min-height:192px}
+#xl #matched #trialPicker button{font-size:14px;border:none;border-bottom:1px solid var(--line);border-radius:0;padding:8px;display:grid;grid-template-columns:6rem minmax(0,1fr) 4rem;gap:12px;text-align:left;min-height:48px;color:var(--secondary);width:100%}
+#xl #matched #trialPicker button[aria-pressed=true]{background:var(--over);color:var(--ink)}
+#xl #matched #trialPicker button span:last-child{font:14px var(--mono);text-align:right}
+#xl #matched .range{position:relative;display:block;height:9px;background:var(--line)}
+#xl #matched .range i,#xl #matched .range b{position:absolute;display:block;background:currentColor;height:100%}
+#xl #matched .range i{top:-3px;height:15px;width:1px}
+#xl #matched .range b{opacity:.74}
+#xl #matched [aria-pressed=true] .range b{opacity:1}
+#xl #wallStatus{font:13px/1.5 var(--mono);margin:12px 0}
+#xl #matched>.flex:last-child{margin-top:auto}
+#xl #matched[data-pending=true] #wallStatus{color:var(--ink)}
+#xl #matched[data-pending=true] #trialPicker{opacity:.65}
+#xl #wallSettings{grid-column:1/-1;border-left:none;border-top:1px solid var(--line);padding:18px 24px;scroll-margin-top:65px}
+#xl #wallSettings .sliders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 30px}
+#xl #wallSettings label,#xl #wallSettings button,#xl #matched button{font-size:14px}
+#xl #wallSettings input{margin:0;height:44px}
+#xl #wallSettings .flex{display:inline-flex;margin-left:8px}
+#xl #wallSettings #job{min-height:0;margin:4px 0 0}
+#xl #review>a{padding-block:10px}
+@media(max-width:1000px){
+ #xl[data-page="1"] .deck{grid-template-columns:100%}
+ #xl #matched{border-right:none;border-bottom:1px solid var(--line)}
+ #xl #wallSettings{grid-row:2}
+ #xl #wallSettings .sliders{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ #xl[data-page="1"] .strip a{display:flex;align-items:center;min-height:44px}
+ #xl[data-page="1"]:not(.focus) #visual{height:clamp(255px,65vw,330px)}
+ #xl #matched{padding:15px}
+ #xl #matched #trialPicker button{grid-template-columns:5.75rem minmax(0,1fr) 3.8rem;gap:6px;padding:8px 3px}
+ #xl #wallSettings{padding:14px}
+ #xl #wallSettings .flex{display:flex;margin-left:0}
+ #xl #wallSettings .sliders{gap:4px 14px}
+ #xl[data-page="1"] .hud{gap:10px}
+ #xl[data-page="1"] .hud small{width:auto;font-size:10px}
+ #xl[data-page="1"] #tcode{white-space:nowrap}
+ #xl[data-page="1"] #metrics{padding:8px 6px;gap:4px}
+ #xl[data-page="1"] #metrics span{font-size:11px}
+}

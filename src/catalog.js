@@ -80,7 +80,7 @@ export function catalog({root,icon,go,save,download,toast}){
  const transportUrl=()=>'/transport?'+new URLSearchParams(settings(v,{particle:r.id}))
  const launch=()=>r.scale==='Nano'?transportUrl():r.family?'/workbench?'+new URLSearchParams({family:r.family,...r.config(v)}):'/tools/Nano'
  const view=()=>`<div class="figure12"><div class="index12">${id(r)}<span>${r.scale} / ${r.size}</span></div>${img(r)}<div class="note12">${r.drive} · Concept illustration</div></div>`
- const header=`${crumb(item?'/robots/'+r.id:'/robots',item?r.name:'Robot library')}<div class="title12"><h1>${item?p.name:r.name}</h1><div class="actions12">${act('snapshot12',Bookmark,'Save trial')}<a class="button" id="auto18" href="/loop">Automated design</a><a id="build14" class="button" href="/builder">${I(Box)}Edit design</a><a class="primary" id="launch12" href="${launch()}">${I(Play)}${r.scale==='Nano'?'Simulate particles':'3D workbench'}</a></div></div>`
+ const header=`${crumb(item?'/robots/'+r.id:'/robots',item?r.name:'Robot library')}<div class="title12"><h1>${item?p.name:r.name}</h1><div class="actions12"><a class="button" id="exploreModel" href="/robots/explorer">Explore in 3D</a>${act('snapshot12',Bookmark,'Save trial')}<a class="button" id="effectsLink" href="/research/sensitivity">Sensitivity</a><a class="button" id="auto18" href="/loop">Automated design</a><a id="build14" class="button" href="/builder">${I(Box)}Edit design</a><a class="primary" id="launch12" href="${launch()}">${I(Play)}${r.scale==='Nano'?'Simulate particles':'3D workbench'}</a></div></div>`
  paint(header+`<div class="bench12"><div>
  ${!item?view():''}<div class="parts12">${r.parts.map((x,i)=>`<a href="${show(x)}" data-part="${i}" ${x.key===p.key?'aria-current="page"':''}><small>0${i+1}</small><div><strong>${x.name}</strong><span>${x.out}</span></div><output id="metric12${i}"></output>${I(ChevronRight)}</a>`).join('')}</div>
  <div class="panel12"><div class="line12"><h2>${p.out}</h2>${act('export12',Download,'CSV')}</div><p>${p.info}</p>
@@ -105,6 +105,8 @@ export function catalog({root,icon,go,save,download,toast}){
   const result=r.solve(v),rows=series()
   r.parts.forEach((x,i)=>{$('metric12'+i).textContent=n(result[i])+' '+x.unit;root.querySelector('[data-part="'+i+'"]').href=show(x)})
   $('launch12').href=launch()
+  $('exploreModel').href='/robots/explorer?'+new URLSearchParams(settings(v,{robot:r.id}))
+  $('effectsLink').href='/research/sensitivity?'+new URLSearchParams(settings(v,{robot:r.id,output:p.index}))
   $('auto18').href='/loop?'+new URLSearchParams(settings(v,{robot:r.id,output:p.index}))
   $('build14').href='/builder?'+new URLSearchParams(settings(v,{robot:r.id}))
   if(r.id==='janus')$('analogue12').href='/workbench?'+new URLSearchParams({family:r.family,...r.config(v)})

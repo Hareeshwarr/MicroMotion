@@ -1,0 +1,40 @@
+#attr{padding:17px 0 60px;--point:#95d5ff}
+[data-theme=light] #attr{--point:#005995}
+#attr h1{font-size:clamp(26px,3.2vw,40px);margin-top:10px}
+#attr p{margin:10px 0 18px;font-size:14px;max-width:76ch}
+#attr h2{font-size:21px;margin:14px auto 10px 0}
+#attr .aDeck{display:grid;grid-template-columns:minmax(0,1fr) 324px;border-radius:14px;border:1px solid var(--line);background:var(--panel);margin-bottom:16px}
+#attr section,#attr form{padding:24px;min-width:0}
+#attr form{border-left:1px solid var(--line)}
+#attr .aPair,#attr .aRead{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#attr .aRead{gap:36px;border-top:1px solid var(--line);padding-top:16px}
+#attr .aRow{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#attr a{font-size:14px}
+#attr a:hover{text-decoration:underline}
+#attr button,#attr select,#attr input[type=number]{font-size:13px;min-height:44px;height:auto;max-width:100%;min-width:44px;padding:8px 11px;border:1px solid var(--edge);border-radius:8px}
+#attr select,#attr option{background:var(--panel)}
+#attr input[type=number],#attr label select{width:100%;display:block;margin-top:5px}
+#attr label{display:block;margin:12px 0;font-size:13px}
+#attr label output{float:right}
+#attr output,#attr #aRecord,#attr #aDetails,#attr .aArm{font:12px/1.55 var(--mono)}
+#attr input[type=range]{height:27px;display:block;margin:3px 0}
+#attr input,#attr progress{accent-color:var(--ink)}
+#attr progress{width:100%;margin-top:12px;height:5px}
+#attr input[type=checkbox]{width:auto}
+#attr details{border-top:1px solid var(--line);padding:14px 0}
+#attr summary{cursor:pointer;font-size:14px}
+#attr button:disabled{opacity:.45;cursor:default}
+#attr #aPlot{height:134px;position:relative;margin:14px 18px 22px}
+#attr #aPlot span{position:absolute;font:11px var(--mono);color:var(--secondary);transform:translateX(-50%);top:114px}
+#attr #aPlot svg{display:block;width:100%;height:110px}
+#attr #aPlot .aDot{position:absolute;transform:translate(-50%,-50%);background:var(--point);width:9px;height:9px;min-width:0;min-height:0;padding:0;border:0;opacity:.75}
+#attr #aPlot .aDot[aria-pressed=true]{opacity:1;outline:2px solid var(--ink);outline-offset:3px;z-index:1}
+#attr #aPlot .aDot:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#attr #aReplay{margin-left:auto}
+#attr .aArm{display:grid;grid-template-columns:84px 1fr 85px;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+#attr .aArm span{position:relative;background:var(--line);height:6px}
+#attr .aArm b{position:absolute;height:100%;background:var(--ink)}
+#attr .aArm output{text-align:right}
+#attr #aStatus{margin-bottom:0}
+@media(max-width:900px){#attr .aDeck,#attr .aRead{grid-template-columns:100%;gap:0}#attr form{border:0;border-top:1px solid var(--line)}}
+@media(max-width:540px){#attr section,#attr form{padding:14px}#attr .aArm{grid-template-columns:76px 1fr 72px;gap:6px}#attr .aArm output{font-size:11px}#attr #aReplay{margin:0}#attr small{width:auto}}

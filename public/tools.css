@@ -90,3 +90,65 @@ html:root[data-theme] body :is(.stage,.cell) :is(b,.sub,small,label){color:#fff}
  html:root[data-theme] body .wb-tabs button[role=tab]{border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--g3);font-size:13px;padding:8px 2px}
  html:root[data-theme] body .wb-tabs button[role=tab]:is([aria-selected=true],:hover){border-bottom-color:var(--g1);background:none;color:var(--g1)}
 }
+
+/* Experiment planner */
+body.designPlan main{max-width:1320px;margin:auto;padding:clamp(16px,3vw,40px) clamp(12px,3vw,38px) 48px;overflow-wrap:anywhere}
+.designPlan :is(h2,input,select,textarea,summary){scroll-margin-block:20px}
+.designPlan .line,.designPlan .planHeading,.designPlan .actions,.designPlan .tools{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.designPlan .actions,.designPlan .tools{justify-content:flex-start}
+.designPlan .planHeading>div:first-child{flex:1 1 390px;min-width:0}
+html[data-theme] body.designPlan #topicTitle{font-size:clamp(20px,2vw,27px);line-height:1.26;letter-spacing:-.03em;margin:6px 0 10px;text-wrap:balance}
+.designPlan #phase,.designPlan #stamp,.designPlan #scope,html[data-theme] body.designPlan .detail{color:var(--g3);font-size:14px}
+.designPlan #stamp{margin:10px 0 20px}
+.designPlan #totals{font-size:16px;color:var(--g2);font-variant-numeric:tabular-nums}
+.designPlan #totals strong{white-space:nowrap}
+.designPlan .planGrid{display:grid;grid-template-columns:minmax(320px,32%) minmax(0,1fr);align-items:stretch;gap:16px;margin-bottom:16px}
+.designPlan .lower{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.designPlan .panel{border:1px solid var(--border);padding:clamp(14px,1.5vw,22px);min-width:0}
+.designPlan .line{min-height:44px}
+html:root[data-theme] body.designPlan :is(button,select,input:not([type=checkbox]),textarea){min-height:44px;font-size:14px}
+.designPlan button{font-weight:520}
+.designPlan label,.designPlan .detail,.designPlan #scope{display:block;margin:12px 0 0;font-size:14px}
+.designPlan label :is(select,textarea){display:block;width:100%;margin-top:6px}
+.designPlan #factors label:has(select){display:grid;grid-template-columns:minmax(0,1fr) minmax(126px,48%);align-items:center;gap:8px}
+.designPlan #factors select{margin:0;padding-left:10px}
+.designPlan label.switch{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;border-block:1px solid var(--border);padding:8px 0}
+.designPlan #off{width:18px;height:18px;flex-shrink:0;margin:0;accent-color:var(--g1)}
+.designPlan .seedRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+html[data-theme] body.designPlan #seedAlert{color:var(--danger-text)}
+.designPlan #matrix{display:grid;gap:6px;margin:16px 0}
+.designPlan #matrix span{display:flex;align-items:center;justify-content:center;color:var(--g2);font:14px var(--font-mono)}
+html:root[data-theme] body.designPlan #matrix button{font:500 16px var(--font-mono);padding:4px;min-height:48px;color:var(--g1);background:var(--raised);border:1px solid var(--edge)}
+html:root[data-theme] body.designPlan #matrix button.ref{border-style:dashed;background:var(--surface);color:var(--g2)}
+html:root[data-theme] body.designPlan #matrix button:hover{border-color:var(--g1);background:var(--hover)}
+html:root[data-theme] body.designPlan #matrix button.active{background:var(--g1);color:var(--cta);border-color:var(--g1)}
+.designPlan #explain{font-size:14px;line-height:1.5;margin-bottom:12px}
+.designPlan #schedule{max-height:350px;overflow:auto;margin-top:12px;scrollbar-width:thin}
+.designPlan table{width:100%;border-collapse:separate;border-spacing:0;white-space:nowrap;text-align:left;font:14px var(--font-mono)}
+.designPlan :is(th,td){padding:10px 7px;border-bottom:1px solid var(--border)}
+html:root[data-theme] body.designPlan th{position:sticky;top:0;background:var(--surface);font-weight:540;font-size:13px;letter-spacing:0;text-transform:none}
+.designPlan :is(thead,tbody) :is(th,td):first-child{padding-left:0}
+.designPlan :is(thead,tbody) :is(th,td):last-child{padding-right:0}
+.designPlan #limits{margin:22px 0}
+.designPlan details{border-top:1px solid var(--border);padding:10px 0}
+.designPlan details :is(p,h2,li){margin:10px 0;max-width:88ch}
+.designPlan details :is(summary,a){min-height:44px;line-height:1.5;padding:10px 0}
+.designPlan .tools{gap:4px 20px}
+@media(max-width:860px){
+ .designPlan .planGrid{grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:12px}
+ .designPlan .actions{flex:1 1 100%}
+ .designPlan .actions button{flex:1}
+ .designPlan .planHeading{gap:14px}
+ html:root[data-theme] body.designPlan :is(input:not([type=checkbox]),select,textarea){font-size:16px}
+ .designPlan #factors label:has(select){grid-template-columns:minmax(0,1fr) minmax(137px,50%)}
+ .designPlan #matrix{gap:4px}
+}
+@media(max-width:420px){
+ .designPlan #matrix span{font-size:13px}
+ .designPlan #totals{font-size:14px}
+ .designPlan .actions{gap:6px}
+ .designPlan .actions button{padding-inline:8px;flex:1 1 auto}
+ .designPlan :is(th,td){padding:9px 4px}
+ .designPlan table{font-size:13px}
+ .designPlan .line{gap:6px}
+}

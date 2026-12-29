@@ -43,7 +43,7 @@ export function trackPage({root,tracks,download,save}){
  <section class="panel12"><h2>Arena inputs</h2><div id="settings16"></div>
  <p>The arena uses drift magnitude as propulsion and scatter as isotropic diffusion. It resets background flow, heading noise and cohesion to zero. Steering changes the direction.</p><div class="tools15"><a class="button primary" id="arena16">Test in arena</a><a id="batch16">Run batch</a></div></section>
  <details class="model12"><summary>Method and limits</summary><p>The first 70% of non-overlapping displacements estimate mean drift. The sum of the two sample variances divided by four times the interval gives effective diffusivity. Measurement noise, turns and confinement can all contribute.</p><p>Test errors use one step from each measured origin. The dashed curve instead shows cumulative extrapolation from the split. The scatter circle assumes independent increments. A lag-one residual correlation above 0.3 in magnitude or a twofold discrepancy in scatter triggers a heuristic warning. Changing lag after seeing results makes this an exploratory test.</p></details>
- <div class="refs12"><a href="/datasets">Published trajectories</a><a id="match16">Match drift speed</a><a href="/track-benchmark">Forecast benchmark</a><a id="forecast16">Compare learned forecasts</a></div></div></div></div>`
+ <div class="refs12"><a id="msdLink" href="/research/trajectories">Analyse displacement</a><a href="/datasets">Published trajectories</a><a id="match16">Match drift speed</a><a href="/track-benchmark">Forecast benchmark</a><a id="forecast16">Compare learned forecasts</a></div></div></div></div>`
  function show(){
   const p=custom||tracks[index].samples,lags=allowedLags(p)
   if(!lags.includes(lag))lag=lags.at(-1)
@@ -66,6 +66,7 @@ export function trackPage({root,tracks,download,save}){
   $('arena16').href=link('arena',cfg,extra);$('batch16').href=link('campaigns',cfg)
   $('match16').hidden=a.speed<1e-10||a.speed>1e9
   $('match16').href='/match?'+new URLSearchParams({target:+a.speed.toPrecision(7),band:Math.max(1e-10,+(.1*a.speed).toPrecision(5)),...(custom?{}:{track:index,lag})})
+  $('msdLink').hidden=!!custom;$('msdLink').href='/research/trajectories?track='+index
   $('forecast16').hidden=!!custom;$('forecast16').href='/forecast?track='+index+'&steps='+([1,5,10,25].includes(lag)?lag:5)
   $('raw16').onclick=()=>download('fit-by-interval.csv',table(rows).map(r=>r.join(',')).join('\n'),'text/csv')
   $('save16').disabled=!!custom;$('save16').title=custom?'Export your local results as CSV. Raw data stays in this tab.':'Save and reopen this published track'

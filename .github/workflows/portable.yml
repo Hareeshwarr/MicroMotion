@@ -1,0 +1,29 @@
+name: Verify portable lab
+on:
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci && npm ci --prefix qa/optics && npm ci --prefix hosting/client
+      - run: npm run test:preview
+      - run: bash hosting/smoke-container.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: micromotion-hosting
+          path: |
+            dist/preview
+            !dist/preview/web/**
+            dist/cloud-run
+            outputs/review
+          retention-days: 7

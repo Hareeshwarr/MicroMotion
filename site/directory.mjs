@@ -26,6 +26,23 @@ export const labs=[
  ['tools/Swarm','Swarm control','Explore delay and control gain.'],
  ['tools/Nano','Nanoscale transport','Examine thermal spread over time.']]],
  ['testing','Bench testing','Plan trials and capture signals.',[
+ ['optics','Optical study','Investigate a missing target, a possible stop and a loose reference.'],
+ ['optics/signals','Second measurement','Test the same flat camera trace against four probe scenarios.'],
+ ['optics/pair','Align two recordings','Match camera and probe timestamps using shared timing pulses.'],
+ ['optics/sampling','Sampling blind spots','Find movements a camera can miss between exposures.'],
+ ['optics/audit','Review quiet intervals','Check each possible pause against the synchronised probe.'],
+ ['optics/evidence','Paired measurement report','Recompute a saved pair and export a printable review.'],
+ ['optics/video','Optical tracking','Track a marker in video and inspect missed frames.'],
+ ['optics/drift','Camera motion','Correct camera drift using fixed reference markers.'],
+ ['optics/scale','Scale calibration','Convert video pixels to millimetres using a known pitch.'],
+ ['optics/uncertainty','Measurement uncertainty','Estimate the effects of marker and calibration errors on displacement.'],
+ ['optics/sync','Twin synchronisation','Fit a time offset between calibrated measurements and a model.'],
+ ['optics/events','Event timeline','Inspect pauses, missing frames and failed reference checks.'],
+ ['optics/stress','Reference stress test','Compare marker placement and detection thresholds on fresh scenes.'],
+ ['optics/review','Project review','Discuss time-stamped traces and resolve open questions.'],
+ ['bench/capture','Camera timing','Check aliasing and exposure before freezing a capture plan.'],
+ ['bench/signal','Signal audit','Fit a trace, detect dropped frames and check against a frozen plan.'],
+ ['bench/repeats','Repeatability review','Recompute saved recordings and check repeatability against a frozen plan.'],
  ['validation','Validation lab','Check capsule designs, calibrate signals and run matched trials.'],
  ['bench-study','Bench comparison','Test two batch designs in randomised pairs and import measurements.'],
  ['tools/Tracker','Video tracker','Calibrate a marker and measure travel from video.'],
@@ -40,6 +57,8 @@ export const labs=[
  ['acceptance','Bench verification','Check trial data against acceptance limits.'],
  ['validate','Calibration','Fit model parameters to measurements.']]],
  ['analysis','Analysis','Compare results and quantify error.',[
+ ['research/sensitivity','Global sensitivity','Estimate input effects across the robot library.'],
+ ['research/trajectories','Trajectory analysis','Compare measured tracks at matched time lags.'],
  ['tools/Bench','Data bench','Inspect repeated trials for outliers and flat spans.'],
  ['resilience','Fault testing','Compare fault detectors on unseen trials.'],
  ['identify','System identification','Estimate dynamics from response data.'],
@@ -52,6 +71,17 @@ export const labs=[
  ['physics','Solver comparison','Check agreement between physics solvers.']]]
 ]
 export const research=[
+ ['Global research',[
+ ['research/world','Global observatory','Explore research groups and track publication trends.'],
+ ['research/graph','Research graph','Follow shared methods, explore datasets and inspect the evidence for each connection.'],
+ ['research/experiment','Paper to experiment','Check a reported value, reanalyse a dataset or test a camera sampling rate.'],
+ ]],
+ ['Methods and data',[
+ ['research/plan','Research plan','Review the current methods, evidence and proposed checks.'],
+ ['research/sources','Source library','Find research software, papers and data with related experiments.'],
+ ['research/sensitivity','Global sensitivity','Rank the inputs that affect each model response.'],
+ ['research/trajectories','Trajectory analysis','Measure displacement at matched lags across sampling rates.']]],
+ ['Capsule robotics',[['research/exeter','Exeter studies','Explore a capsule mechanism and its contact events.'],['research/exeter/transit','Wall transport','Separate propulsion from imposed wall motion.'],['research/exeter/attribution','Wall attribution','Compare the effect of wall motion across uncertain conditions.'],['research/exeter/diagnosis','Fault lab','Identify a hidden measurement fault.'],['research/exeter/sensing','Sensing','Test a regression model under different contact conditions.'],['research/exeter/bench','Engineering kit','Compare OpenCV measurements with MuJoCo.'],['research/exeter/analysis','Advanced capsule analysis','Optimisation, capture and live literature.'],['research/capsule','Capsule progression study','Inspect the drive pulse and compare five trials with published Exeter results.']]],
  ['Reproduction & benchmarks',[
  ['compute?study=capsule','Capsule batch study','Recheck the design selected from 65,536 simulated assemblies.'],
  ['replication','Three-sphere swimmer','Revisit the displacement reported by Najafi and Golestanian.'],

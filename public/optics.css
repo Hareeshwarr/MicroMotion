@@ -1,0 +1,60 @@
+.op .op-path{display:flex;gap:6px 24px;flex-wrap:wrap;border-block:1px solid var(--line);margin-bottom:22px}
+.op-path a{font-size:14px;display:flex;align-items:center;gap:9px;min-height:46px;color:var(--secondary)}
+.op-path a[aria-current]{color:var(--ink);font-weight:600}
+.op-path span{font:12px var(--mono);color:var(--secondary)}
+.op .aq-group{margin-top:18px}
+.op-screen{border:1px solid var(--edge);border-radius:9px;overflow:hidden;background:#070809;position:relative}
+.op-screen canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
+.op-scrub{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin-top:12px}
+.op input[type=range]{accent-color:var(--ink);cursor:pointer;padding:0}
+.op .aq-stage{min-height:120px}
+.op .aq-stage:empty{display:none}
+.op #opStatus{font-size:14px;min-height:24px}
+.op label input,.op label select,.op label textarea{margin-top:6px}
+.op .aq-line,.op .op-small{font-size:14px}
+.op .op-summary{font:14px/1.7 var(--mono);margin-block:16px}
+.op .op-text{font-size:14px}
+.op .op-path a:hover{color:var(--ink)}
+@media(max-width:600px){.op .op-path{gap:0 14px}.op-path a{font-size:13px}.op-path span{display:none}}
+.op #ouBudget progress{width:33%;accent-color:var(--signal);margin:0 8px;height:7px}.op #ouBudget span:first-child{flex:1}
+#orForm{margin:22px 0}
+#orNotes article{border-top:1px solid var(--line);padding:10px 0}
+#orNotes .op-jump{text-align:left;width:100%;display:block;padding:10px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+#orNotes .op-jump small{display:block;letter-spacing:.025em;margin-bottom:6px}
+#orNotes .op-done{opacity:.7}
+#orDetails{margin-top:14px}
+#orOrigin,#orPosition,#orTitle{overflow-wrap:anywhere}
+#orControls .aq-actions{align-items:stretch}
+#orControls .aq-actions button{flex:auto}
+#orMsg{font-size:14px;color:var(--ink)}
+.ox-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;align-items:center;text-align:center;margin-top:8px}
+.ox-grid span,.op .ox-grid button{font:14px var(--mono);font-variant-numeric:tabular-nums}
+.ox-grid span{color:var(--secondary);padding:4px 0}
+.op .ox-grid button{background:color-mix(in srgb,var(--signal) var(--level),var(--bg));height:50px;position:relative;min-width:0;padding:0;border-radius:4px}
+.op .ox-grid button:is(:hover,[aria-pressed=true]){box-shadow:inset 0 0 0 2px var(--ink)}
+.ox-best:after{content:"◇";position:absolute;top:1px;right:4px;font-size:12px}
+#oxForm{margin-bottom:16px}
+#oxBest,#oxExport{margin-bottom:12px}
+@media(max-width:530px){.ox-grid{gap:2px;margin-inline:-11px}.ox-grid span,.op .ox-grid button{font-size:11px;letter-spacing:-.055em}.ox-best:after{right:2px}}
+#oeBar{height:25px;border-radius:4px;position:relative;background:var(--over);overflow:hidden}
+#oeBar i{position:absolute;top:0;height:100%;min-width:2px}
+#oeBar .oe-pause{background:var(--signal)}
+#oeBar .oe-lost{background:#e6a14f}
+#oeList{margin-block:14px;max-height:440px;overflow:auto}
+#oeList button{width:100%;border:0;border-top:var(--rule);border-radius:0;justify-content:space-between;text-align:left;padding:12px 8px}
+#oeList button[aria-pressed=true]{background:var(--over)}
+#oeList button span+span{font:12px var(--mono);color:var(--secondary);text-align:right}
+#ocList{margin:12px 0 24px}
+#ocList button,#ocOptions button{display:flex;width:100%;text-align:left;justify-content:start;padding:12px;line-height:1.45}
+#ocList button{border:0;border-top:var(--rule);border-radius:0;gap:16px}
+#ocList span:first-child,#ocPosition{font:13px var(--mono);color:var(--secondary)}
+#ocList span:last-child{margin-left:auto;font-size:18px}
+#opCase button[aria-pressed=true]{background:var(--over);color:var(--ink)}
+#ocOptions button{margin:10px 0}
+#ocOptions button[aria-pressed=true]{border-color:var(--ink)}
+#opCase .op-screen canvas{cursor:default}
+#opCase .aq-stage{margin-top:16px}
+#opCase .aq-layout{margin-bottom:26px}
+#opCase .op-scrub{margin-bottom:14px}
+#ocAnswer{min-height:6em}
+#ocQuestion{font-size:21px;line-height:1.3}

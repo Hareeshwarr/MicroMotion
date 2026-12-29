@@ -12,6 +12,7 @@
   var OFFLINE_FEED_PATH = "/offline/feed-offline.json";
   const pages=PAGE_PATHS;
   const files=PUBLIC_FILES,PRECACHE_URLS=files;
+  const integrity=PUBLIC_INTEGRITY;
   var FEED_HOSTS = ["www.ebi.ac.uk", "ebi.ac.uk", "europepmc.org", "www.europepmc.org"];
   var VERSIONED_EXT = /\.(mjs|js|css|wasm|onnx)$/i;
   var HASHED_NAME = /[.-][0-9a-f]{8,}\.(mjs|js|css|wasm|onnx)$/i;
@@ -56,7 +57,7 @@
     var method = (request.method || "GET").toUpperCase();
     if (method !== "GET") return "passthrough";
     if (url.origin !== origin || url.pathname==='/sw.js') return 'passthrough';
-    if (isShellAsset(url))return 'cache-first';
+    if (url.pathname==='/favicon.ico'||isShellAsset(url))return 'cache-first';
     if(request.mode==='navigate'&&!url.pathname.includes('.')&&!/^\/(api\/|signin-with-chatgpt|signout-with-chatgpt)/.test(url.pathname))return 'navigate';
     return 'passthrough';
   }
@@ -107,8 +108,19 @@
 
   sw.addEventListener('install',e=>e.waitUntil((async()=>{
     const cache=await caches.open(SHELL_CACHE)
-    for(let i=0;i<files.length;i+=5)await cache.addAll(files.slice(i,i+5).map(url=>new Request(url,{cache:'reload',credentials:'omit'})))
-    await sw.skipWaiting()
+    try {
+      // Only publish a generation if every asset matches the same build.
+      for(let i=0;i<files.length;i+=5){
+        const batch=files.slice(i,i+5).map(url=>new Request(url,{
+          cache:'reload',credentials:'omit',integrity:integrity[url]
+        }))
+        await cache.addAll(batch)
+      }
+      await sw.skipWaiting()
+    } catch (error) {
+      await caches.delete(SHELL_CACHE)
+      throw error
+    }
   })()))
   sw.addEventListener('activate',e=>e.waitUntil((async()=>{
     await Promise.all(staleCacheNames(await caches.keys()).map(k=>caches.delete(k)))
@@ -118,7 +130,7 @@
   sw.addEventListener('fetch',e=>{
     const mode=routeStrategy(e.request,sw.location.origin)
     if(mode==='passthrough')return
-    const url=new URL(e.request.url),key=mode==='navigate'?(pages[url.pathname.replace(/\/+$/,'')||'/']||'/studio.html'):url.pathname
+    const url=new URL(e.request.url),key=url.pathname==='/favicon.ico'?'/brand.svg':mode==='navigate'?(pages[url.pathname.replace(/\/+$/,'')||'/']||'/studio.html'):url.pathname
     e.respondWith(caches.open(SHELL_CACHE).then(async c=>(await c.match(key))||fetch(e.request)))
   })
 })(typeof self!=='undefined'?self:globalThis);

@@ -16,13 +16,16 @@ for(const [name] of list){
  assert(assets.includes(route))
  const doc=await text(route)
  const js=[...doc.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)]
+ assert.equal(js.length,2,name)
+ assert(doc.includes('src="/bridge.js" data-instrument="'+name+'"'),name)
  for(const [,attrs,code] of js){
   const src=attrs.match(/src="([^"]+)"/)?.[1]
-  if(src)await text(src)
-  else if(!attrs.includes('application/json')&&!attrs.includes('type="module"'))new Script(code,{filename:name})
+  assert(!code&&assets.includes(src),name)
+  const body=await text(src)
+  if(!attrs.includes('type="module"'))new Script(body,{filename:src})
+  if(src==='/instruments/'+name+'.js')assert(body.includes('window.restore')&&body.includes('window.snapshot'),name)
  }
  assert(!/interview preparation|generated for interview/i.test(doc))
- if(!['Lab3D','Workbench'].includes(name))assert(doc.includes('window.restore')&&doc.includes('window.snapshot'),name)
 }
 assert.equal((await fetchPage('/tools/')).status,308)
 assert.equal((await fetchPage('/favicon.ico')).status,200)
@@ -64,7 +67,8 @@ const paths=['/','/simulator','/sweep','/design','/datasets','/compare','/motion
 for(const path of paths){
  const res=await fetchPage(path),html=await res.text()
  assert(res.headers.has('Content-Security-Policy-Report-Only'))
- assert(!res.headers.has('Content-Security-Policy'))
+ assert.match(res.headers.get('Content-Security-Policy'),/script-src 'self'/)
+ assert.match(res.headers.get('Content-Security-Policy'),/script-src-attr 'none'/)
  assert(html.includes('name="description"')&&html.includes('property="og:title"')&&html.includes('hareeshwarr.chatgpt.site'+path+'"'),path)
 }
 console.log('Verified route metadata, PWA privacy, all 8 overlay tracks, pressure limits, 31 failure rows, command warnings and 9 regression scenarios.')

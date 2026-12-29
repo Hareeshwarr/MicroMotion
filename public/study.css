@@ -1,0 +1,62 @@
+#recordPage{margin-top:22px}
+#recordPage .intro{margin:8px 0 10px;gap:12px}
+#recordPage h1{font-size:clamp(30px,3vw,40px)}
+#recordPage h2{font-size:21px}
+#recordPage p,#recordPage label,#recordPage summary{margin:14px 0;font-size:15px;overflow-wrap:anywhere}
+#recordPage label{display:block;color:var(--secondary)}
+#recordPage :is(button,a){font-size:14px;text-align:center;min-height:44px}
+#recordPage button{padding:0 14px}
+.sr-actions,.sr-top{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.sr-top{justify-content:space-between}
+.sr-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:5%;margin-top:24px}
+.sr-grid>div{min-width:0}
+.sr-grid section{border-top:1px solid var(--edge);padding:22px 0}
+.sr-grid :is(select,textarea){color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:8px;font:inherit;width:100%;padding:10px 14px;resize:vertical;min-width:0}
+.sr-grid select{margin-top:16px}
+#recordPage summary{cursor:pointer;min-height:44px;display:list-item;padding:12px 0}
+#recordPage ol{padding-left:26px;max-height:300px;overflow:auto}
+#recordPage li{font:14px/1.9 var(--mono)}
+#planInfo,.sr-grid dl>div,.sr-links a{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:12px 0;font-variant-numeric:tabular-nums}
+#planInfo{flex-wrap:wrap}
+.sr-grid dd{font:15px var(--mono);margin:0}
+.sr-links a:hover{text-decoration:underline;text-underline-offset:4px}
+.sr-links a:after{content:'›';color:var(--soft)}
+#recordPage .sr-muted{font-size:14px}
+@media(max-width:820px){.sr-grid{display:block}#recordPage .intro{flex-wrap:wrap}#recordPage .sr-top{align-items:start}}
+.sr-readout,#effectPlot>div{display:flex;align-items:center;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
+.sr-readout{border-block:1px solid var(--line);padding:14px 0;flex-wrap:wrap}
+.sr-readout strong{font:500 19px var(--mono)}
+#effectPlot>div{font:13px var(--mono);min-height:32px}
+#effectPlot>div span:nth-child(2){flex:1;position:relative;height:32px}
+#effectPlot>div span:nth-child(2)::after{content:"";position:absolute;left:50%;height:100%;border-left:1px solid var(--secondary)}
+#effectPlot i{position:absolute;height:9px;top:12px;background:var(--ink)}
+#effectPlot span:last-child{width:44%;text-align:right;overflow-wrap:anywhere}
+#runAnalysis ol{overflow-wrap:anywhere}
+@media(max-width:520px){#effectPlot>div{font-size:12px}#recordPage .sr-grid :is(select,textarea){font-size:16px}}
+#recordPage [hidden]{display:none}
+#tryStudy{margin-block:12px}
+#exampleAction{margin-bottom:16px}
+#recordPage :is(#sheetStatus,#spread){font-size:14px}
+#blockMath{font-variant-numeric:tabular-nums}
+#blockMath>div{padding:12px 0;border-top:1px solid var(--line)}
+#recordPage #blockMath p{margin:4px 0 0;font:14px/1.55 var(--mono)}
+#recordPage.practice .sr-grid{grid-template-columns:1.25fr 1fr}
+#recordPage.practice #sheetStatus{margin:8px 0 16px}
+#recordPage.practice #effectChange{color:var(--ink);line-height:1.55}
+#recordPage.practice #effectPlot>div{min-height:44px}
+#recordPage.practice #effectPlot span:nth-child(2){height:44px}
+#recordPage.practice #effectPlot i{height:14px;top:15px}
+#recordPage.practice #effectPlot span:last-child{width:26%}
+#recordPage.practice #exampleAction{margin-bottom:20px}
+#recordPage.practice #flagExample{min-width:180px}
+#recordPage.practice #effect{font-size:24px}
+#recordPage.practice .sr-readout{min-height:64px}
+@media(max-width:740px){
+ #recordPage.practice{margin-top:12px}
+ #recordPage.practice .intro{margin:2px 0}
+ #recordPage.practice .sr-grid{margin-top:14px}
+ #recordPage.practice #studyStatus{margin:10px 0}
+ #recordPage.practice .sr-grid section{padding:16px 0}
+ #recordPage.practice #flagExample{width:100%}
+ #recordPage.practice h2{font-size:19px}
+}

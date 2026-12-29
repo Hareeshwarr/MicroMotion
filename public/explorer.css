@@ -1,0 +1,81 @@
+#rx{margin:24px 0 56px;--rx-button:var(--ink);font-size:16px;min-width:0}
+#rx :is(button,a,summary){min-height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;cursor:pointer}
+#rx .rx-back{color:var(--secondary);min-height:36px}
+#rx h1{font-size:clamp(28px,2.6vw,40px);letter-spacing:-.045em}
+#rx h2{font-size:19px}
+#rx button{border:1px solid var(--edge);padding:0 13px;min-width:44px}
+#rx button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#rx button:disabled{cursor:default;opacity:.6}
+#rx a:not(.btn):hover{text-decoration:underline}
+#rx .rx-head,#rx .rx-line,#rx .rx-choose,#rx .rx-tools,#rx .rx-hud{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#rx .rx-head{align-items:end;margin-bottom:22px}
+#rx .rx-choose select{border:1px solid var(--edge);padding-left:12px;min-width:0;max-width:100%;flex:1}
+#rx .rx-grid,#rx .rx-adjust{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,30%);min-width:0}
+#rx .rx-grid{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--panel)}
+#rx .rx-main{display:grid;grid-template-rows:1fr auto;min-width:0}
+#rx .rx-field{position:relative;background-color:var(--bg);background-image:radial-gradient(circle,var(--grid) .85px,transparent 1px);background-size:18px 18px;background-position:center;min-height:clamp(402px,34vw,546px);overflow:hidden;isolation:isolate}
+#rxField :is(canvas,img,svg){position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#rxField img{padding:10%}
+#rxField canvas{cursor:grab;touch-action:none}
+#rxField canvas:focus-visible{outline-offset:-3px}
+#rxField canvas:active{cursor:grabbing}
+#rxField :is(svg,span,div){pointer-events:none}
+#rxField svg{opacity:.9;filter:drop-shadow(0 1px 2px var(--bg))}
+#rxField span{font:13px/1.45 var(--mono);color:var(--secondary)}
+#rx .rx-hud{position:absolute;inset:18px 20px auto;align-items:start}
+#rxRender{text-align:right}
+#rxField #rxCall{position:absolute;top:55px;left:20px;color:var(--ink);padding:2px 0;background:var(--bg)}
+#rxScale{position:absolute;bottom:16px;right:20px;text-align:center}
+#rxScale:after{content:"";display:block;border:solid currentColor;border-width:0 1px 1px;height:5px}
+#rxField #rxHelp{position:absolute;bottom:19px;left:20px;max-width:62%;font-family:Inter,sans-serif}
+#rx .rx-tools{border-top:1px solid var(--line);padding:12px 16px}
+#rx .rx-tools input{flex:1;width:auto;max-width:290px}
+#rx input[type=range]{accent-color:var(--ink);height:44px;margin:0;cursor:pointer;min-width:0}
+#rx aside{border-left:1px solid var(--line);padding:18px 22px}
+#rx .rx-line{margin-bottom:12px}
+#rxList{border-block:1px solid var(--edge)}
+#rxList button{display:flex;width:100%;justify-content:space-between;border:0;border-radius:0;padding:0 10px;min-height:48px;height:auto;font-size:15px;text-align:left;color:var(--secondary)}
+#rxList button+button{border-top:1px solid var(--line)}
+#rxList button[aria-pressed=true]{background:var(--over);color:var(--ink)}
+#rxList button[aria-pressed=true]:after{content:'✓';font-size:17px}
+#rxInspect{padding-top:18px}
+#rxInspect p,#rx .rx-output p{font-size:15px;line-height:1.56}
+#rxInspect a,#rx .rx-output a{text-decoration:underline;text-underline-offset:4px}
+#rx .rx-adjust{margin-top:36px;grid-template-columns:1.12fr 1fr;gap:5%}
+#rxInputs label{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr minmax(96px,.8fr);gap:16px;align-items:center;border-top:1px solid var(--line);padding:6px 0;font-size:15px}
+#rx output{font:15px var(--mono);font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+#rx .rx-output h2{margin:10px 0 21px}
+#rxReadings>div{display:flex;justify-content:space-between;padding:14px 0;gap:14px;border-top:1px solid var(--line);align-items:baseline}
+#rxReadings output{font-size:18px}
+#rxTransfer{margin-top:6px}
+#rx details{margin-top:12px;border-block:1px solid var(--line)}
+#rx details p{margin:0 0 12px}
+#rx summary:after{content:'+';margin-left:12px}
+#rx details[open] summary:after{content:'−'}
+@media(max-width:1010px){
+ #rx .rx-grid{grid-template-columns:1fr}
+ #rx aside{border:0;border-top:1px solid var(--line);padding:16px}
+ #rxList{display:flex;flex-wrap:wrap;border:none;gap:6px}
+ #rxList button,#rxList button+button{width:auto;border-radius:7px;min-height:44px;border:1px solid var(--edge)}
+ #rxList button[aria-pressed=true]{color:var(--bg);background:var(--ink)}
+ #rxList button[aria-pressed=true]:after{display:none}
+ #rx .rx-adjust{grid-template-columns:1fr;gap:14px}
+}
+@media(max-width:700px){
+ #rx{margin-top:8px}#rx .rx-head{align-items:stretch;flex-direction:column;margin-bottom:12px}
+ #rx .rx-choose{min-width:0}#rx .rx-choose select{width:0;font-size:14px}
+ #rx .rx-field{min-height:clamp(300px,78vw,395px)}
+ #rx .rx-tools{display:grid;grid-template-columns:auto 1fr 44px 44px;gap:7px;padding:9px}
+ #rx .rx-tools input{width:100%;max-width:none;grid-column:2/-1}
+ #rx .rx-tools button{padding-inline:7px}
+ #rx .rx-hud{inset:12px 12px auto}
+ #rxField span{font-size:12px}
+ #rxField #rxCall{left:12px;top:46px}
+ #rxField #rxHelp{left:12px;bottom:10px;font-size:12px;max-width:54%}
+ #rxScale{right:12px;bottom:12px}
+ #rxInputs label{gap:0;grid-template-columns:1fr auto}
+ #rxInputs input{grid-row:2;grid-column:1/-1}
+ #rxInputs output{grid-column:2}
+ #rxReadings output{font-size:16px}
+ #rx .rx-output{min-width:0}
+}

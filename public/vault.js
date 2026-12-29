@@ -350,6 +350,31 @@ function createVault(db, options) {
     }));
   }
 
+  // Editing descriptive text must never turn a derived trial into a new root
+  // or discard the original acquisition time and channel metadata.
+  async function editTrial(original, { title, notes }) {
+    if (typeof title !== "string" || !title.trim() || title.length > 200 ||
+        typeof notes !== "string" || notes.length > 20000)
+      throw new VaultError("bad-input", "Check the title and notes length.");
+    const { integrity, series, ...previous } = original;
+    const fingerprint = async data => "sha256:" + (await sha256Hex(canonicalize(JSON.parse(JSON.stringify(data)))));
+    if (!integrity || await fingerprint(previous) !== integrity.bundleHash)
+      throw new VaultError("integrity", "Trial changed. Reload before editing.");
+    const updated = { ...previous, title: title.trim(), notes };
+    const next = { ...updated, integrity: { ...integrity, bundleHash: await fingerprint(updated) } };
+    if (JSON.stringify(next).length > MAX_BUNDLE_BYTES)
+      throw new VaultError("too-large", "Bundle metadata exceeds 1 MB");
+    // Do the async digest work before starting the transaction, then compare
+    // and apply inside one write transaction to prevent a stale overwrite.
+    const tx = db.transaction("trials", "readwrite");
+    const store = tx.objectStore("trials");
+    const latest = await req(store.get(original.trialId));
+    if (!latest || latest.integrity.bundleHash !== integrity.bundleHash)
+      throw new VaultError("conflict", "Trial changed or was removed. Reopen it before saving.");
+    store.put(next);
+    await txDone(tx);
+  }
+
   async function deleteTrial(trialId) {
     const tx = db.transaction(["trials", "series", "events"], "readwrite");
     tx.objectStore("trials").delete(trialId);
@@ -399,7 +424,7 @@ function createVault(db, options) {
     return trialToMarkdown(b);
   }
 
-  return { db, saveTrial, getTrial, listTrials, deleteTrial, diffTrials, verifyIntegrity, exportTrialJSON, exportTrialMarkdown, getMeta, setMeta, close: () => db.close() };
+  return { db, saveTrial, editTrial, getTrial, listTrials, deleteTrial, diffTrials, verifyIntegrity, exportTrialJSON, exportTrialMarkdown, getMeta, setMeta, close: () => db.close() };
 }
 
 /* ------------------------------------------------------------------ diff */

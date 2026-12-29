@@ -2,6 +2,10 @@
 
 ## Start here
 
+- [Project sync and account setup](../RELEASE-v68.md) covers the [Vercel pilot](https://micromotion-lab-preview.vercel.app/sync), local transfers and cloud storage limits.
+- [Deployment guide](../MIGRATION.md) covers the portable build and rollback.
+- [Exeter lab tour](../RELEASE-v66.md) includes the study workflow and CSV format.
+
 - [Run the lab locally](../README.md#run-locally) with Node.js 24, or [open the hosted lab](https://micromotion-lab-studio.hareeshwarr.chatgpt.site/validation).
 - [Walkthrough](../WALKTHROUGH.md) covers the robot library, component tests, trajectory fitting, swarm control, experiment planning and fault injection.
 - [Design notes](../DESIGN.md) explain the visual system and references.

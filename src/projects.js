@@ -140,6 +140,7 @@ export function projectsPage({root,api,toast,download,session}){
  let store,projects=[],current=null,items=[],records=[],lib=null,disposed=false,token=0,timer,request=0,shown=6
  root.innerHTML=`<div class="catalog12 studio14 lab15 projects17">
  <div class="title12"><h1>Research projects</h1><div class="actions12">
+ ${typeof __MM_PORTABLE__!=='undefined'&&__MM_PORTABLE__?'<a class="button12" href="/sync">Project sync ↗</a>':''}
  <input type="file" accept=".json,application/json" id="pj-file" hidden>
  <button id="pj-import">Import project</button><button id="pj-new" class="primary">New project</button></div></div>
  <p id="pj-alert" role="alert"></p>
@@ -212,7 +213,7 @@ export function projectsPage({root,api,toast,download,session}){
   <label>Name<input id="pj-name" maxlength="100"></label>
   <label>Research question<textarea id="pj-question" maxlength="800" rows="2"></textarea></label>
   <label>Notes<textarea id="pj-notes" maxlength="20000" rows="4"></textarea></label></div>
-  <p>Projects save in this browser and stay here after sign-out. A vault backup is a separate copy in your account.</p></section>
+  <p>Projects save in this browser and stay here after sign-out. ${typeof __MM_PORTABLE__!=='undefined'&&__MM_PORTABLE__?'Use Project sync to transfer a copy.':'A vault backup is a separate copy in your account.'}</p></section>
   <section class="panel12"><div class="line12"><h2>Project references</h2><a href="/notebook">Trial vault</a></div>
   <div class="pj-attach"><select id="pj-pick" aria-label="Trial to attach" disabled><option>Loading vault…</option></select>
   <button id="pj-attach" disabled>Attach</button></div>
@@ -357,7 +358,9 @@ export function projectsPage({root,api,toast,download,session}){
  }
  try{
   store=projectStore(localStorage);projects=store.list()
-  if(projects.length)open(projects[0].id);else start()
+  const q=new URLSearchParams(location.search)
+  const wanted=projects.find(p=>p.id===q.get('project'))
+  if(projects.length&&q.get('new')!=='1')open(wanted?.id||projects[0].id);else start()
  }catch{
   alert('Local project storage unavailable. Enable site storage and reload this page.')
   $('body').innerHTML='<div class="refs12"><a href="/notebook">Trial vault</a><a href="/papers">Literature</a></div>'

@@ -1,0 +1,23 @@
+#px #pxStudy{width:auto;max-width:100%;margin-bottom:12px}
+#px .fl-panel{grid-template-columns:minmax(318px,35%) minmax(0,1fr)}
+#pxLookup{margin:12px 0}
+#pxLookup input{flex:1;min-width:122px}
+#px #pxSource{overflow-wrap:anywhere;line-height:1.5}
+#px h2{margin:16px 0}
+#px #pxSource a{font-weight:550}
+#px #pxSource p,#px #pxHint,#px #pxOrigin,#px #pxStatus{font-size:13px;color:var(--secondary)}
+#px #pxStatus{margin-bottom:10px}
+#px #pxExtract{margin:16px 0 24px}
+#px label input,#px label select,#px textarea{margin-top:5px}
+#pxValues>div{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere;font-size:13px}
+#pxValues button{font-size:13px;display:flex;width:100%;margin:6px 0}
+#pxResult{display:flex;flex-wrap:wrap;gap:16px 7%;margin:0 0 18px}
+#pxResult strong{display:block;font:500 clamp(17px,1.7vw,24px)/1.5 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+#pxResult div:nth-child(2) strong,#pxLegend b{color:var(--signal)}
+#pxChart{background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:148px;display:grid;align-items:center;overflow:hidden}
+#pxChart svg{display:block;width:100%;font:13px var(--mono);color:var(--secondary)}
+#pxLegend{font-size:13px;margin-top:8px;color:var(--secondary)}
+#pxPresets{justify-content:start;margin:14px 0}
+#px #pxNext{min-height:36px}
+#px button:disabled{opacity:.45;cursor:default}
+@media(max-width:890px){#px .fl-panel{grid-template-columns:minmax(0,1fr)}#px aside{border-right:0;border-bottom:1px solid var(--line)}}

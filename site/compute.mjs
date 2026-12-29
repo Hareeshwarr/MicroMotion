@@ -1,5 +1,5 @@
 export const compute=`
-<div class="intro"><h1>Batch design</h1><div class="actions"><button class="outline" id="loadBatch">Import result</button><input id="batchFile" type="file" accept=".json,application/json" hidden><button class="btn" id="getBook">Download Colab notebook</button></div></div>
+<div class="intro"><h1>Batch design</h1><div class="actions"><button class="outline" id="loadBatch">Import result</button><input id="batchFile" aria-label="Import batch result" type="file" accept=".json,application/json" hidden><button class="btn" id="getBook">Download Colab notebook</button></div></div>
 <div class="batch">
  <form id="batchForm" class="instrument">
  <fieldset id="inputs">

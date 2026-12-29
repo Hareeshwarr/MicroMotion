@@ -1,8 +1,12 @@
+import {InputError,requestIsJSON,readObject,privateHeaders} from './src/http-controls.js'
+import {reviews} from './src/optical-api.js'
+import {world} from './src/world-api.js'
+import {sources} from './src/capsule-sources.js'
 import {validate} from './study.js'
 import {design} from './design.js'
 import {solve,sweep,fields} from './model.js'
 import {asset,feed,motion} from './generated.js'
-const json=(v,status=200)=>Response.json(v,{status,headers:{'Cache-Control':'no-store'}});
+const json=(v,status=200)=>Response.json(v,{status,headers:privateHeaders});
 function requireValue(ok,error='Invalid input'){if(!ok)throw new Error(error)}
 function settings(s){
  const data={};
@@ -46,9 +50,12 @@ async function papers(url){
 async function api(req,env,url){
  const path=url.pathname.slice(5),method=req.method;
  const owner=req.headers.get('oai-authenticated-user-id')
+ if(path==='optical-projects')return reviews(req,env.DB,owner)
  if(path==='session')return json({signedIn:!!owner})
  if((path==='records'||path.startsWith('records/'))&&!owner)return json({error:'Sign in to access cloud records.'},401)
  if(method==='GET'){
+  if(path==='world'){try{return json(await world(url))}catch{return json({error:'Metadata unavailable. Try another search.'},503)}}
+  if(path==='capsule-sources')return json(await sources())
   if(path==='library')return json(feed());
   if(path==='tracks')return json(motion().map(({delta,...rest})=>rest));
   if(path==='papers'){try{return await papers(url)}catch{return json({error:'Europe PMC is unavailable. The bundled collection is still available.'},503)}}
@@ -61,10 +68,8 @@ async function api(req,env,url){
    return r?json({...r,payload:JSON.parse(r.payload)}):json({error:'Record unavailable'},404)
   }
  }else{
-  if(req.headers.get('X-Motion')!=='1'||!req.headers.get('content-type')?.startsWith('application/json'))return json({error:'Request rejected'},403);
-  const body=await req.text();
-  requireValue(body.length<1300000,'Input is too large.');
-  const d=JSON.parse(body);
+  if(!requestIsJSON(req))return json({error:'Request rejected'},403);
+  const d=await readObject(req,1300000);
   if(method==='POST'){
    if(path==='design')return json(design(settings(d.settings),d.options));
    if(path==='solve')return json(solve(settings(d)));
@@ -97,7 +102,12 @@ export default {async fetch(req,env){
  if(path.length>1&&path.endsWith('/')&&!path.startsWith('/api/')){url.pathname=path.replace(/\/+$/,'');return Response.redirect(url.href,308)}
  if(path==='/favicon.ico')return new Response(asset('/brand.svg')[0],{headers:{'Content-Type':'image/svg+xml'}})
  if(path.startsWith('/api/')){
-  try{return await api(req,env,url)}catch(e){return json({error:e.message.includes('D1_')?'Database unavailable':e.message},400)}
+  try{return await api(req,env,url)}catch(e){
+   if(e instanceof InputError)return json({error:e.message},e.status)
+   if(e instanceof TypeError||e instanceof SyntaxError)return json({error:'Check the supplied data.'},400)
+   if(e.message?.includes('D1_'))return json({error:'Database unavailable'},503)
+   return json({error:e.message||'Unable to complete request.'},400)
+  }
  }
  const doc=Object.hasOwn(pages,path)?pages[path]:null
  const file=asset(doc||path)||(!path.includes('.')&&asset('/studio.html'));
@@ -106,6 +116,8 @@ export default {async fetch(req,env){
  const extra=type==='font/woff2'?{'Access-Control-Allow-Origin':'*'}:{}
  if(type.startsWith('text/html')){
   extra['Content-Security-Policy-Report-Only']="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://www.ebi.ac.uk https://europepmc.org blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'"
+  extra['Permissions-Policy']='geolocation=(), microphone=(), payment=()'
+  extra['Content-Security-Policy']="script-src 'self' 'wasm-unsafe-eval'; script-src-attr 'none'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'"
   if(!doc&&heads[path])content=content.replace(/<head>.*?(?=<link rel="stylesheet")/s,()=>'<head>'+heads[path])
  }
  return new Response(['font/woff2','image/png','image/webp','application/wasm'].includes(type)?decode(content):content,{headers:{...extra,'Content-Type':type,'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cache-Control':'no-cache'}})

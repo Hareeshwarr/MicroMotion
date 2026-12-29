@@ -6,6 +6,7 @@ export function database(name){
  const db=new DatabaseSync(name)
  if(!db.prepare('PRAGMA user_version').get().user_version){db.exec(fs.readFileSync('drizzle/0000_lab.sql','utf8'));db.exec('PRAGMA user_version=1')}
  if(db.prepare('PRAGMA user_version').get().user_version<2){db.exec(fs.readFileSync('drizzle/0001_ownership.sql','utf8'));db.exec('PRAGMA user_version=2')}
+ if(db.prepare('PRAGMA user_version').get().user_version<3){db.exec(fs.readFileSync('drizzle/0002_optical_projects.sql','utf8'));db.exec('PRAGMA user_version=3')}
  return {prepare(sql){
   const s=db.prepare(sql);let args=[]
   return {bind(...v){args=v;return this},first(){return s.get(...args)},all(){return {results:s.all(...args)}},run(){return {meta:s.run(...args)}}}

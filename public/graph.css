@@ -1,0 +1,53 @@
+#rg{margin:26px auto 68px;--rg-signal:#a6d8f7}
+[data-theme=light] #rg{--rg-signal:#085b90}
+#rg .rg-head,#rgForm,#rg .rg-legend{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;margin-bottom:18px}
+#rg .rg-head :first-child{margin-right:auto}
+#rg a:hover{text-decoration:underline}
+#rg h1{font-size:clamp(26px,3.5vw,38px)}
+#rg h2{margin-bottom:16px}
+#rg button,#rg input,#rg select,#rgInspect a{border:1px solid var(--edge);min-height:44px;height:auto;padding:9px 14px;border-radius:8px;background:var(--panel);font-size:14px}
+#rg select{width:100%;display:block;margin-top:6px}
+#rg option{background:var(--panel)}
+#rg label{min-width:0;color:var(--secondary);font-size:13px}
+#rg label select{color:var(--ink)}
+#rg .rg-settings{display:grid;grid-template-columns:minmax(0,1fr) 228px;gap:16px;margin-bottom:18px}
+#rg .rg-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(288px,29%);border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+#rg .rg-map{background-image:radial-gradient(var(--line) .8px,transparent .8px);background-size:18px 18px;display:flex;flex-direction:column;min-width:0}
+#rg .rg-legend{font-size:12px;color:var(--secondary);padding:16px 16px 0;gap:14px;margin:0}
+#rg .rg-legend span::before{content:"";display:inline-block;width:22px;border-bottom:1px solid var(--secondary);margin:0 6px 4px 0}
+#rg .rg-legend span+span::before{border-bottom:1px dashed var(--rg-signal)}
+#rgScene{display:block;width:100%;margin:auto;overflow:visible}
+#rgScene g[role=button]{cursor:pointer;outline:none}
+#rgScene rect{fill:var(--over);stroke:var(--edge)}
+#rgScene path{fill:none;stroke:var(--soft);stroke-width:1;opacity:.7}
+#rgScene path.suggest{stroke-dasharray:4 5;stroke:var(--rg-signal)}
+#rgScene path.lit{stroke-width:2;opacity:1}
+#rgScene text{font:500 13px Inter,sans-serif;fill:var(--ink)}
+#rgScene .rg-kind{font:10px var(--mono);fill:var(--secondary);letter-spacing:.04em}
+#rgScene .suggest .rg-kind{fill:var(--rg-signal)}
+#rgScene [role=button]:is(:hover,:focus-visible) rect{stroke:var(--ink);stroke-width:2}
+#rgScene [aria-pressed=true] rect{fill:var(--ink);stroke:var(--ink)}
+#rgScene [aria-pressed=true] text{fill:var(--bg)}
+#rgScene [role=button][aria-pressed=true]:focus-visible rect{stroke:var(--rg-signal);stroke-width:3}
+#rgInspect{border-left:1px solid var(--line);padding:22px;min-width:0;max-height:600px;overflow:auto;overflow-wrap:anywhere}
+#rgInspect small{display:block;width:auto}
+#rgInspect h3{font-size:18px;line-height:1.36;letter-spacing:-.026em;font-weight:550;margin:10px 0}
+#rg p{margin:10px 0 16px;overflow-wrap:anywhere;font-size:14px}
+#rgInspect a,#rgInspect button{display:flex;align-items:center;justify-content:space-between;width:100%;margin:8px 0}
+#rg button:hover,#rgInspect a:hover{background:var(--over)}
+#rg .rg-primary{color:var(--bg);background:var(--ink)}
+#rg .rg-foot{margin:14px 0 32px;max-width:95ch}
+#rgForm input{flex:1;min-width:115px}
+#rgRecords button{justify-content:space-between;border:none;border-top:1px solid var(--line);border-radius:0;width:100%;text-align:left;background:transparent;overflow-wrap:anywhere;padding-block:14px}
+#rgRecords button:hover{background:var(--panel)}
+#rgRecords span{display:block}
+#rgRecords small{display:block;width:auto;letter-spacing:0;text-transform:none;margin-top:6px}
+#rg details{margin-top:14px;border-top:1px solid var(--line);padding:16px 0}
+#rg summary{cursor:pointer}
+@media(max-width:910px){#rg .rg-shell{grid-template-columns:100%}#rgInspect{border:0;border-top:1px solid var(--line);max-height:none}#rgInspect a,#rgInspect button{display:inline-flex;width:auto;margin:4px 8px 4px 0}}
+@media(max-width:590px){#rg .rg-settings{grid-template-columns:100%;gap:8px}#rg .rg-head{font-size:13px;gap:8px}#rg .rg-head :first-child{width:100%}#rg .rg-legend{font-size:11px;gap:8px;padding:10px}#rgInspect{padding:16px}}
+#rg input,#rg select{color:var(--ink);max-width:100%;min-width:0}
+#rg .rg-map:has(#rgScene){align-self:stretch}
+#rgScene{overflow:hidden}
+#rg .rg-legend{margin-bottom:10px}
+#rg .rg-head h1{margin-block:6px}

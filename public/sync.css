@@ -1,0 +1,28 @@
+#syncLab{margin:28px auto 72px;max-width:1100px}
+#syncLab .intro,.sc-head,.sc-line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+#syncLab .intro{margin:12px 0 30px}
+#syncLab h1{font-size:clamp(30px,3vw,40px)}
+.sync-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);gap:6%}
+.sync-grid>*{min-width:0;overflow-wrap:anywhere}
+.sc-head{min-height:64px;border-block:1px solid var(--edge)}
+#syncLab h2{font-size:19px;letter-spacing:-.025em;margin:0}
+#syncLab p,#syncLab small{color:var(--secondary);font-size:14px;line-height:1.55;display:block;margin:12px 0}
+#syncLab small{font-size:13px;margin:5px 0}
+#syncLab summary{padding:14px 0;cursor:pointer;font-size:14px}
+#syncLab details{border-top:1px solid var(--line);margin-top:24px}
+#syncLab form label{display:block;font-size:14px;margin:14px 0}
+#syncLab input{display:block;border:1px solid var(--edge);font-size:16px;border-radius:7px;margin-top:7px;padding:10px 12px;background:var(--panel);width:100%}
+#syncLab form a{text-decoration:underline}
+#syncLab #sc-auth-submit{width:100%}
+#syncLab :is(button,a){min-height:44px;font-size:14px}
+#syncLab .sc-line{margin:15px 0}
+#syncLab article{padding:18px 0 10px;border-bottom:1px solid var(--line)}
+#syncLab article>a{display:block;font-size:17px;font-weight:550;min-height:0}
+#syncLab article>a:hover{text-decoration:underline}
+#syncLab article>div{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}
+#syncLab button:disabled{opacity:.5;cursor:progress}
+#syncLab #sc-session{margin:20px 0}
+#syncLab #sc-rows>p{padding:32px 0;border-bottom:1px solid var(--line);margin:0}
+#syncLab #sc-status:not(:empty),#syncLab #sc-msg:not(:empty){color:var(--ink);background:var(--panel);padding:10px 13px;border-radius:7px}
+#syncLab .sc-note{color:var(--ink)}
+@media(max-width:780px){.sync-grid{display:flex;flex-direction:column;gap:30px}#syncLab .intro{margin-bottom:18px}#syncLab .sc-head h2{font-size:17px}#syncLab form input{font-size:16px}}

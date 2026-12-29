@@ -1,0 +1,12 @@
+.wt .op-screen canvas{cursor:default}.wt #wtModes{margin-bottom:26px}.wt #wtModes button,.wt .wt-row{display:flex;align-items:center;justify-content:space-between;border:0;border-bottom:var(--rule);background:transparent;border-radius:0;width:100%;color:var(--secondary);text-align:left;padding:12px 10px;font-size:14px}.wt #wtModes button:after,.wt .wt-row:after{content:'›';font-size:18px}.wt #wtModes button:is(:hover,[aria-pressed=true]),.wt .wt-row:is(:hover,[aria-pressed=true]){background:var(--over);color:var(--ink)}.wt details{margin:18px 0}.wt summary{cursor:pointer;padding:12px 0}.wt .aq-layout p,.wt details p{font-size:15px;line-height:1.55}.wt #wtExplain{min-height:7em}.wt .op-path{margin-top:16px}.wt .aq-meters{margin-bottom:0}.wt .op-scrub input{min-width:0;width:100%}.wt aside label{display:block;margin-bottom:14px}.wt input,.wt textarea,.wt select{width:100%;min-width:0}.wt .aq-actions a{display:inline-flex;align-items:center;min-height:44px}
+.wt #wsTable button{display:grid;grid-template-columns:minmax(62px,auto) 1fr 56px 10px;gap:8px;font:13px var(--mono)}.wt #wsTable progress{accent-color:var(--signal);width:100%;height:6px}.wt #wsTable span:nth-child(3){text-align:right}.wt #wsValues{margin-bottom:24px}.wt #wsPhase{min-height:44px}
+.wt .wt-check{display:flex;align-items:center;gap:10px}.wt #waList button{display:grid;grid-template-columns:1fr 1fr 10px;gap:10px}.wt #waList span:first-child{font:13px var(--mono)}.wt #waPager{margin-bottom:12px}.wt #waList span:nth-child(2){text-align:right}
+.wt .aq-layout p,.wt details p{font-size:1rem}.wt .aq-layout p.aq-note{font-size:.875rem}.wt #wsTable progress{margin:0}.wt .wt-check{min-height:44px}.wt #wtTime{font-variant-numeric:tabular-nums}.wt .aq-actions>*{max-width:100%}.wt .aq-actions a{text-align:center;justify-content:center}
+@media(max-width:600px){.wt .aq-layout>section,.wt .aq-layout>aside{padding:14px}.wt .aq-meters strong{font-size:1rem}.wt #wtModes button{font-size:.9rem}.wt .aq-stage svg{font-size:14px}.wt #wtExplain{min-height:0}.wt .op-scrub input{min-height:44px}.wt .aq-actions{gap:8px}.wt input[type=file]{max-width:100%}.wt h1{font-size:1.8rem}.wt .op-path{gap:0 17px}}
+
+@media(max-width:540px){
+ .wt .op-path{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
+ .wt .op-path a{justify-content:center;grid-column:span 2;text-align:center;line-height:1.25;min-height:44px;padding:4px}
+ .wt .op-path a:nth-child(n+4){grid-column:span 3;border-top:var(--rule)}
+ .wt .op-path [aria-current]{background:var(--over)}
+}

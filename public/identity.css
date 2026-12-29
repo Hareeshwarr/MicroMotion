@@ -1,0 +1,41 @@
+/* Shared masthead and directory */
+:root{--mm-ink:var(--ink,var(--g1));--mm-soft:var(--secondary,var(--g2));--mm-rule:var(--line,var(--border))}
+body>header>.bar{height:64px}
+header .wordmark,header.toolnav .wordmark{font-size:19px;font-weight:610;letter-spacing:-.045em}
+header .wordmark img{width:27px;height:27px}
+#nav a,#studioLinks a{position:relative;text-decoration:none}
+@media(min-width:1024px){
+ #nav a[aria-current]::after,#studioLinks a[aria-current]::after{content:"";position:absolute;inset:auto 0 3px;height:1px;background:currentColor}
+}
+#search span{font-size:14px}
+#search{border:1px solid var(--line);background:var(--panel);height:38px;padding:0 10px}
+#search:hover{border-color:var(--edge)}
+@media(max-width:1100px){#search span{display:none}}
+@media(max-width:740px){#search{background:none;border:none;padding:0;min-height:44px}}
+#main-content>.intro h1{font-size:clamp(30px,3vw,40px);letter-spacing:-.04em}
+#main-content>.intro{margin-block:clamp(24px,4vw,44px) 24px}
+#main-content>.back+.intro{margin-top:16px}
+.tool-links{display:flex;flex-wrap:wrap;gap:4px 24px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.tool-links a:hover{text-decoration:underline;text-underline-offset:5px}
+#directory>.block{scroll-margin-top:24px;margin-top:36px}
+#directory .pin-row{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center;border-bottom:1px solid var(--line)}
+#directory .pin-row:has(.item[hidden]){display:none}
+#directory .pin-row:hover{background:var(--panel)}
+#directory .pin{color:var(--soft);width:44px}
+#directory .pin[aria-pressed=true] svg{fill:var(--ink);color:var(--ink)}
+#directory .item{padding-block:16px}
+#directory .item[hidden]+button{display:none}
+#directory .item:focus-visible{outline-offset:-2px}
+#recentTools .item,#savedTools .item{grid-template-columns:minmax(200px,32%) 1fr}
+@media(max-width:740px){
+ #recentTools .item,#savedTools .item{grid-template-columns:1fr}
+ .tool-links{gap:0 17px}
+ .tool-links a{min-height:44px}
+ #directory .item{padding-inline:0}
+ #directory .pin-row{grid-template-columns:minmax(0,1fr) 44px}
+}
+@media(max-width:380px){header .wordmark,header.toolnav .wordmark{font-size:16px}}
+.tool-links[hidden]{display:none}
+@media(max-width:740px){
+ main input:not([type=range]),main select,main textarea,#term{font-size:16px}
+}

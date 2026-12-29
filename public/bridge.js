@@ -1,9 +1,8 @@
 /*!
  * MicroMotion bridge.js — Protocol v2 (Pass 5, 26 December 2026)
  *
- * Drop-in replacement for /bridge.js. The shell injects this file into every tool's
- * srcdoc before the tool's first <script> (see app.js), inside a sandbox without
- * allow-same-origin, so the tool has an opaque origin and cannot use storage.
+ * Loaded as an external classic script. The build supplies the instrument
+ * identity via the script element. Legacy instruments keep opaque origins.
  *
  * Backwards compatible with protocol 1:
  *   shell -> tool : { studio: 1, action: "active" | "read" | "restore", value }
@@ -50,6 +49,9 @@
 
   var MODULES = ["Live", "Capsule", "Swarm", "Nano", "Tracker", "Bench", "Design", "Jig", "Challenge",
     "Study", "Data", "Feed", "Research", "Archive", "Logger", "Actuator", "Stiffness", "Runbook", "Atlas", "Lab3D", "Workbench"];
+
+  var declared = root.document?.currentScript?.dataset?.instrument;
+  if (MODULES.includes(declared)) root.__MM_MODULE__ = declared;
 
   var KINDS_IN = ["snapshot.read", "snapshot.restore", "theme.set", "units.set", "a11y.set", "sensory.set",
     "prefs.set", "demo.set", "review.set", "tour.step", "active", "ping", "vault.restore"];
@@ -291,7 +293,7 @@
       }
       if (typeof win.snapshot === "function") {
         var s;
-        try { s = win.snapshot(); } catch (e) { s = collect(); }
+        s = await win.snapshot();
         s = cloneSafe(s);
         return { module: mod, fidelity: typeof win.restore === "function" ? "full" : "parameters-only", stateVersion: 1, state: s, legacy: s, capturedAt: new Date().toISOString() };
       }

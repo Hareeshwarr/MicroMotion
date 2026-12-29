@@ -1,63 +1,64 @@
-<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MicroMotion • Experiment designer</title>
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MicroMotion • Experiment planner</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#081626;color:#f0f6ff;font:15px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:1390px;margin:auto;padding:24px 3vw 50px}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,2.7vw,40px);line-height:1.11;letter-spacing:-.04em;margin:6px 0 10px}h2{font-size:19px;letter-spacing:-.02em}p,small{color:#b8cada}small{font-size:13px}
-.row,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row{justify-content:space-between}.tag{font-size:11px;text-transform:uppercase;letter-spacing:1.65px;font-weight:700;color:#70ebd6}
-.grid{display:grid;grid-template-columns:310px minmax(0,1fr);gap:16px;margin:18px 0}.panel{border:1px solid #29445c;background:#0d2134;border-radius:14px;padding:18px;min-width:0}
-button,select,input,textarea{color:inherit;font:inherit;background:#142b43;border:1px solid #39536d;border-radius:7px;padding:8px 11px;max-width:100%}
-button,select{cursor:pointer}button:hover:not(:disabled),select:hover:not(:disabled){background:#254963}button:disabled{opacity:.48;cursor:default}
-button.primary{color:#052b35;background:#73eed7;font-weight:680;border:1px solid #73eed7}button.primary:hover:not(:disabled){background:#a7f9e9}
-fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.8}
-label{display:block;color:#c8dbe9;font-size:14px;margin-top:13px}label select,label input,label textarea{width:100%;margin-top:5px;color:#f7fbfe}
-input[type=checkbox]{width:16px;height:16px;accent-color:#73eed7;margin:0;flex-shrink:0}textarea{resize:vertical;min-height:66px}
-.kpis{display:flex;gap:15px;flex-wrap:wrap;margin:12px 0 16px}.kpis div{flex:auto;border-left:2px solid #3f5e76;padding-left:10px}.kpis b{display:block;font-size:25px;font-weight:620;line-height:1.3}.kpis div:first-child{border-color:#70ebd6;color:#70ebd6}
-#matrix{display:grid;gap:5px;margin-top:9px;align-items:stretch}#matrix span{display:flex;align-items:center;justify-content:center;font-size:13px;color:#a9c4d6;text-align:center}#matrix button{font-size:14px;color:#cff9f2;background:#123b47;border:1px solid #275669;padding:9px 3px}#matrix button:hover,#matrix button.active{border-color:#70ebd6;background:#1a5360}#matrix button.ref{background:#18324d;color:#c3e3ff}#matrix button.active{outline:1px solid #70ebd6}
-.note{border-left:3px solid #5adac4;background:#102f40;color:#e1f9f6;padding:10px 14px;margin-top:15px;font-size:14px}.amber{color:#ffda9c;background:#332c25;border-color:#fbc773}
-#seed{width:118px;margin:0}#shuffle{font-size:13px}.compact{font-size:13px}a{color:#80eddb}#schedule{max-height:345px;overflow:auto;margin:12px 0}
-table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left;font-size:14px}th,td{padding:9px 12px;border-bottom:1px solid #274358}th{position:sticky;top:0;color:#bdd4e5;background:#132d44;font-weight:600}td:first-child{font-family:monospace;color:#73eed7}
-.stack>*+*{margin-top:12px}#stamp{color:#81e8d5;font-size:13px;margin-top:10px}footer{margin-top:17px}li{margin-top:6px;color:#c8dbe9}ol{padding-left:20px;margin:8px 0}
-@media(max-width:850px){.grid{grid-template-columns:1fr}.kpis{gap:8px}.kpis b{font-size:21px}#matrix span,#matrix button{font-size:12px}.panel{padding:14px}#matrix{gap:4px}button{font-size:14px}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:var(--bg,#000);color:var(--g2,#eee)}
+h1,h2,p,fieldset{margin:0}fieldset{padding:0;min-inline-size:0;border:0}
+button,input,select,textarea{font:inherit;color:inherit;max-width:100%;min-width:0;border:1px solid var(--edge,#555);background:var(--raised,#191919);padding:9px 12px;border-radius:6px}
+button,select,summary{cursor:pointer}button:disabled{cursor:default}textarea{resize:vertical}
+a{color:inherit;text-underline-offset:3px}
 </style></head>
-<body><main><div id="familyNote" style="background:#15394b;color:#dcfaf4;padding:12px 16px;font-size:14px;border-left:3px solid #3cd3bf;border-radius:5px;margin-bottom:14px"></div>
-<div class="row"><span class="tag">Prototype development &nbsp; / &nbsp; experiment designer</span><small>Proposed bench study · No hardware connection</small></div>
+<body class="designPlan"><main>
+<div class="planHeading">
+<div><small id="phase">Draft · No hardware connected</small>
 <h1 id="topicTitle">Drive and wall conditions</h1>
-<p id="topicSubtitle">Vary the capsule’s vibration and the surrounding wall’s contractions independently. Compare each combination with the same drive on a stationary surface.</p>
-<div class="grid">
-<div class="panel"><h2>Design the comparison</h2><fieldset id="factors">
-<label><span id="factorD">Capsule drive frequencies</span><select id="drive"><option value="2">2 levels</option><option value="3" selected>3 levels</option><option value="4">4 levels</option></select></label>
-<label><span id="factorW">Wall contraction frequencies</span><select id="wall"><option value="1">1 level + stationary</option><option selected value="2">2 levels + stationary</option><option value="3">3 levels + stationary</option></select></label>
-<label class="tools"><input type="checkbox" id="off" checked>Include the D reference (Off)</label>
-<label>Complete blocks <span id="nblock"></span><select id="blocks"></select></label>
-<label for="seed">Randomisation seed</label><div class="row" style="margin-top:5px"><input id="seed" type="number" min="1" max="999999" step="1" required value="8388"><button id="shuffle">New order ↻</button></div>
-</fieldset></div>
-<div class="panel"><div class="row"><h2>Test matrix</h2><button class="compact" id="clear">Show all runs</button></div><div class="kpis" id="totals"></div>
-<p class="compact">Rows show factor D. Columns show factor W. Each cell gives the planned run count. Select a cell to find those runs.</p>
-<div id="matrix"></div>
-<div class="note" id="explain" aria-live="polite"></div>
-<p class="compact" style="margin-top:12px">D1–D4 and W1–W3 are ordered labels only. A supervisor would set permitted values, timing and reset procedures before any physical test.</p></div>
+<div id="totals" aria-live="polite" aria-atomic="true"></div></div>
+<div class="actions"><button id="review" aria-controls="matrix">Review matrix</button>
+<button id="addStudy" hidden title="Save this plan and its text in this browser">Add to study</button><button id="csv" class="primary" disabled hidden>Run sheet CSV</button><button id="json" disabled hidden>Plan JSON</button>
+<button class="primary" id="lock" aria-describedby="stamp">Freeze plan</button></div>
 </div>
-<div class="panel">
-<div class="row"><h2>Define the outcome before testing</h2><button id="reset" class="compact">Restore defaults</button></div>
-<fieldset id="outcomes">
-<label>Primary outcome<select id="measure"><option>Signed net displacement (mm)</option><option>Time stalled under the agreed definition (s)</option><option>Target reached within the agreed interval (yes/no)</option></select></label>
-<label>Hypothesis<textarea id="hypo" rows="2" maxlength="600">The effect of wall motion on the primary outcome changes with the capsule drive setting.</textarea></label>
-<label>Decisions to settle with the team before testing<textarea id="rules" rows="2" maxlength="800">Agree on the observation window, starting pose, reference position, stall threshold, target location, calibration checks and who can authorise a repeat. Keep the same definitions across all runs.</textarea></label>
+<div id="stamp" role="status">Save snapshot keeps a copy in your notebook. Freeze plan locks the run order for export.</div>
+<div class="planGrid">
+<section class="panel" aria-labelledby="settingsTitle">
+<div class="line"><h2 id="settingsTitle">Test conditions</h2><button id="reset">Reset</button></div>
+<fieldset id="factors" aria-labelledby="settingsTitle">
+<label>Robot family<select id="family"><option value="capsule">Capsule</option><option value="magnetic">Magnetic</option><option value="soft">Soft</option><option value="acoustic">Acoustic</option><option value="light">Light-driven</option><option value="biohybrid">Biohybrid</option><option value="janus">Janus</option><option value="electric">Electric</option><option value="gripper">Gripper</option></select></label>
+<label><span id="factorD">Capsule drive</span><select id="drive"><option value="2">2 levels</option><option value="3" selected>3 levels</option><option value="4">4 levels</option></select></label>
+<label><span id="factorW">Wall contraction</span><select id="wall"><option value="1">1 + Still</option><option selected value="2">2 + Still</option><option value="3">3 + Still</option></select></label>
+<label>Complete blocks<select id="blocks"></select></label>
+<label class="switch"><input type="checkbox" id="off" checked>Include the Off reference for D</label>
+<label for="seed">Randomisation seed</label><div class="seedRow"><input id="seed" type="number" min="1" max="999999" step="1" required inputmode="numeric" value="8388" aria-describedby="seedAlert"><button id="shuffle">New order</button></div>
+<small id="seedAlert" role="alert" hidden>Enter a whole number from 1 to 999999.</small>
 </fieldset>
-<div class="note amber">A coding template for review. It creates no measurements and does not establish safety, statistical power or public preregistration.</div>
-<div class="tools" style="margin-top:14px"><button class="primary" id="lock">Freeze plan</button><button id="csv" disabled>Export run sheet ↓</button><button id="json" disabled>Export plan ↓</button></div>
-<div id="stamp" role="status">Freeze a local snapshot to enable CSV and JSON downloads. Export before closing this page.</div>
+</section>
+<section class="panel" aria-labelledby="matrixTitle">
+<div class="line"><h2 tabindex="-1" id="matrixTitle">Test matrix</h2><button id="clear">Show all runs</button></div>
+<p class="detail" id="matrixHint">Each cell shows the planned run count. Select one to filter the run sheet.</p>
+<div id="matrix" role="group" aria-labelledby="matrixTitle" aria-describedby="matrixHint"></div>
+<div id="explain" aria-live="polite"></div>
+<button id="inspect" aria-controls="schedule">Review run order</button>
+</section>
 </div>
-<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))">
-<div class="panel"><div class="row"><h2>Run order</h2><select id="filter" aria-label="Filter by block"></select></div>
-<p id="scope" class="compact" style="margin-top:5px"></p><div id="schedule"></div>
-<small>Each block includes every combination once, in a reproducible shuffled order. Filters change the preview only. The CSV always contains the complete plan.</small></div>
-<div class="panel stack"><h2>Capsule example · interpreting a block</h2>
+<div class="planGrid lower">
+<section class="panel" aria-labelledby="outcomeTitle">
+<h2 id="outcomeTitle">Outcome and criteria</h2>
+<fieldset id="outcomes" aria-labelledby="outcomeTitle">
+<label>Primary outcome<select id="measure"><option>Signed net displacement (mm)</option><option>Time stalled under the agreed definition (s)</option><option>Target reached within the agreed interval (yes/no)</option></select></label>
+<label>Hypothesis<textarea id="hypo" rows="3" maxlength="600" required>The effect of wall motion on the primary outcome changes with the capsule drive setting.</textarea></label>
+<label>Decisions before testing<textarea id="rules" rows="4" maxlength="800" required>Agree on the observation window, starting pose, reference position, stall threshold, target location, calibration checks and who can authorise a repeat. Keep the same definitions across all runs.</textarea></label>
+</fieldset>
+<p id="familyNote" class="detail"></p>
+</section>
+<section class="panel" aria-labelledby="orderTitle">
+<div class="line"><h2 tabindex="-1" id="orderTitle">Run order</h2><select id="filter" aria-label="Filter by block"></select></div>
+<p id="scope" role="status"></p><div id="schedule" tabindex="0" role="region" aria-labelledby="orderTitle"></div>
+<p class="detail">Every block contains each combination once. Filters change only the preview. The CSV includes all runs.</p></section>
+</div>
+<p class="detail" id="limits">D and W are coded levels. Agree on values, units, timing and safety checks with a supervisor before physical testing. This plan records no measurements and provides no hardware approval or statistical power guarantee.</p>
+<details><summary>How to interpret a capsule trial</summary>
 <ol><li><b>Check for drift.</b> With drive off and the wall stationary, compare tracking against an independent reference.</li><li><b>Isolate each source.</b> Drive off with the wall moving shows passive transport. A stationary wall with drive on shows self-propulsion under that condition.</li><li><b>Test the interaction.</b> Within each block, compare W1 with a stationary wall at D1. Do the same at D2. Subtract the two differences to see whether wall motion has a different effect at each drive setting.</li><li><b>Inspect variability.</b> Report the block-level contrasts and uncertainty. For a binary outcome, compare success proportions. Use a pilot to plan replication.</li></ol>
-<p class="compact">Keep the surface, wall amplitude for moving conditions, drive amplitude for active conditions and measurement window consistent. Log actual settings, timestamps and setup deviations. Preserve failed and missing trials for review.</p>
-</div></div>
-<footer class="panel stack"><h2>Where the capsule example comes from</h2>
+<p>Keep the surface, wall amplitude for moving conditions, drive amplitude for active conditions and measurement window consistent. Log actual settings, timestamps and setup deviations. Preserve failed and missing trials for review.</p>
+<h2>Research context</h2>
 <p>Exeter’s programmable artificial colon showed frequency-dependent capsule transit and trapping. Separate capsule research examines how internal actuation and mechanical constraints affect travel. Combining these ideas is a proposal for discussion. The fixed-surface simulation does not model wall contractions.</p>
-<div class="tools"><a href="https://doi.org/10.1002/admt.71240" target="_blank" rel="noopener">Artificial colon study ↗</a><a href="https://experts.exeter.ac.uk/38187-andrew-bickerdike/publications" target="_blank" rel="noopener">Exeter research record ↗</a><a href="https://hdl.handle.net/10871/28296" target="_blank" rel="noopener">Capsule constraints study ↗</a></div></footer>
+<div class="tools"><a href="https://doi.org/10.1002/admt.71240" target="_blank" rel="noopener">Artificial colon study</a><a href="https://experts.exeter.ac.uk/38187-andrew-bickerdike/publications" target="_blank" rel="noopener">Exeter research record</a><a href="https://hdl.handle.net/10871/28296" target="_blank" rel="noopener">Capsule constraints study</a></div></details>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -66,8 +67,11 @@ let data=[],selected='',frozen=null,drive=[],walls=[],seed,blocks;
 function rng(n){return ()=>{n=(n+0x6D2B79F5)|0;let t=Math.imul(n^(n>>>15),1|n);t^=t+Math.imul(t^(t>>>7),61|t);return ((t^(t>>>14))>>>0)/4294967296}}
 function render(){
  if(frozen)return;
- if(!$('seed').checkValidity()){$('stamp').textContent='Enter a whole seed from 1 to 999999. The last valid order remains visible.';$('lock').disabled=true;return}
- $('lock').disabled=false;$('stamp').textContent='Freeze a local snapshot to enable CSV and JSON downloads. Export before closing this page.';
+ const invalid=!$('seed').checkValidity()
+ $('seedAlert').hidden=!invalid
+ $('seed').setAttribute('aria-invalid',String(invalid))
+ if(invalid){$('stamp').textContent='Check the seed. The preview shows the last valid plan.';$('lock').disabled=true;return}
+ $('lock').disabled=false;$('stamp').textContent='Save snapshot keeps a copy in your notebook. Freeze plan locks the run order for export.';
  seed=+$('seed').value;blocks=+$('blocks').value;
  drive=Array.from({length:+$('drive').value},(_,i)=>'D'+(i+1));if($('off').checked)drive.unshift('Off');
  walls=['Still',...Array.from({length:+$('wall').value},(_,i)=>'W'+(i+1))];
@@ -79,36 +83,71 @@ function render(){
  for(let j=order.length-1;j>0;j--){let k=Math.floor(next()*(j+1));[order[j],order[k]]=[order[k],order[j]]}
  order.forEach(([d,w],j)=>data.push({run_id:'B'+String(b).padStart(2,'0')+'-R'+String(j+1).padStart(2,'0'),block:b,order:j+1,drive:d,wall:w}))
  }
- $('totals').innerHTML=[[pairs.length,'Combinations'],[blocks,'Blocks'],[data.length,'Planned runs']].map(([v,k])=>'<div><b>'+v+'</b><small>'+k+'</small></div>').join('');
+ $('totals').innerHTML=pairs.length+' combinations × '+blocks+' blocks = <strong>'+data.length+' planned runs</strong>'
  $('matrix').style.gridTemplateColumns='repeat('+(walls.length+1)+',minmax(0,1fr))';
- $('matrix').innerHTML='<span>D ↓</span>'+walls.map(w=>'<span>'+w+'</span>').join('')+drive.map(d=>'<span>'+d+'</span>'+walls.map(w=>'<button aria-label="'+d+', '+w+', '+blocks+' runs" class="'+(w==='Still'||d==='Off'?'ref':'')+'" data-key="'+d+'-'+w+'">'+blocks+'</button>').join('')).join('');
+ $('matrix').innerHTML='<span>D / W</span>'+walls.map(w=>'<span>'+w+'</span>').join('')+drive.map(d=>'<span>'+d+'</span>'+walls.map(w=>'<button aria-label="'+d+', '+w+', '+blocks+' runs'+(d==='Off'||w==='Still'?', reference':'')+'" class="'+(w==='Still'||d==='Off'?'ref':'')+'" data-key="'+d+'-'+w+'">'+blocks+'</button>').join('')).join('');
  document.querySelectorAll('[data-key]').forEach(btn=>btn.onclick=()=>{selected=selected===btn.dataset.key?'':btn.dataset.key;preview()});
  preview()
 }
 function preview(){
  const [d,w]=selected.split('-');
  document.querySelectorAll('[data-key]').forEach(btn=>{btn.classList.toggle('active',selected===btn.dataset.key);btn.setAttribute('aria-pressed',String(selected===btn.dataset.key))});
- $('explain').textContent=!selected?($('off').checked?'Blue cells are reference conditions. Green cells combine drive and wall motion.':'Drive-off controls omitted. Passive wall transport and baseline drift cannot be isolated.'):d+' / '+w+' · '+(d==='Off'?(w==='Still'?'Baseline for drift and tracking noise.':'Wall movement alone can carry the capsule.'):(w==='Still'?'Reference for self-propulsion at this drive.':'Compare with '+d+' / Still to estimate the wall effect at this drive.'));
+ $('explain').textContent=!selected?($('off').checked?'Off and Still identify the reference conditions. Other cells combine drive and wall motion.':'Drive-off controls omitted. Passive wall transport and baseline drift cannot be isolated.'):d+' / '+w+' · '+(d==='Off'?(w==='Still'?'Baseline for drift and tracking noise.':'Wall movement alone can carry the capsule.'):(w==='Still'?'Reference for self-propulsion at this drive.':'Compare with '+d+' / Still to estimate the wall effect at this drive.'));
  if(currentFamily!=='capsule'){
   const [first,second]=proposals[currentFamily];
-  $('explain').textContent=selected?d+' / '+w+' · Compare each '+first+' level against the same level at baseline '+second+'.':$('off').checked?'Blue cells are references. Green cells combine both factors. Off and Still name the reference levels.':'The Off control is omitted. Independent background effects are harder to quantify.';
+  $('explain').textContent=selected?d+' / '+w+' · Compare each '+first+' level against the same level at baseline '+second+'.':$('off').checked?'Off and Still identify the reference conditions. Other cells combine both factors.':'The Off control is omitted. Independent background effects are harder to quantify.';
  }
  const rows=data.filter(r=>(!selected||r.drive+'-'+r.wall===selected)&&(!+$('filter').value||r.block===+$('filter').value));
+ $('inspect').textContent='Review '+rows.length+' '+(rows.length===1?'run':'runs')
  $('scope').textContent=rows.length+' of '+data.length+' runs shown'+(selected?' · '+d+' / '+w:'');
- $('schedule').innerHTML='<table><thead><tr><th>Run ID</th><th>Block</th><th>Order</th><th>D</th><th>W</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+Object.values(r).map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ $('schedule').innerHTML='<table aria-label="Planned runs"><thead><tr><th scope="col">Run ID</th><th scope="col">Block</th><th scope="col">Order</th><th scope="col">D</th><th scope="col">W</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+Object.values(r).map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 }
 $('clear').onclick=()=>{selected='';$('filter').value=0;preview()};$('filter').onchange=preview;
-$('factors').oninput=render;$('shuffle').onclick=()=>{$('seed').value=1+Math.floor(Math.random()*999999);render()};
+function jumpTo(id){
+ const el=$(id)
+ el.focus({preventScroll:true})
+ el.scrollIntoView?.({block:'start'})
+}
+$('review').onclick=()=>jumpTo('matrixTitle')
+$('inspect').onclick=()=>jumpTo('orderTitle')
+$('factors').oninput=e=>{
+ if(e.target===$('family'))contextualise($('family').value)
+ render()
+}
+$('shuffle').onclick=()=>{$('seed').value=1+Math.floor(Math.random()*999999);render()};
 $('reset').onclick=()=>{$('drive').value=3;$('wall').value=2;$('off').checked=true;$('blocks').value=3;$('seed').value=8388;$('measure').selectedIndex=0;for(const k of ['hypo','rules'])$(k).value=$(k).defaultValue;render()};
-$('lock').onclick=()=>{
- if(frozen){frozen=null;$('lock').textContent='Freeze plan';$('stamp').textContent='Editing a new draft. Previous exports are unchanged.'}
- else{
- if(!$('seed').checkValidity())return;
- if(!$('hypo').value.trim()||!$('rules').value.trim()){$('stamp').textContent='Complete the hypothesis and decisions before freezing.';return}
+function setFrozen(record){
+ frozen=record
+ const fixed=!!record
+ $('addStudy').hidden=!fixed||parent===window
+ $('phase').textContent=(fixed?'Frozen':'Draft')+' · No hardware connected'
+ $('lock').textContent=fixed?'Edit draft':'Freeze plan'
+ $('lock').classList.toggle('primary',!fixed)
+ $('stamp').textContent=fixed?'Run order locked · '+record.plan_id+' · Export the run sheet and plan before leaving.':'Editing a draft. Previous exports are unchanged.'
+ $('factors').disabled=$('outcomes').disabled=$('reset').disabled=fixed
+ for(const id of ['csv','json'])$(id).disabled=$(id).hidden=!fixed
+}
+function freeze(reopened){
+ if(!$('seed').checkValidity())return
+ for(const key of ['hypo','rules']){
+  if(!$(key).value.trim()){
+   $('stamp').textContent='Complete the hypothesis and decisions before freezing.'
+   $(key).setAttribute('aria-invalid','true')
+   $(key).focus()
+   return
+  }
+ }
  frozen={family:currentFamily,proposed_factors:proposals[currentFamily].slice(0,2),plan_id:'plan-'+Date.now(),created_utc:new Date().toISOString(),scope:'Hypothetical design only. Supervisor approval and actual values required. No physical settings supplied.',seed,algorithm:'Mulberry32 and Fisher-Yates within complete blocks',drive_levels:drive,wall_levels:walls,blocks,primary:$('measure').value,hypothesis:$('hypo').value,review:$('rules').value,contrast:'Within each block calculate (D2 W1 minus D2 Still) minus (D1 W1 minus D1 Still). Preserve all raw records and flag exclusions.',runs:data};
- $('lock').textContent='Edit new draft';$('stamp').textContent='Frozen locally · '+frozen.plan_id+' · Download both files before leaving. No external registration.'}
- $('factors').disabled=$('outcomes').disabled=$('reset').disabled=!!frozen;$('csv').disabled=$('json').disabled=!frozen
-};
+ if(reopened){frozen.plan_id=reopened.id;frozen.created_utc=reopened.time}
+ setFrozen(frozen)
+ if(!reopened)$('csv').focus()
+ if(!reopened&&parent!==window)parent.postMessage({kind:'planFrozen',summary:{
+  family:currentFamily,seed,blocks,runs:data.length,planId:frozen.plan_id
+ }},'*')
+}
+$('addStudy').onclick=()=>{if(frozen&&parent!==window)parent.postMessage({kind:'addPlan',planId:frozen.plan_id},'*')}
+$('lock').onclick=()=>{if(frozen)setFrozen(null);else freeze()}
+$('outcomes').oninput=e=>e.target.removeAttribute('aria-invalid')
 function save(ext,content){let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([content],{type:ext==='csv'?'text/csv':'application/json'}));link.download=frozen.plan_id+'.'+ext;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}
 $('json').onclick=()=>save('json',JSON.stringify(frozen,null,2));
 $('csv').onclick=()=>{
@@ -116,8 +155,6 @@ $('csv').onclick=()=>{
  const lines=[['plan_id','seed','primary','family','D_factor','W_factor','run_id','block','order','D','W',...blank],...frozen.runs.map(r=>[frozen.plan_id,frozen.seed,frozen.primary,frozen.family,...frozen.proposed_factors,...Object.values(r),...blank.map(()=>'')])];
  save('csv',lines.map(r=>r.join(',')).join('\r\n'))
 };
-render()
-
 let currentFamily='capsule';
 const proposals={
  capsule:['capsule vibration','wall contraction','Does independent video confirm a stalled capsule?'],
@@ -136,12 +173,12 @@ function contextualise(family){
  currentFamily=family;
  const [d,w,q]=proposals[family];
  const el=document.getElementById('familyNote');
- el.textContent=family.toUpperCase()+' · '+q+' Off and Still are coded references. Agree feasible levels and units before testing.';
+ el.textContent=q;
+ $('family').value=family;
  $('topicTitle').textContent='How does '+w+' affect the response to '+d+'?';
- $('topicSubtitle').textContent='Vary '+d+' and '+w+' independently. Compare each combination with its reference in the same block.';
  $('factorD').textContent='D · '+d;
  $('factorW').textContent='W · '+w;
- for(const o of $('wall').options)o.textContent=o.value+' + baseline (Still)';
+ for(const o of $('wall').options)o.textContent=o.value+' + Still';
  const original=$('hypo').value;
  $('hypo').defaultValue='The effect of '+w+' on the primary outcome changes with '+d+'.';
  if(original===previousHypothesis)$('hypo').value=$('hypo').defaultValue;
@@ -149,6 +186,7 @@ function contextualise(family){
 }
 addEventListener('message',e=>{if(e.source===parent&&e.data?.kind==='family'&&typeof e.data.family==='string')contextualise(e.data.family)});
 contextualise('capsule');
+render();
 function choose(id,v){
  const el=$(id),opt=[...el.options].find(o=>o.value===String(v)||typeof v==='number'&&Number(o.value)===v);
  if(opt)el.value=opt.value;
@@ -162,16 +200,17 @@ window.snapshot=()=>({
 window.restore=record=>{
  const v=record?.settings;
  if(!v||!Number.isInteger(+v.seed)||+v.seed<1||+v.seed>999999)return;
- if(frozen)$('lock').click();
- contextualise(v.family||'capsule');
+ if(frozen)setFrozen(null);
+ contextualise(v.family||currentFamily);
  for(let k of ['drive','wall','blocks','measure'])choose(k,v[k]);
- $('off').checked=!!v.off;$('seed').value=v.seed;
+ if(typeof v.off==='boolean')$('off').checked=v.off;
+ $('seed').value=v.seed;
  for(let k of ['hypo','rules'])if(typeof v[k]==='string')$(k).value=v[k].slice(0,10000);
  render();
  if(data.some(r=>r.drive+'-'+r.wall===v.selected))selected=v.selected;
  choose('filter',v.filter);preview();
  if(v.plan&&/^plan-\d+$/.test(v.plan.id)&&Number.isFinite(Date.parse(v.plan.time))){
- $('lock').click();if(frozen){frozen.plan_id=v.plan.id;frozen.created_utc=v.plan.time;$('stamp').textContent='Reconstructed frozen plan · '+frozen.plan_id}
+ freeze(v.plan)
  }
 };
 </script></body></html>

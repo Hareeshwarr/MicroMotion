@@ -33,7 +33,7 @@ export async function vaultRecords(path,data,method){
  const r=await vault.getTrial(id)
  if(!r)throw Error('Trial unavailable.')
  if(method==='PATCH'){
-  await vault.saveTrial({...r,title:data.title,notes:data.notes})
+  await vault.editTrial(r,data)
   return {ok:true}
  }
  return {id,kind:'snapshot',title:r.title,created:r.createdAt,notes:r.notes,payload:{module:r.module,state:r.state}}

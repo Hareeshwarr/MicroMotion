@@ -1,0 +1,32 @@
+#pathsLab{margin:34px auto 75px;line-height:1.55}
+#pathsLab a{text-decoration:underline;text-underline-offset:4px}
+#pathsLab .pl-title,#pathsLab .pl-row{display:flex;align-items:center;gap:10px}
+#pathsLab .pl-title{margin:18px 0 8px;flex-wrap:wrap}
+#pathsLab h1{font-size:clamp(27px,3.5vw,40px);margin-right:auto}
+#pathsLab p{margin:10px 0 20px;color:var(--secondary);max-width:90ch;overflow-wrap:anywhere}
+#pathsLab button,#pathsLab select{border:1px solid var(--edge);background:var(--panel);font-size:14px;padding:0 14px}
+#pathsLab select{display:block;width:100%;margin-top:6px}
+#pathsLab button:hover,#pathsLab .pl-primary{background:var(--ink);color:var(--bg)}
+#pathsLab button:disabled{opacity:.45;cursor:default}
+#pathsLab .pl-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pl-pane{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:16px}
+#pathsLab .pl-row{justify-content:space-between;min-height:44px;font-size:14px}
+#pathsLab small{font:11px var(--mono);color:var(--secondary);letter-spacing:.08em;text-transform:uppercase}
+#pathsLab output{font:13px var(--mono);white-space:nowrap}
+#pathsLab canvas{display:block;width:100%;height:clamp(250px,23vw,360px)}
+#plChart{cursor:crosshair}
+#pathsLab input[type=range]{accent-color:var(--ink);height:44px;display:block}
+#pathsLab fieldset,#plStats,#plBars{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:16px;border:0;padding:18px 0;margin:0;min-width:0}
+#pathsLab label{font-size:14px;min-width:0}
+#plLagText{float:right}
+#plStats{grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line)}
+#plStats strong{display:block;font:500 clamp(17px,2vw,26px) var(--mono)}
+#pathsLab details{border-top:1px solid var(--line);padding:18px 0}
+#pathsLab summary{cursor:pointer;font-weight:550}
+#plBars{display:flex;flex-wrap:wrap;align-items:end;gap:6px;padding:0}
+#plBars button{flex:1 1 40px;height:74px;padding:5px;display:grid;grid-template-rows:42px 1fr;align-items:end;font:11px var(--mono)}
+#plBars button span{background:currentColor;width:100%;min-height:1px}
+#plBars [aria-pressed=true]{outline:1px solid currentColor}
+.pl-blue{color:#8acdf7}
+[data-theme=light] .pl-blue{color:#00689a}
+@media(max-width:880px){#pathsLab .pl-grid{grid-template-columns:100%}#pathsLab fieldset,#plStats{grid-template-columns:1fr 1fr}#pathsLab label:last-child{grid-column:1/-1}#pathsLab .pl-row{font-size:12px}#pathsLab output{font-size:11px}#pathsLab h1{width:100%}#pathsLab .pl-pane{padding:10px}}

@@ -3,14 +3,24 @@ const query=new URLSearchParams(location.search)
 el('theme').onclick=()=>{
  const root=document.documentElement
  root.dataset.theme=root.dataset.theme==='dark'?'light':'dark'
+ if(query.has('theme')){
+  query.delete('theme')
+  history.replaceState(history.state,'',location.pathname+(query.size?'?'+query:'')+location.hash)
+ }
  try{localStorage.setItem('lab-theme',root.dataset.theme)}catch{}
 }
 const menu=show=>{
  el('menu').setAttribute('aria-expanded',show)
  el('nav').classList.toggle('open',show)
+ if(show)el('nav').querySelector('a')?.focus()
+ else if(el('nav').contains(document.activeElement))el('menu').focus()
 }
 el('menu').onclick=()=>menu(!el('nav').classList.contains('open'))
-document.addEventListener('click',e=>{if(!e.target.closest('header'))menu(false)})
+const leaveMenu=e=>{
+ if(el('nav').classList.contains('open')&&!e.target.closest('#nav,#menu'))menu(false)
+}
+document.addEventListener('click',leaveMenu)
+document.addEventListener('focusin',leaveMenu)
 let directory
 const entries=()=>directory??=fetch('/directory.json').then(r=>r.json()).catch(()=>{directory=null;return []})
 function link(path,name,desc){
@@ -22,11 +32,23 @@ function link(path,name,desc){
  return a
 }
 const modal=el('palette'),term=el('term'),results=el('results')
+// Each word may match a different field, e.g. 'Exeter fault' or 'camera timing'.
+const words=text=>text.toLowerCase().replace(/[^a-z0-9µ]+/g,' ').split(' ').filter(t=>t&&!['a','an','the','my','to','how','do','i','from','with'].includes(t))
+const aliases={'/tools/Tracker':'track measure marker video recording import footage position motion mp4','/tools/Design':'plan trial run sheet randomise design test experiment schedule','/tools/Logger':'connect log record serial board sensor telemetry','/tools/Bench':'csv data analyse analyze repeatability','/optics/signals':'check camera freeze frozen signal fault','/research/exeter/transit':'wall capsule compare four runs motion','/robots':'explore browse robot families','/tools/Workbench':'overlay compare simulation measurement','/research/sources':'find citations publications papers datasets'}
+const searchable=(url,text)=>[url,text,aliases[url]].join(' ').toLowerCase()
+const matches=(data,terms)=>terms.every(term=>data.includes(term))
+let generation=0
 async function search(){
+ const order=++generation
+ results.setAttribute('aria-busy','true')
  const index=await entries(),q=term.value.trim().toLowerCase()
- const hits=index.filter(a=>a.join(' ').toLowerCase().includes(q)).sort((a,b)=>Number(b[1].toLowerCase().startsWith(q))-Number(a[1].toLowerCase().startsWith(q)))
+ if(order!==generation||!modal.open)return
+ const terms=words(q)
+ const hits=index.filter(a=>matches(searchable(a[0],a.join(' ')),terms)).sort((a,b)=>Number(b[1].toLowerCase().startsWith(q))-Number(a[1].toLowerCase().startsWith(q)))
  results.replaceChildren(...hits.map(row=>link(...row)))
  if(!hits.length)results.textContent=index.length?'No matches':'Search unavailable. Open Lab tools to browse.'
+ results.setAttribute('aria-busy','false')
+ el('result-count').textContent=hits.length?hits.length+' result'+(hits.length===1?'':'s'):results.textContent
  results.scrollTop=0
 }
 el('search').onclick=()=>{menu(false);modal.showModal();term.focus();term.select();search()}
@@ -35,12 +57,17 @@ modal.onclick=e=>{if(e.target===modal)modal.close()}
 term.oninput=search
 modal.onkeydown=e=>{
  const a=all('#results a'),idx=a.indexOf(document.activeElement)
- if(e.key==='Enter'&&idx<0){e.preventDefault();a[0]?.click()}
- if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();(a[idx+(e.key==='ArrowDown'?1:-1)]||term).focus()}
+ if(e.isComposing)return
+ if(e.key==='Enter'&&e.target===term){e.preventDefault();if(results.getAttribute('aria-busy')!=='true')a[0]?.click()}
+ if((idx>=0||e.target===term)&&['ArrowDown','ArrowUp'].includes(e.key)){
+  e.preventDefault()
+  const next=e.key==='ArrowDown'?idx+1:idx===-1?a.length-1:idx-1
+  ;(a[next]||term).focus()
+ }
 }
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape')menu(false)
- if(e.key.toLowerCase()==='k'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(modal.open)modal.close();else el('search').click()}
+ if(e.key==='Escape'&&el('nav').classList.contains('open'))menu(false)
+ if(!e.repeat&&e.key.toLowerCase()==='k'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(modal.open)modal.close();else el('search').click()}
 })
 let slide=0
 const slides=all('.spot article')
@@ -49,15 +76,18 @@ all('.pager button').forEach((b,i)=>b.onclick=()=>{
  slides.forEach((s,j)=>s.hidden=j!==slide)
  document.querySelector('.pager b').textContent=String(slide+1).padStart(2,'0')
 })
-if(slides.length&&location.hash.startsWith('#trial='))location.replace('/tools/Workbench'+location.hash)
+if(location.pathname==='/'&&location.hash.startsWith('#trial='))location.replace('/tools/Workbench'+location.hash)
 if(el('filter')){
  const input=el('filter'),scale=el('scale'),items=all(scale?'.model':'.block .item')
  input.value=query.get('q')||''
  if(scale)scale.value=['Micro','Nano','Milli'].includes(query.get('scale'))?query.get('scale'):''
  function filter(){
-  const text=input.value.trim().toLowerCase()
-  for(const a of items)a.hidden=!!((scale?.value&&a.dataset.scale!==scale.value)||![...a.children].map(t=>t.textContent).join(' ').toLowerCase().includes(text))
+  const terms=words(input.value)
+  for(const a of items)a.hidden=!!((scale?.value&&a.dataset.scale!==scale.value)||!matches(searchable(a.getAttribute('href'),a.textContent+' '+[...a.children].map(t=>t.textContent).join(' ')),terms))
   for(const block of all('.block'))block.hidden=!block.querySelector('.item:not([hidden])')
+  for(const a of all('.tool-links a[href^="#"]'))a.hidden=el(a.hash.slice(1))?.hidden
+  const jumps=document.querySelector('.tool-links[aria-label="Jump to category"]')
+  if(jumps)jumps.hidden=jumps.querySelectorAll('a:not([hidden])').length<2
   el('empty').hidden=items.some(a=>!a.hidden)
   if(scale){
    const list=query.get('layout')==='list'
@@ -65,7 +95,7 @@ if(el('filter')){
    el('grid').setAttribute('aria-pressed',!list);el('list').setAttribute('aria-pressed',list)
   }
   for(const [k,v] of [['q',input.value],['scale',scale?.value]])v?query.set(k,v):query.delete(k)
-  history.replaceState(null,'',location.pathname+(query.size?'?'+query:''))
+  history.replaceState(history.state,'',location.pathname+(query.size?'?'+query:'')+location.hash)
  }
  input.oninput=filter
  if(scale){scale.onchange=filter;for(const mode of ['grid','list'])el(mode).onclick=()=>{query.set('layout',mode);filter()}}
@@ -82,7 +112,8 @@ async function myLab(){
  el('clear').onclick=()=>{try{localStorage.removeItem('mm-recent')}catch{}el('recent').hidden=true}
  const install=el('install'),msg=el('message')
  if(['localhost','127.0.0.1'].includes(location.hostname)){install.hidden=true;msg.textContent='Running from the local package.';return}
- fetch('/api/session').then(r=>r.json()).then(({signedIn})=>{
+ fetch('/api/session').then(r=>r.json()).then(({signedIn,localOnly})=>{
+  if(localOnly||!el('account'))return
   const a=el('account')
   a.href=signedIn?'/signout-with-chatgpt':'/signin-with-chatgpt'
   a.textContent=signedIn?'Sign out':'Sign in with ChatGPT';a.hidden=false
@@ -109,3 +140,52 @@ async function myLab(){
  try{if((await navigator.serviceWorker.getRegistration())?.active)ready()}catch{}
 }
 if(el('install'))myLab()
+
+function paths(key){
+ try{const values=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(values)?values.filter(v=>typeof v==='string'):[]}catch{return []}
+}
+const pinsKey='mm-favourites'
+if(el('directory')){
+ const buttons=[]
+ const refresh=()=>{
+  const saved=new Set(paths(pinsKey))
+  for(const update of buttons)update(saved)
+ }
+ for(const item of all('#directory .item')){
+  const wrap=document.createElement('div'),pin=document.createElement('button')
+  const path=item.getAttribute('href'),title=item.querySelector('strong').textContent
+  wrap.className='pin-row'
+  item.replaceWith(wrap);wrap.append(item,pin)
+  pin.className='pin'
+  pin.setAttribute('aria-label','Favourite '+title)
+  pin.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true"><path stroke-linejoin="round" d="M12 2.8l3 6.1 6.8 1-4.9 4.8 1.2 6.7-6.1-3.2-6.1 3.2 1.2-6.7-4.9-4.8 6.8-1Z"/></svg>'
+  const update=saved=>{
+   const on=saved.has(path)
+   pin.setAttribute('aria-pressed',on)
+   pin.title=on?'Remove from favourites':'Add to favourites'
+  }
+  buttons.push(update)
+  pin.onclick=()=>{
+   const saved=paths(pinsKey),on=saved.includes(path)
+   try{
+    localStorage.setItem(pinsKey,JSON.stringify(on?saved.filter(p=>p!==path):[path,...saved]))
+    el('pinStatus').textContent=title+(on?' removed from favourites':' added to favourites on this browser')
+    refresh()
+   }catch{el('pinStatus').className='';el('pinStatus').textContent='Browser storage unavailable. Favourites could not be saved.'}
+  }
+ }
+ refresh()
+ window.addEventListener('pageshow',e=>{if(e.persisted)refresh()})
+ window.addEventListener('storage',e=>{if(!e.key||e.key===pinsKey)refresh()})
+}
+if(el('savedTools')){
+ const resumeTools=async()=>{
+  const data=await entries()
+  for(const [key,id] of [[pinsKey,'savedTools'],['mm-recent','recentTools']]){
+   const items=paths(key).map(p=>data.find(d=>d[0]===p)).filter(Boolean).slice(0,key===pinsKey?100:3)
+   el(id).hidden=!items.length
+   el(id).querySelector('.list').replaceChildren(...items.map(row=>link(...row)))
+  }
+ }
+ resumeTools();window.addEventListener('pageshow',e=>{if(e.persisted)resumeTools()})
+}

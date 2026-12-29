@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Snapshot checks · MicroMotion</title>
+<link rel="icon" href="/brand.svg"><link rel="stylesheet" href="/finish.css">
+<script src="/appearance.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-size:16px;line-height:1.5}
+header,nav,.row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+header{padding:0 18px;height:56px;background:var(--surface);border-bottom:1px solid var(--border)}
+a{display:flex;align-items:center;gap:8px;color:var(--g1);text-decoration:none;font-weight:550;min-height:44px}
+main{margin:clamp(20px,4vw,52px) auto;max-width:980px;padding:0 16px}
+h1{font-size:24px;letter-spacing:-.025em;margin:0}
+p,small{color:var(--g3);display:block;max-width:68ch}small{font-size:14px;margin:18px 0}
+nav{justify-content:flex-start;flex-wrap:wrap;margin-bottom:24px}
+button{font:inherit;font-weight:500;min-height:44px;padding:8px 14px;cursor:pointer;color:var(--g1);background:var(--surface);border:1px solid var(--edge);border-radius:6px}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+output{font-size:17px;font-weight:550}
+#rows{margin-top:12px;border-block:1px solid var(--edge)}
+.row{padding:10px 8px;min-height:46px;font-weight:450}
+.row+.row{border-top:1px solid var(--border)}
+a:hover,.pending{background:var(--hover)}
+span{font:14px var(--font-mono);text-align:right;color:var(--g3);overflow-wrap:anywhere}
+.issue span{color:var(--alert)}
+#stage{position:fixed;left:0;top:0;width:100%;height:100%;opacity:0;pointer-events:none;z-index:-1;overflow:hidden}
+iframe{border:0;width:100%;height:100%}
+@media(max-width:520px){header{font-size:14px;padding:0 12px}.row{flex-wrap:wrap;gap:2px 8px}span{font-size:13px}}
+</style></head>
+<body>
+<header><a href="/"><img src="/brand.svg" width="26" height="26" alt="">MicroMotion</a><a href="/layout-check.html">Layout checks</a></header>
+<main>
+<h1>Snapshot checks</h1>
+<p>Capture a sample, reopen it in a fresh copy of each instrument and check the settings. Your notebook stays untouched.</p>
+<nav><button id="run" class="primary">Run checks</button><button id="export" disabled>Download results</button></nav>
+<output id="status" aria-live="polite">Loading instruments…</output>
+<div id="rows"></div>
+<small>These checks cover settings and the connection to each tool. Device inputs, live frames and scientific accuracy need separate tests. Reports contain timings and results only.</small>
+<div id="stage" inert aria-hidden="true"></div>
+</main>
+<script src="/bridge.js"></script><script type="module" src="/instrument-check.js"></script>
+</body></html>
