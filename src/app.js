@@ -116,6 +116,7 @@ try{theme=localStorage.getItem('lab-theme')==='light'?'light':'dark'}catch{}
 const requestedTheme=new URLSearchParams(location.search).get('theme')
 if(['dark','light'].includes(requestedTheme))theme=requestedTheme
 async function api(path,data,method='POST'){
+ if(path==='session'&&navigator.onLine===false)return {signedIn:false,offline:true}
  if(path==='records'||path.startsWith('records/')){
   const identity=await session
   if(!identity.signedIn)return guestDB(path,data,method,api)

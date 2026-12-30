@@ -5,6 +5,9 @@ import {existsSync,readFileSync,mkdirSync} from 'node:fs'
 import {resolve,sep} from 'node:path'
 import {chromium} from 'playwright-core'
 import {testDatabase} from './fixture.mjs'
+import {designItem} from '../../src/design-project.js'
+import {robots,initialValues} from '../../src/library.js'
+import {stock,snapshot,change} from '../../src/designs.js'
 import {newProject,projectBundle} from '../../src/projects.js'
 import {dispatch} from '../../dist/preview/api/[name].js'
 
@@ -103,12 +106,25 @@ try{
  mkdirSync('outputs/browser',{recursive:true})
  const a=await profile(1440,900)
  const b=await profile(390,844)
- await a.setInputFiles('#sc-file',{name:'study.json',mimeType:'application/json',buffer:Buffer.from(projectBundle(newProject('Exeter study',1)))})
+ const project=newProject('Exeter study',1)
+ const r=robots.find(r=>r.id==='capsule'),v=initialValues(r),kit=stock(r.id)
+ const base=snapshot(r,v,kit)
+ change(r,v,kit,2,'material','Brass')
+ project.items.push(designItem('Shuttle comparison',snapshot(r,v,kit),base))
+ await a.setInputFiles('#sc-file',{name:'study.json',mimeType:'application/json',buffer:Buffer.from(projectBundle(project))})
  await button(a,'Upload').click()
  await a.getByText(/Up to date/).waitFor()
  await capture(a,'synced')
  await b.reload()
  await button(b,'Download').click()
+ await b.getByText(/Up to date/).waitFor()
+ await b.locator('#sc-rows a').click()
+ await b.locator('#pj-pins a').filter({hasText:'Shuttle comparison'}).click()
+ await b.waitForSelector('#rxCompare')
+ assert.equal(await b.inputValue('#rxMaterial'),'Brass')
+ await b.click('#rxRestore')
+ assert.equal(await b.inputValue('#rxMaterial'),'Tungsten')
+ await b.goto(site+'/sync')
  await b.getByText(/Up to date/).waitFor()
  await edit(b,'Phone notes')
  await edit(a,'Desktop notes')
