@@ -85,6 +85,10 @@ export async function verifyOffline(browser){
   await page.locator('#rxShelf a').first().click()
   await page.waitForSelector('#rxCompare')
   assert.equal(await page.locator('#rxMaterial').inputValue(),'Brass')
+  await page.click('#rxInverse')
+  await page.waitForSelector('#ivRows button')
+  await page.click('#ivOpen')
+  await page.waitForSelector('#rxCompare')
   assert.deepEqual(errors,[])
   console.log('Offline homepage, study, project designs and workspace passed.')
  }finally{

@@ -106,6 +106,7 @@ export function designControls(state,rebuild,choose,saveView){
   }
   if(current==='Slice')draw()
   const signature=designLink(snapshot(r,v,s))
+  $('Inverse').href=signature.replace('/robots/explorer?', '/robots/inverse?')+projectHash(preferred)
   if(previous!==signature){
    status('');previous=signature
    if(activePanel&&activePanel!==r.id)closeSave()
@@ -141,6 +142,7 @@ export function designControls(state,rebuild,choose,saveView){
    if(target!=='local'){
     const result=attachDesign(localStorage,target==='new'?'':target.slice(3),$('ProjectName').value,name,data,baseline)
     preferred=result.project.id
+    $('Inverse').hash=projectHash(preferred)
     designsLink.href=designPath(preferred)
     closeSave();savedMessage($('Status'),result);$('Save').focus()
     history.replaceState(history.state,'',location.pathname+location.search+projectHash(preferred))

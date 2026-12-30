@@ -22,6 +22,8 @@ if(portable){
  await compile('/sync.js','hosting/client/main.js',{define:{...define,__MM_CLOUD_DEFAULTS__:JSON.stringify(url?{url,key}:null)}})
 }
 await compile('/design-shelf.js','src/design-shelf.js')
+await compile('/inverse.js','src/inverse.js')
+await compile('/inverse-worker.js','src/inverse-worker.js')
 await compile('/explorer.js','src/explorer.js')
 await compile('/atlas-mj.js','src/atlas-mj.js',{external:['/mujoco.js']})
 for(const file of ['field','effects','attribution','attribution-worker','trajectories','plan-nav'])await compile('/'+file+'.js','src/'+file+'.js')

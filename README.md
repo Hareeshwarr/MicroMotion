@@ -4,6 +4,10 @@
 
 MicroMotion is a browser-based laboratory for exploring small-scale robots, designing experiments and comparing simulated responses with measurements. The lab runs locally with Node.js 24. GPU acceleration through the included Colab notebook is optional.
 
+## v75 · Inverse design
+
+[Find an assembly for a target response](https://micromotion-lab-preview.vercel.app/robots/inverse). Set a target band, choose adjustable inputs and compare designs under simulated variation. Open an alternative in Robot studio with the original design as its baseline. See the [worked capsule example and methods](RELEASE-v75.md).
+
 ## v74 · Project designs
 
 Save an assembly and its baseline inside a [research project](https://micromotion-lab-preview.vercel.app/projects). Open [Saved designs](https://micromotion-lab-preview.vercel.app/robots/designs) to compare project revisions or attach a standalone design. Move the project through JSON export or explicit Project sync. See the [transfer guide](RELEASE-v74.md).

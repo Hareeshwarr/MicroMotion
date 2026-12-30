@@ -5,6 +5,7 @@ const portable=process.env.MM_HOST==='portable'
 const links=[
  ['/workspace',LayoutDashboard,'Overview'],
  ['/robots/explorer',Box,'Robot studio'],
+ ['/robots/inverse',SlidersHorizontal,'Inverse design'],
  ['/robots/designs',Layers3,'Saved designs'],
  ['/robots',Boxes,'Robot library'],
  ['/tools',FlaskConical,'Lab tools'],

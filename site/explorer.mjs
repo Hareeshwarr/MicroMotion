@@ -51,7 +51,7 @@ export default `<link rel="stylesheet" href="/explorer.css">
 <svg id="rxPlot" role="img" viewBox="0 0 440 118"></svg>
 <div class="rx-ends"><span id="rxLow"></span><span id="rxHigh"></span></div><p id="rxLegend"></p>
 </div>
-<p id="rxTransfer"></p><a id="rxBuild" href="/builder?robot=capsule">Open model inputs in builder</a>
+<a id="rxInverse" href="/robots/inverse">Find a design for a target ↗</a><p id="rxTransfer"></p><a id="rxBuild" href="/builder?robot=capsule">Open model inputs in builder</a>
 <details><summary>Geometry and model limits</summary><p id="rxNotes"></p><p id="rxLimits"></p><p>Concept geometry and model estimates. No hardware validation.</p></details>
 </div>
 </section>

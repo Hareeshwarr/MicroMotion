@@ -1,3 +1,4 @@
+import {verifyInverse} from './inverse-test.mjs'
 import {verifyDesigns,verifyProjectDesigns} from './design-test.mjs'
 // Serve only local release assets through Chromium request interception.
 import {verifyLibrary} from './library-test.mjs'
@@ -43,6 +44,7 @@ async function check(path,width,theme){
  await page.goto(host+path+'?theme='+theme)
  await page.waitForSelector('main')
  if(path==='/robots/explorer')await $('#rxList button').first().waitFor()
+ if(path==='/robots/inverse')await $('#ivRows button').first().waitFor()
  await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})
  if(path==='/sync')await $('#sc-guest:not([aria-busy])').waitFor()
  const stats=await page.evaluate(()=>({
@@ -60,7 +62,7 @@ async function check(path,width,theme){
  if([390,1440].includes(width)&&['/','/workspace','/research','/robots/explorer'].includes(path))await page.screenshot({path:out+'/'+(path.slice(1).replace('/','-')||'home')+'-'+width+'.png'})
 }
 try{
- for(const path of ['/','/workspace','/research','/robots/explorer','/robots/designs','/robots','/my-lab','/sync','/guides','/tools','/tools/all','/investigations','/research/library','/research/experiment','/research/exeter','/research/graph','/research/world']){
+ for(const path of ['/','/workspace','/research','/robots/explorer','/robots/inverse','/robots/designs','/robots','/my-lab','/sync','/guides','/tools','/tools/all','/investigations','/research/library','/research/experiment','/research/exeter','/research/graph','/research/world']){
   for(const width of [320,390,768,1024,1440,3840]){
    await check(path,width,[320,768,3840].includes(width)?'light':'dark')
   }
@@ -122,6 +124,7 @@ try{
  await verifyDesigns(page,host)
  await verifyLibrary(page,host)
  await verifyProjectDesigns(page,host)
+ await verifyInverse(page,host)
  assert.deepEqual(issues,[])
  console.log('Desktop and mobile flows passed.')
  await verifyOffline(browser)
