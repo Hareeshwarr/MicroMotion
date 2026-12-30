@@ -1,0 +1,9 @@
+:is(#rlDetail,#rgInspect) .s2-panel{font-size:13px;line-height:1.35;margin:16px 0 0;border-top:1px solid var(--line);color:var(--ink)}
+.s2-panel>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 8px}
+.s2-panel span,.s2-panel dt{font-size:12px;color:var(--secondary)}
+:is(#rlDetail,#rgInspect) .s2-panel a{display:flex;align-items:center;width:auto;padding:0;min-height:44px;margin:0;border:0;border-radius:0;background:transparent;font-size:13px;font-weight:550}
+:is(#rlDetail,#rgInspect) .s2-panel a:hover{text-decoration:underline;text-underline-offset:3px}
+.s2-panel dl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:6px 0 0}
+.s2-panel dd{font:500 17px/1.6 var(--mono);font-variant-numeric:tabular-nums;margin:0}
+#rg .rg-legend[data-map] span::before{display:none}
+#rg .rg-legend[data-map]{line-height:1.5}

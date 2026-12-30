@@ -1,6 +1,7 @@
 import {glyph} from './workspace.mjs'
 import {Search,RefreshCw,Bookmark,ArrowUpRight,Bell} from 'lucide'
-export default `<link rel="stylesheet" href="/library.css">
+export default `<link rel="stylesheet" href="/scholar.css">
+<link rel="stylesheet" href="/library.css">
 <div class="intro"><h1>Paper library</h1><a href="/research/graph" class="outline">Research graph ${glyph(ArrowUpRight,15)}</a></div>
 <div id="rl">
 <form id="rlForm">

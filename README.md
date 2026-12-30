@@ -4,6 +4,12 @@
 
 MicroMotion is a browser-based laboratory for exploring small-scale robots, designing experiments and comparing simulated responses with measurements. The lab runs locally with Node.js 24. GPU acceleration through the included Colab notebook is optional.
 
+## v78 · Follow citations between papers
+
+Open the [capsule study](https://micromotion-lab-preview.vercel.app/research/library?record=10.1007%2Fs11071-025-12175-z) and follow **Explore 3 citation links** to the [citation graph](https://micromotion-lab-preview.vercel.app/research/graph?doi=10.1007%2Fs11071-025-12175-z&mode=citations). Select a paper and choose **Focus this record** to trace references in either direction. JSON exports include the source, retrieval date and citing and cited DOIs.
+
+[Data coverage, limitations and optional production refresh](RELEASE-v78.md)
+
 ## v77 · Inspect a simulated camera fault
 
 [Try Bench check](https://micromotion-lab-preview.vercel.app/research/exeter/analysis#bench) and select **Try sample trace**. Inspect a missing interval and a 0.320 s camera freeze. You can also send measurements directly from Video tracker, find instruments by [workflow](https://micromotion-lab-preview.vercel.app/tools), or [open a research experiment](https://micromotion-lab-preview.vercel.app/research?collection=ready).

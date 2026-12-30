@@ -1,10 +1,11 @@
-export default `<link rel="stylesheet" href="/graph.css">
+export default `<link rel="stylesheet" href="/scholar.css">
+<link rel="stylesheet" href="/graph.css">
 <article id="rg">
 <div class="rg-head"><a href="/research">← Research</a><a href="/research/world">Observatory ↗</a><a href="/research/sources">Source library ↗</a></div>
 <div class="rg-head"><h1>Research graph</h1><button id="rgExport">Export JSON ↓</button></div>
 <div class="rg-settings">
 <label>Focus record<select id="rgFocus"></select></label>
-<label>Connections<select id="rgMode"><option value="all">All connections</option><option value="metadata">Metadata only</option><option value="related">Related records</option><option value="tools">Suggested tools</option></select></label>
+<label>Connections<select id="rgMode"><option value="all">All connections</option><option value="citations">Citations in library</option><option value="metadata">Metadata only</option><option value="related">Related records</option><option value="tools">Suggested tools</option></select></label>
 </div>
 <p role="status" hidden id="rgNotice"></p>
 <div class="rg-shell">

@@ -1,3 +1,5 @@
+import seed from '../src/scholar-seed.json' with {type:'json'}
+import {refresh} from './scholar.mjs'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {dirname} from 'node:path'
 import {createHash} from 'node:crypto'
@@ -14,3 +16,9 @@ for(const [name,body] of files){
  writeFileSync('web/'+name,Buffer.from(body,'base64'))
 }
 console.log('Extracted',count,'MicroMotion files')
+
+// Optional supplement outside the immutable offline bundle. Never ship the key.
+const scholar=process.env.VERCEL_ENV==='production'
+ ?await refresh(seed,process.env.SEMANTIC_SCHOLAR_API_KEY):seed
+writeFileSync('web/scholar-current.json',JSON.stringify(scholar))
+console.log('Semantic Scholar',scholar===seed?'bundled':'refreshed',Object.keys(scholar.papers).length,'papers')

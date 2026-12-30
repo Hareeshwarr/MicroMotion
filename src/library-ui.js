@@ -1,3 +1,4 @@
+import {checkSnapshot,scholarPanel} from './scholar-ui.js'
 import {$,el,link} from './world-ui.js'
 import {collection,fromPMC,merge,matches,topics,watchUpdate} from './library-core.js'
 import {reference} from './graph-core.js'
@@ -100,6 +101,7 @@ function preview(r){
   if(ex)links.append(link('Related tool',ex.path))
   detail.append(links)
  }
+ if(r.kind==='Paper'&&r.doi)detail.append(scholarPanel(r.doi))
  const target=el('div')
  detail.append(target)
  projectAction(target,{...r,topic:r.topics[0]})
@@ -261,7 +263,12 @@ async function checkFollowed(){
   }
  }
 }
+if(selected&&!params.has('tab')&&mobile.matches)root.dataset.detail='true'
 read();render();checkFollowed()
+checkSnapshot(()=>{
+ const slot=detail.querySelector('.s2-panel'),record=db.get(selected)
+ if(slot&&record?.doi)slot.replaceWith(scholarPanel(record.doi))
+})
 window.addEventListener('pageshow',e=>{if(e.persisted){read();render()}})
 window.addEventListener('storage',e=>{
  if(e.key===storage||!e.key){session++;loading=false;read();render()}

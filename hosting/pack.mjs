@@ -54,5 +54,5 @@ for(let i=0;i<data.length;i+=360000){
  parts.push(part)
 }
 json('manifest.json',{parts,sha256:createHash('sha256').update(data).digest('hex'),count:files.size})
-fs.copyFileSync('hosting/unpack.mjs',out+'/unpack.mjs')
+await build({entryPoints:['hosting/unpack.mjs'],platform:'node',target:'node24',format:'esm',bundle:true,outfile:out+'/unpack.mjs'})
 console.log(files.size,'assets',rewrites.length,'rewrites',data.length,'compressed bytes')

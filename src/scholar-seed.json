@@ -1,0 +1,382 @@
+{
+  "at": "2026-12-30T22:13:08.854Z",
+  "dois": [
+    "10.1007/s11071-025-12175-z",
+    "10.1007/s11044-025-10052-6",
+    "10.1007/s11071-024-10653-4",
+    "10.1098/rsif.2026.0195",
+    "10.1002/adma.202508180",
+    "10.1038/s41586-025-09049-0",
+    "10.1126/scirobotics.aaz0492",
+    "10.1039/d6lp00313c",
+    "10.1038/s41467-025-65459-8",
+    "10.1002/smll.76039",
+    "10.1002/adma.202507503",
+    "10.1126/scirobotics.adf9001",
+    "10.1126/scirobotics.adp7854",
+    "10.1126/sciadv.aea9947",
+    "10.1126/scirobotics.adi5155",
+    "10.1016/j.csbj.2024.08.022",
+    "10.1371/journal.pone.0289725",
+    "10.1177/21695172261485887",
+    "10.3389/frobt.2022.1059026",
+    "10.1002/advs.77508",
+    "10.1162/artl.a.489",
+    "10.1371/journal.pone.0283316",
+    "10.1002/adma.73957",
+    "10.1038/s41551-026-01771-y",
+    "10.1038/s41467-021-24916-w",
+    "10.1021/acsnano.6c02416",
+    "10.1002/chem.202201278",
+    "10.1103/gzd7-n5ph",
+    "10.1021/acsnano.5c09448",
+    "10.1140/epje/s10189-025-00496-1",
+    "10.1038/s41598-022-25572-w",
+    "10.1038/s41467-024-44995-9",
+    "10.1002/smsc.202500180",
+    "10.1126/science.adx1708",
+    "10.1039/d5na00313j",
+    "10.1126/sciadv.adw8578",
+    "10.3390/mi10010065",
+    "10.1002/advs.76128",
+    "10.1021/acsnano.2c11733",
+    "10.1126/sciadv.abm5752",
+    "10.1007/s11012-020-01237-8",
+    "10.1007/s11071-022-07539-8",
+    "10.1002/admt.71240",
+    "10.1002/advs.202517936",
+    "10.1103/physreve.69.062901"
+  ],
+  "papers": {
+    "10.1007/s11071-025-12175-z": {
+      "id": "252547a488bf51d54c80c2d16f80571181e86088",
+      "citations": 4,
+      "references": 56,
+      "open": true,
+      "cites": [
+        "10.1007/s11044-025-10052-6",
+        "10.1007/s11071-022-07539-8",
+        "10.1007/s11012-020-01237-8"
+      ]
+    },
+    "10.1007/s11044-025-10052-6": {
+      "id": "09e388c99facba64cef0038b63b3dc9916f3b5aa",
+      "citations": 8,
+      "references": 57,
+      "open": true,
+      "cites": [
+        "10.1007/s11012-020-01237-8"
+      ]
+    },
+    "10.1007/s11071-024-10653-4": {
+      "id": "e3b2998a3e5ebfa3a3262c26189f05382fedaa49",
+      "citations": 6,
+      "references": 56,
+      "open": true,
+      "cites": [
+        "10.1007/s11071-022-07539-8",
+        "10.1007/s11012-020-01237-8"
+      ]
+    },
+    "10.1098/rsif.2026.0195": {
+      "id": "86f9157e6e19ae1a0e7409a16670f931b49adfce",
+      "citations": 3,
+      "references": 52,
+      "open": true,
+      "cites": []
+    },
+    "10.1002/adma.202508180": {
+      "id": "a30bce98f2df5e8d078a4ef2e451f8ed42d94d24",
+      "citations": 16,
+      "references": 41,
+      "open": true,
+      "cites": [
+        "10.1038/s41586-025-09049-0",
+        "10.1126/scirobotics.adi5155"
+      ]
+    },
+    "10.1038/s41586-025-09049-0": {
+      "id": "db6911df71bcee190b9e297f438399533fb667d8",
+      "citations": 36,
+      "references": 35,
+      "open": true,
+      "cites": []
+    },
+    "10.1126/scirobotics.aaz0492": {
+      "id": "850d93ad44819a84bae4dc6af0e2f1d3d1b75afb",
+      "citations": 161,
+      "references": 67,
+      "open": false,
+      "cites": []
+    },
+    "10.1039/d6lp00313c": {
+      "id": "0b26e20ca87d84eb01c02257bcbe55ef43b1d28d",
+      "citations": 0,
+      "references": 0,
+      "open": true,
+      "cites": []
+    },
+    "10.1038/s41467-025-65459-8": {
+      "id": "41f89ecfadbac9c5a4a42815c3d959b5d20da45c",
+      "citations": 22,
+      "references": 74,
+      "open": true,
+      "cites": [
+        "10.1126/sciadv.abm5752"
+      ]
+    },
+    "10.1002/smll.76039": {
+      "id": "c9f273737f202e741f2c97054ae74f39a97771bc",
+      "citations": 0,
+      "references": 74,
+      "open": true,
+      "cites": []
+    },
+    "10.1002/adma.202507503": {
+      "id": "f224bdfeb0dac8684cc6ce5cba1e7ea2cf02f70a",
+      "citations": 13,
+      "references": 5,
+      "open": true,
+      "cites": []
+    },
+    "10.1126/scirobotics.adf9001": {
+      "id": "8b33a39f89eea8d557f9c6a3529a685c874a606b",
+      "citations": 79,
+      "references": 63,
+      "open": false,
+      "cites": []
+    },
+    "10.1126/scirobotics.adp7854": {
+      "id": "78c8b60a611144af3e28005d1954346f2d479f1b",
+      "citations": 50,
+      "references": 44,
+      "open": false,
+      "cites": []
+    },
+    "10.1126/sciadv.aea9947": {
+      "id": "37d2951142c7481e9485af675d884bd977155a62",
+      "citations": 6,
+      "references": 37,
+      "open": true,
+      "cites": []
+    },
+    "10.1126/scirobotics.adi5155": {
+      "id": "63b85d672b85c7fdab801a17ae0d1eada5ddda49",
+      "citations": 44,
+      "references": 73,
+      "open": false,
+      "cites": []
+    },
+    "10.1016/j.csbj.2024.08.022": {
+      "id": "b385b388da4d3f6590d3559cd7f216545ae4883a",
+      "citations": 9,
+      "references": 52,
+      "open": true,
+      "cites": []
+    },
+    "10.1371/journal.pone.0289725": {
+      "id": "54662397692a1f7497b4d5dd2b1389926f4db548",
+      "citations": 2,
+      "references": 52,
+      "open": true,
+      "cites": []
+    },
+    "10.1177/21695172261485887": {
+      "id": "f4529cd41ba64e83d3ec9f205cfa00a8a390db58",
+      "citations": 1,
+      "references": 14,
+      "open": false,
+      "cites": []
+    },
+    "10.3389/frobt.2022.1059026": {
+      "id": "6baade3d11fb344843d9e8fbb42fd8f0c1cda1d8",
+      "citations": 65,
+      "references": 56,
+      "open": true,
+      "cites": []
+    },
+    "10.1002/advs.77508": {
+      "id": "6ebe2efc2f8e66b7bbce3f47ab3d42a344493f17",
+      "citations": 0,
+      "references": 50,
+      "open": true,
+      "cites": [
+        "10.1038/s41467-024-44995-9"
+      ]
+    },
+    "10.1162/artl.a.489": {
+      "id": "faf4f309ce8f525849e6f0a60356bc88cc8fc958",
+      "citations": 0,
+      "references": 0,
+      "open": false,
+      "cites": []
+    },
+    "10.1371/journal.pone.0283316": {
+      "id": "47a145b21905463f7d6ed68fd8bf5a86a565e2f3",
+      "citations": 14,
+      "references": 28,
+      "open": true,
+      "cites": []
+    },
+    "10.1002/adma.73957": {
+      "id": "4a9b33f39876ec7b12bf55b8aef95e6698273f74",
+      "citations": 3,
+      "references": 20,
+      "open": true,
+      "cites": []
+    },
+    "10.1038/s41551-026-01771-y": {
+      "id": "b4863edf39fbc6fad1f6037079d1b39ae1f9f9bb",
+      "citations": 2,
+      "references": 33,
+      "open": false,
+      "cites": []
+    },
+    "10.1038/s41467-021-24916-w": {
+      "id": "1099c7d2f68fcbbed72d884874e52dd3761ac5fe",
+      "citations": 210,
+      "references": 63,
+      "open": true,
+      "cites": []
+    },
+    "10.1021/acsnano.6c02416": {
+      "id": "aa1d64a89379c918fda915fd64cc8897a6b49483",
+      "citations": 9,
+      "references": 39,
+      "open": false,
+      "cites": []
+    },
+    "10.1103/gzd7-n5ph": {
+      "id": "8a487d24b33caeaef2cdae5949ff70b15abe6300",
+      "citations": 1,
+      "references": 0,
+      "open": false,
+      "cites": []
+    },
+    "10.1021/acsnano.5c09448": {
+      "id": "97900f87e8f468dc24f2bc74d2bac8f2229f51e2",
+      "citations": 4,
+      "references": 61,
+      "open": false,
+      "cites": []
+    },
+    "10.1140/epje/s10189-025-00496-1": {
+      "id": "dbb158d6794e5fbebf33f2acf4ed71388fd04571",
+      "citations": 1,
+      "references": 32,
+      "open": false,
+      "cites": []
+    },
+    "10.1038/s41598-022-25572-w": {
+      "id": "2f482636d4d8a2edcb00b02da21f4724f4680b0f",
+      "citations": 22,
+      "references": 47,
+      "open": true,
+      "cites": []
+    },
+    "10.1038/s41467-024-44995-9": {
+      "id": "b3647405b2f2b438f15ec1d1f52a55ee71c9dc3a",
+      "citations": 170,
+      "references": 57,
+      "open": true,
+      "cites": []
+    },
+    "10.1002/smsc.202500180": {
+      "id": "c5580b7c8a1365f868052e616037c9b21c1343af",
+      "citations": 2,
+      "references": 11,
+      "open": true,
+      "cites": []
+    },
+    "10.1126/science.adx1708": {
+      "id": "d4e519f590214ad255d8f8adf3d16cff40988950",
+      "citations": 162,
+      "references": 30,
+      "open": true,
+      "cites": [
+        "10.1126/sciadv.abm5752"
+      ]
+    },
+    "10.1039/d5na00313j": {
+      "id": "fc20830513c4c8a01cd991ff5b6f9858a40a3739",
+      "citations": 2,
+      "references": 32,
+      "open": true,
+      "cites": []
+    },
+    "10.1126/sciadv.adw8578": {
+      "id": "a5e51dfa5e85c28c6cb500e7edb9e4cf68201df9",
+      "citations": 15,
+      "references": 46,
+      "open": true,
+      "cites": []
+    },
+    "10.3390/mi10010065": {
+      "id": "12dc04fa18edd463083c7936c4e5aec983185762",
+      "citations": 17,
+      "references": 39,
+      "open": true,
+      "cites": []
+    },
+    "10.1002/advs.76128": {
+      "id": "157db4e552742438a390086fff1bba4411b4b6ca",
+      "citations": 0,
+      "references": 41,
+      "open": true,
+      "cites": [
+        "10.1126/science.adx1708"
+      ]
+    },
+    "10.1021/acsnano.2c11733": {
+      "id": "8f3df5f1c1c1e421cd2cf0ae9f6cd9c8a51c58e7",
+      "citations": 92,
+      "references": 316,
+      "open": false,
+      "cites": []
+    },
+    "10.1126/sciadv.abm5752": {
+      "id": "8da5fed787f51ee840dd27f492226510a58a97cd",
+      "citations": 139,
+      "references": 56,
+      "open": true,
+      "cites": []
+    },
+    "10.1007/s11012-020-01237-8": {
+      "id": "73a5e9049170c6dc4352023f2da5821e2b080d75",
+      "citations": 63,
+      "references": 38,
+      "open": true,
+      "cites": []
+    },
+    "10.1007/s11071-022-07539-8": {
+      "id": "b8d02086c964b64c7a1c17360039d1ed4594155d",
+      "citations": 28,
+      "references": 42,
+      "open": true,
+      "cites": [
+        "10.1007/s11012-020-01237-8"
+      ]
+    },
+    "10.1002/admt.71240": {
+      "id": "4f48e43562524bb147525215e0b2b599eda014e2",
+      "citations": 1,
+      "references": 57,
+      "open": true,
+      "cites": []
+    },
+    "10.1002/advs.202517936": {
+      "id": "bf4f758e18a00a51f155e7eb022d38c001f569d4",
+      "citations": 0,
+      "references": 74,
+      "open": true,
+      "cites": []
+    },
+    "10.1103/physreve.69.062901": {
+      "id": "fa6ab051907c6ad2b6bd7633fcc641d1808419ee",
+      "citations": 489,
+      "references": 15,
+      "open": true,
+      "cites": []
+    }
+  }
+}

@@ -1,3 +1,5 @@
+import {citationGraph} from './scholar-core.js'
+import {scholar,scholarPanel,checkSnapshot,stamp} from './scholar-ui.js'
 import catalog from './research-catalog.json'
 import seed from './world-seed.json'
 import {cleanDOI,reference,indexRecords,graph} from './graph-core.js'
@@ -9,10 +11,22 @@ function options(){
  for(const r of records.values())select.add(new Option((r.year||r.kind)+' · '+r.title,r.doi))
  if(current)select.value=current.doi
 }
+const legend=document.querySelector('#rg .rg-legend'),foot=document.querySelector('#rg .rg-foot')
+const originalLegend=[...legend.children],originalFoot=foot.textContent
 function focus(doi){
  current=records.get(doi);select.value=doi
- model=graph(current,records,catalog,$('rgMode').value)
- history.replaceState(null,'','?doi='+encodeURIComponent(doi))
+ const mode=$('rgMode').value,map=mode==='citations'
+ model=map?citationGraph(scholar,current,records):graph(current,records,catalog,mode)
+ legend.toggleAttribute('data-map',map)
+ if(map){
+  const total=model.edges.length
+  const label=!scholar.papers[doi]?'No matching paper in this snapshot':total?total+' library '+(total===1?'link':'links'):'No links to other papers in this library'
+  legend.replaceChildren(el('span',label+' · Semantic Scholar · '+stamp()))
+  foot.textContent='“Cites” lists references of the focus paper. “Cited by” lists papers that reference it. Only exact DOI matches in this library appear here. The paper counts cover the wider Semantic Scholar index.'
+ }else{
+  legend.replaceChildren(...originalLegend);foot.textContent=originalFoot
+ }
+ history.replaceState(null,'','?doi='+encodeURIComponent(doi)+(map?'&mode=citations':''))
  picked=0;draw()
 }
 function inspect(id){
@@ -31,6 +45,7 @@ function inspect(id){
  if(n.location)aside.append(link('Locate on map →','/research/world?'+new URLSearchParams({doi,site:n.site})))
  if(n.url)aside.append(link('Software source ↗',n.url))
  if(n.route)aside.append(link('Open workspace →',n.route))
+ if((n.doi||!id)&&records.get(doi)?.kind==='Paper')aside.append(scholarPanel(doi,model.mode!=='citations'))
  aside.scrollTop=0
 }
 function svg(tag,a,t){
@@ -41,7 +56,7 @@ function svg(tag,a,t){
 }
 function draw(){
  const width=scene.parentElement.clientWidth||780,mobile=width<620,half=width/2
- const left=model.edges.filter(e=>e.type==='metadata'),right=model.edges.filter(e=>e.type==='suggestion')
+ const left=model.edges.filter(e=>e.type==='metadata'||e.relation==='Cited by'),right=model.edges.filter(e=>e.type==='suggestion'||e.relation==='Cites')
  const h=mobile?model.nodes.length*60+12:Math.max(5,left.length,right.length)*83
  const w=mobile?Math.max(110,width-42):Math.min(236,Math.floor(width*.28))
  const positions=[[mobile?10:half-w/2,mobile?6:h/2-26]]
@@ -54,8 +69,9 @@ function draw(){
  }
  for(const {id,kind,label} of model.nodes){
   const [x,y]=positions[id],limit=Math.floor((w-26)/7.6)
-  const g=svg('g',{role:'button',tabindex:0,'data-id':id,'aria-label':kind+' · '+label,transform:'translate('+x+' '+y+')',class:model.edges[id-1]?.type==='suggestion'?'suggest':''})
-  g.append(svg('title',{},label),svg('rect',{width:w,height:52,rx:7}),svg('text',{x:11,y:18,class:'rg-kind'},kind.toUpperCase()),svg('text',{x:11,y:38},label.length>limit?label.slice(0,limit-1)+'…':label))
+  const short=label.length>limit?label.slice(0,limit-1)+'…':label
+  const g=svg('g',{role:'button',tabindex:0,'data-id':id,'aria-label':kind.toUpperCase()+' '+short,'aria-description':label,transform:'translate('+x+' '+y+')',class:model.edges[id-1]?.type==='suggestion'?'suggest':''})
+  g.append(svg('rect',{width:w,height:52,rx:7}),svg('text',{x:11,y:18,class:'rg-kind'},kind.toUpperCase()),' ',svg('text',{x:11,y:38},short))
   scene.append(g)
   for(const t of g.querySelectorAll('text'))if(t.getComputedTextLength&&t.getComputedTextLength()>w-19){t.setAttribute('textLength',w-19);t.setAttribute('lengthAdjust','spacingAndGlyphs')}
   g.onclick=()=>inspect(id)
@@ -118,6 +134,16 @@ $('rgMode').onchange=()=>focus(current.doi)
 window.addEventListener('resize',draw)
 options()
 const doi=cleanDOI(new URLSearchParams(location.search).get('doi'))
+if(new URLSearchParams(location.search).get('mode')==='citations')$('rgMode').value='citations'
 focus(records.has(doi)?doi:'10.21227/tk3a-1g56')
 results([...records.values()].filter(r=>r.kind==='Dataset'),'Bundled dataset references')
 if(doi&&!records.has(doi))search(doi,true)
+
+checkSnapshot(()=>{
+ if(model.mode==='citations'){
+  const prev=model.nodes[picked]?.doi
+  focus(current.doi)
+  const match=model.nodes.find(n=>n.doi===prev)
+  if(match)inspect(match.id)
+ }else inspect(picked)
+})
