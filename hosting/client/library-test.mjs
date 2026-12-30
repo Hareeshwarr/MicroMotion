@@ -57,8 +57,11 @@ export async function verifyLibrary(page,host){
  await $('[data-tab="watch"]').click()
  assert.equal(await $('#rlRows button').count(),1)
  await $('#rlWatch section button').nth(1).click()
- await page.waitForFunction(()=>document.querySelector('#rlCount').textContent.includes('Crossref'))
- assert.match(await $('#rlCount').textContent(),/Baseline set/)
+ // The progress message also names Crossref. Wait for the provider change
+ // to be saved before checking the final message and the loaded record.
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('mm:library:2')).watches[0].provider==='Crossref')
+ assert.match(await $('#rlCount').textContent(),/Crossref · Baseline set/)
+ assert.match(await $('#rlRows').innerText(),/Alternative source/)
  await $('[data-tab="watch"]').click()
  await $('#rlWatch input').check()
  await page.evaluate(()=>{
