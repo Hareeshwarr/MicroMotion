@@ -1,3 +1,4 @@
+import {verifyBench} from './bench-test.mjs'
 import {verifyInverse} from './inverse-test.mjs'
 import {verifyDesigns,verifyProjectDesigns} from './design-test.mjs'
 // Serve only local release assets through Chromium request interception.
@@ -27,7 +28,7 @@ await context.route('**/*',async route=>{
  const name=config.rewrites.find(r=>r.source===path)?.destination||(path==='/'?'/index.html':path)
  const file=resolve(root,'.'+name)
  if(!file.startsWith(root+sep)||!existsSync(file)){issues.push('Missing '+path);return route.abort()}
- return route.fulfill({path:file,headers})
+ return route.fulfill({path:file,headers:path.endsWith('.woff2')?{...headers,'Access-Control-Allow-Origin':'*'}:headers})
 })
 const page=await context.newPage()
 page.setDefaultTimeout(15000)
@@ -68,6 +69,18 @@ try{
   }
   console.log('Checked',path,issues.length)
  }
+ await check('/workspace',390,'dark')
+ await page.keyboard.press('Control+k')
+ await $('#results a').first().waitFor()
+ assert.equal(await $('#results a').count(),8)
+ await $('#term').fill('bench check')
+ await page.keyboard.press('ArrowDown')
+ await page.waitForSelector('#results a:focus')
+ assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('href')),'/research/exeter/analysis#bench')
+ await page.keyboard.press('Enter')
+ await page.waitForURL('**/research/exeter/analysis#bench')
+ await page.waitForSelector('#ex input[type=file]:visible')
+ await verifyBench(page,host)
  await check('/',390,'dark')
  await $('#menu').click()
  await $('#nav a[href="/research"]').click()

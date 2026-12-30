@@ -24,12 +24,19 @@ async function serve(req,res){
  const dest=config.rewrites.find(r=>r.source===path)?.destination
  const file=resolve(web,'.'+(dest||(path==='/'?'/index.html':path)))
  if(!file.startsWith(web+sep))throw Error('Outside release')
- const data=await readFile(file)
+ let data=await readFile(file)
+ if(path==='/sw.js'&&url.search==='?revision=2'){
+  data=Buffer.from(data.toString().replace(/var SW_VERSION = "[^"]+";/,'var SW_VERSION = "upgrade-test";'))
+ }
  res.writeHead(200,{...headers,'Content-Type':mime[file.split('.').at(-1)]||'application/octet-stream'})
  res.end(data)
 }
 export async function verifyOffline(browser){
- const server=createServer((req,res)=>serve(req,res).catch(()=>{res.writeHead(404);res.end()}))
+ const requests=[]
+ const server=createServer((req,res)=>{
+  requests.push(req.url)
+  serve(req,res).catch(()=>{res.writeHead(404);res.end()})
+ })
  server.listen(0,'127.0.0.1')
  await once(server,'listening')
  const base='http://127.0.0.1:'+server.address().port
@@ -38,8 +45,8 @@ export async function verifyOffline(browser){
   const page=await context.newPage(),errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto(base)
-  await page.evaluate(async()=>{
-   const reg=await navigator.serviceWorker.register('/sw.js')
+  const install=script=>page.evaluate(async script=>{
+   const reg=await navigator.serviceWorker.register(script)
    const worker=reg.installing
    if(worker)await new Promise((ok,fail)=>{
     const check=()=>{
@@ -49,9 +56,21 @@ export async function verifyOffline(browser){
     worker.addEventListener('statechange',check)
     check()
    })
-  })
+  },script)
+  await install('/sw.js')
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+  // Test a new revision with identical assets and one missing cached stylesheet.
+  await page.evaluate(async()=>{
+   const name=(await caches.keys()).find(k=>k.startsWith('micromotion-shell-'))
+   if(!await (await caches.open(name)).delete('/home.css'))throw Error('Missing home stylesheet')
+  })
+  requests.length=0
+  await install('/sw.js?revision=2')
+  assert(requests.includes('/home.css')&&requests.includes('/api/tracks')&&requests.includes('/app.js'))
+  assert(!requests.includes('/mujoco.wasm'),'An unchanged verified WASM asset should be reused')
   await context.setOffline(true)
+  assert(await page.evaluate(async()=> (await (await fetch('/mujoco.wasm')).arrayBuffer()).byteLength>1000000))
+  console.log('Offline upgrade, cache miss and verified reuse passed.')
   page.on('request',r=>{if(new URL(r.url()).pathname==='/api/session')errors.push('Session requested while offline')})
   assert((await page.reload()).fromServiceWorker())
   await page.click('#nextFig')

@@ -71,3 +71,8 @@
  .desk #nav a{gap:8px;padding:0 9px;font-size:13px}
  .desk .fieldlab .fl-panel{grid-template-columns:minmax(282px,38%) minmax(0,1fr)}
 }
+@media(max-height:980px){
+ .desk #nav{gap:0;padding-block:6px}
+ .desk #nav small{margin:10px 13px 5px}
+ [data-rail=narrow] .desk #nav small+a{margin-top:10px}
+}

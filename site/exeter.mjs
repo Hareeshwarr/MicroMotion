@@ -15,7 +15,7 @@ ${controls.map(([id,label,unit,min,max,step,value])=>`<label for="ex${id}">${lab
 <button id="simulate">Run comparison</button> <button id="defaults">Reset</button>
 <p role="status" id="state"></p></aside></div>
 <div id="analysis">
-<div class="controls"><h2>Shell displacement</h2><button id="csvRun">Trace CSV</button><button id="saveRun">Study JSON</button></div>
+<div class="controls"><h2>Shell displacement</h2><button disabled id="csvRun">Trace CSV</button><button disabled id="saveRun">Study JSON</button></div>
 <p id="summary"></p>
 <canvas id="trace" height="185" aria-label="Shell travel in millimetres over two seconds"></canvas>
 <div class="tabs">${['Experiment','Sensing','Bench check','Evidence'].map((t,i)=>`<button data-panel="${i}">${t}</button>`).join('')}</div>
@@ -31,8 +31,8 @@ ${controls.map(([id,label,unit,min,max,step,value])=>`<label for="ex${id}">${lab
 <section hidden><h2>Can vibration reveal stiffness?</h2><p>Fit a ridge model using five synthetic vibration features and 14 spring settings. Test on eight settings per scenario. Only drive frequency and friction carry over. This separate model estimates spring stiffness in N/m. It cannot diagnose tissue.</p><button id="fit">Run sensing study</button><div id="senseResults"></div><details><summary>How to read the scores</summary><p>R² near 1 means the predictions closely follow the simulated stiffness values. A negative score means the test-set mean would give lower squared error. RMSE is the typical error scale in N/m.</p><p>The clean test uses the same compliant bumper as training. Cross-plant tests change to rigid impacts and higher static friction. Other tests add surface or noise changes, or move outside the training range of 30–70 N/m. The combined case changes all three. The simulation provides the labels.</p></details><p><a href="/tools/Stiffness">Explore synthetic signals →</a></p></section>
 <section hidden><h2>Compare a recorded trace</h2>
 <p><a href="/tools/Logger">Capture serial or camera reference</a> · <a href="/tools/Tracker">Track video</a> · <a href="/validation/calibration">Calibrate</a></p>
-<details><summary>Read a displacement sensor</summary><div id="capture"></div></details><label>Logger CSV, Tracker CSV or time_s,position_mm<input id="file" type="file" accept=".csv"></label>
-<button id="removeTrace">Remove overlay</button><p id="diagnostic" role="status"></p><p>Align the first timestamp and position, then compare up to two seconds against interpolated simulation samples. Gaps over 100 ms break the blue line and the flat-span count. Check these gaps and repeated values against independent video. Check units, start trigger and direction before interpreting RMSE.</p>
+<details><summary>Read a displacement sensor</summary><div id="capture"></div></details><label>Tracker Audit or Bench CSV, Logger CSV or time_s,position_mm<input id="file" type="file" accept=".csv"></label>
+<p id="diagnostic" role="status"></p><div class="controls"><button id="saveResiduals" disabled>Residuals CSV</button><button id="removeTrace" disabled>Remove overlay</button></div><details><summary>Alignment and exclusions</summary><p>Use Tracker Audit CSV to preserve rejected frames. Bench CSV omits them. The first usable position and time set the origin. Compare up to two seconds of accepted measurements. A rejection, missing position or gap above 100 ms breaks the overlay and flat-span count.</p><p>Residual = recorded displacement − simulated displacement. Check calibration, direction and trigger timing before interpreting the errors. Practice recordings test the workflow only.</p></details>
 <a href="/tools/Challenge">Inject a freeze</a> · <a href="/tools/Runbook">Troubleshoot a trial</a></section>
 <section hidden><h2>Published evidence</h2>
 <a href="/research/capsule">Compare five runs with Zhang et al. · Figure 13 →</a>

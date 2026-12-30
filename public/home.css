@@ -22,8 +22,8 @@
 .hm-nav{gap:9px;bottom:calc(var(--pad)*.55);margin-left:-6px}
 .hm-nav button{border-radius:50%;width:44px}
 .hm-nav output{font:12px var(--mono);color:var(--secondary)}
-.hm-choices{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.hm-choices a{padding:22px clamp(14px,1.8vw,38px);gap:16px}
+.hm-choices{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.hm-choices a{padding:20px clamp(12px,1.15vw,26px);gap:12px}
 .hm-choices a+a{border-left:1px solid var(--line)}
 .hm-choices a:hover{background:var(--surface)}
 .hm-choices svg:last-child{margin-left:auto;color:var(--soft)}
@@ -91,3 +91,12 @@
 @media(max-width:520px){#localProjects h2{font-size:17px}#localProjects .item{padding-inline:4px}}
 .hm-updates{display:flex;align-items:center;min-height:44px;margin-top:10px;font-size:14px}
 .hm-updates:hover{text-decoration:underline;text-underline-offset:4px}
+
+@media(min-width:741px) and (max-width:1340px){
+ .hm-choices{grid-template-columns:repeat(2,1fr)}
+ .hm-choices a:nth-child(3){border-left:0}
+ .hm-choices a:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media(max-width:740px){
+ .hm-choices a{padding:11px 14px}
+}

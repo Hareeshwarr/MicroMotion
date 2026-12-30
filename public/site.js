@@ -38,28 +38,67 @@ const words=text=>text.toLowerCase().replace(/[^a-z0-9µ]+/g,' ').split(' ').fil
 const aliases={'/tools/Tracker':'track measure marker video recording import footage position motion mp4','/tools/Design':'plan trial run sheet randomise design test experiment schedule','/tools/Logger':'connect log record serial board sensor telemetry','/tools/Bench':'csv data analyse analyze repeatability','/optics/signals':'check camera freeze frozen signal fault','/research/exeter/transit':'wall capsule compare four runs motion','/robots':'explore browse robot families','/tools/Workbench':'overlay compare simulation measurement','/research/sources':'find citations publications papers datasets'}
 const searchable=(url,text)=>[url,text,aliases[url]].join(' ').toLowerCase()
 const matches=(data,terms)=>terms.every(term=>data.includes(term))
-let generation=0
+const shortcuts=[
+ ['/tools/Design','Plan a trial'],
+ ['/tools/Tracker','Track a marker'],
+ ['/research/exeter/analysis#bench','Bench check','Compare a Tracker or Logger recording with a model.'],
+ ['/robots/explorer','Robot studio'],
+ ['/robots/inverse','Inverse design'],
+ ['/research/library','Paper library'],
+ ['/projects','Projects'],
+ ['/tools/all','All tools']
+]
+const hint=el('search').querySelector('kbd')
+if(hint&&!/Mac|iPhone|iPad/.test(navigator.platform))hint.dataset.key='Ctrl K'
+function lookup(index,q){
+ if(!q)return shortcuts
+ const terms=words(q)
+ if(!terms.length)terms.push(q)
+ const score=([path,title])=>{
+  const name=title.toLowerCase()
+  if((path==='/tools/Tracker'&&q==='measure a video')||(path==='/tools/Design'&&q==='plan a trial'))return 6
+  if(name===q)return 5
+  if(name.startsWith(q))return 4
+  if(matches(name,terms))return 3
+  if(matches(aliases[path]||'',terms))return 2
+  return 1
+ }
+ const bench=shortcuts[2]
+ return [bench,...index].filter(row=>matches(searchable(row[0],row.join(' ')),terms))
+  .sort((a,b)=>score(b)-score(a))
+}
+let generation=0,pendingKey=''
 async function search(){
  const order=++generation
+ pendingKey=''
+ results.inert=true
  results.setAttribute('aria-busy','true')
- const index=await entries(),q=term.value.trim().toLowerCase()
+ const q=term.value.trim().toLowerCase(),index=q?await entries():[]
  if(order!==generation||!modal.open)return
- const terms=words(q)
- const hits=index.filter(a=>matches(searchable(a[0],a.join(' ')),terms)).sort((a,b)=>Number(b[1].toLowerCase().startsWith(q))-Number(a[1].toLowerCase().startsWith(q)))
- results.replaceChildren(...hits.map(row=>link(...row)))
- if(!hits.length)results.textContent=index.length?'No matches':'Search unavailable. Open Lab tools to browse.'
+ const hits=lookup(index,q)
+ results.replaceChildren(...hits.map(([path,name,desc])=>link(path,name,q?desc||'':'')))
+ results.inert=false
  results.setAttribute('aria-busy','false')
- el('result-count').textContent=hits.length?hits.length+' result'+(hits.length===1?'':'s'):results.textContent
+ el('result-count').textContent=!q?'Quick actions':hits.length?hits.length+' result'+(hits.length===1?'':'s'):index.length?'No matches':'Search unavailable'
+ results.dataset.matches=String(hits.length)
+ if(!hits.length)results.append(link('/tools/all','Browse all tools',''))
  results.scrollTop=0
+ if(hits.length&&document.activeElement===term&&pendingKey){
+  if(pendingKey==='Enter')results.firstElementChild.click()
+  else (pendingKey==='ArrowDown'?results.firstElementChild:results.lastElementChild).focus()
+ }
 }
-el('search').onclick=()=>{menu(false);modal.showModal();term.focus();term.select();search()}
+el('search').onclick=()=>{menu(false);term.value='';modal.showModal();term.focus();search()}
 el('close').onclick=()=>modal.close()
 modal.onclick=e=>{if(e.target===modal)modal.close()}
 term.oninput=search
 modal.onkeydown=e=>{
  const a=all('#results a'),idx=a.indexOf(document.activeElement)
  if(e.isComposing)return
- if(e.key==='Enter'&&e.target===term){e.preventDefault();if(results.getAttribute('aria-busy')!=='true')a[0]?.click()}
+ if(e.target===term&&results.inert&&['ArrowDown','ArrowUp','Enter'].includes(e.key)){
+  pendingKey=e.key;e.preventDefault();return
+ }
+ if(e.key==='Enter'&&e.target===term){e.preventDefault();if(Number(results.dataset.matches)>0)a[0]?.click()}
  if((idx>=0||e.target===term)&&['ArrowDown','ArrowUp'].includes(e.key)){
   e.preventDefault()
   const next=e.key==='ArrowDown'?idx+1:idx===-1?a.length-1:idx-1

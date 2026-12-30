@@ -85,7 +85,7 @@ function run(){
 const pct=a=>+(100*a.hits/a.n).toFixed(1)+'%'
 const label=i=>i?'Design '+String(i).padStart(2,'0'):'Starting'
 function render(){
- const {baseline,shortlist,history:trials,settings:s,space,method,matched,rejected}=result
+ const {baseline,shortlist,history:trials,settings:s,space,method,matched,rejected,rankedFirst}=result
  rows=[baseline,...shortlist]
  const target=s.target,band=s.band
  $('Report').hidden=false;$('Waiting').hidden=true
@@ -93,7 +93,8 @@ function render(){
  $('Headline').textContent=matched+' of '+trials.length+' nominal designs met '+fmt(target)+' ± '+fmt(band)+' '+unit+' without warnings.'
  if(!shortlist.length)$('Headline').textContent+=' No eligible alternatives. Unlock more inputs or edit the starting design.'
  else if(!shortlist[0].train.match)$('Headline').textContent+=' All listed alternatives miss the nominal target.'
- else if(baseline.train.match&&baseline.loss<=shortlist[0].loss)$('Headline').textContent+=' The starting design ranked first.'
+ if(rankedFirst===0)$('Headline').textContent+=' The starting design ranked first.'
+ $('Foot').textContent=s.spread?'¹ Share of 256 held-out simulations in band without warnings. Model estimates only.':'¹ Zero variation repeats one nominal case. This does not test robustness.'
  $('Nominal').textContent=unit||'Nominal'
  const nums=rows.flatMap(({audit:a})=>[a.low,a.high,a.nominal])
  const l=Math.min(target-band,...nums),h=Math.max(target+band,...nums),padding=Math.max((h-l)*.06,1e-13)
@@ -111,7 +112,7 @@ function render(){
   mark('iv-band',target-band,target+band);mark('iv-mid',target)
   mark('iv-range',a.low,a.high);mark('iv-dot',a.nominal)
   row.append(el('span',label(i)),el('output',fmt(a.nominal)),chart,el('output',pct(a)))
-  row.setAttribute('aria-label',label(i)+', '+fmt(a.nominal)+' '+unit+', 5th to 95th percentile '+fmt(a.low)+' to '+fmt(a.high)+', '+a.hits+' of '+a.n+' in band without warnings.')
+  row.setAttribute('aria-description','Nominal value in '+unit+', 5th to 95th percentile '+fmt(a.low)+' to '+fmt(a.high)+', '+a.hits+' of '+a.n+' in band without warnings.')
   row.onclick=()=>choose(i)
   return row
  }))
@@ -133,7 +134,7 @@ function render(){
  }
  $('Curve').innerHTML='<svg viewBox="0 0 460 110" role="img" aria-label="Nominal target error by evaluation, best eligible result shown as a line">'+bad.join('')+'<polyline points="'+path.join(' ')+'" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>'
  $('Curve').append(el('p','Target error on a log(1 + error / band) scale, in evaluation order. Lower is better. The line follows the smallest eligible error so far.'))
- choose(shortlist.length&&(!baseline.train.match||baseline.loss>shortlist[0].loss)?1:0)
+ choose(rankedFirst===null||rankedFirst===0?0:1)
 }
 function choose(i){
  selection=i
@@ -158,6 +159,7 @@ function choose(i){
  line('5–95% range',fmt(b.low)+' – '+fmt(b.high),fmt(a.low)+' – '+fmt(a.high))
  line('In band, no warning',b.hits+' / '+b.n,a.hits+' / '+a.n)
  line('With warnings',b.warnings+' / '+b.n,a.warnings+' / '+a.n)
+ if(a.clipped||b.clipped)line('Clipped at limits',b.clipped+' / '+b.n,a.clipped+' / '+a.n)
  $('Comments').textContent=a.alerts.join(' ')||(!a.match?'Nominal response is outside the target band.':'')
 }
 function download(ext,content){
@@ -169,8 +171,8 @@ function download(ext,content){
 $('JSON').onclick=()=>download('json',JSON.stringify({...result,selected:rows[selection].index,replay:route(base,result.settings)},null,2))
 $('CSV').onclick=()=>{
  const s=result.settings
- const head=['evaluation','phase','family','response','unit','target','band','variation_pct','seed','nominal','nominal_match','model_warnings','training_hits_32','check_hits_256','check_p05','check_p95','loss','studio_path']
- const csv=result.history.map(row=>[row.index,row.phase,r.id,r.parts[s.output].out,unit,s.target,s.band,s.spread,s.seed,row.train.nominal,row.train.match,row.train.alerts.join(' '),row.train.hits,row.audit?.hits,row.audit?.low,row.audit?.high,row.loss,designLink(row.data)])
+ const head=['evaluation','phase','family','response','unit','target','band','variation_pct','seed','nominal','nominal_match','model_warnings','training_hits_32','check_hits_256','check_p05','check_p95','loss','studio_path','training_clipped_32','check_clipped_256','ranked_first']
+ const csv=result.history.map(row=>[row.index,row.phase,r.id,r.parts[s.output].out,unit,s.target,s.band,s.spread,s.seed,row.train.nominal,row.train.match,row.train.alerts.join(' '),row.train.hits,row.audit?.hits,row.audit?.low,row.audit?.high,row.loss,designLink(row.data),row.train.clipped,row.audit?.clipped,row.index===result.rankedFirst])
  download('csv',[head,...csv].map(line=>line.map(cell=>'"'+String(cell??'').replaceAll('"','""')+'"').join(',')).join('\r\n'))
 }
 try{setup(recipe(location.search));run()}

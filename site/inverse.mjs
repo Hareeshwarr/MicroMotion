@@ -32,7 +32,7 @@ export default `<link rel="stylesheet" href="/inverse.css">
 <div class="iv-grid iv-axis"><div id="ivTicks"></div></div>
 <div class="iv-key"><span><i></i> Target band</span><span>● Nominal</span><span>━ Simulated range</span></div>
 </div>
-<p class="iv-foot">¹ Share of 256 new simulations in band with no model warnings.</p>
+<p id="ivFoot" class="iv-foot">¹ Share of 256 new simulations in band with no model warnings.</p>
 <div id="ivDetail">
 <div class="iv-heading"><h2 id="ivSelection"></h2><a class="btn" id="ivOpen" href="/robots/explorer">Open in studio ${glyph(ArrowUpRight,16)}</a></div>
 <div id="ivChange"></div>
@@ -40,8 +40,8 @@ export default `<link rel="stylesheet" href="/inverse.css">
 </div>
 <details id="ivAudit"><summary>Search history and assumptions</summary><div id="ivCurve"></div>
 <p id="ivStats"></p><ul id="ivReasons"></ul><p id="ivScope"></p><p id="ivLimits"></p>
-<p>The search ranks warning-free nominal designs by target fit, observed variation, warnings under variation and number of changes. It uses 32 shared simulations per design. The independent 256-case check does not change the order.</p>
-<p>Variation applies independent uniform relative changes to all continuous inputs, including locked settings, clipped at model limits. Bead count stays fixed. With 0% variation, each simulation repeats the nominal case. Results are model estimates without hardware validation.</p>
+<p>Nominal designs with warnings are excluded. In-band designs rank first. Within each group the score weighs error, variation, warnings and number of changes. It uses 32 shared simulations per design. The independent 256-case check does not change the order.</p>
+<p>Variation applies independent uniform relative changes to all continuous inputs, including locked settings, clipped at model limits. The clipping count includes any case where at least one input was limited. The 5–95% range uses nearest-rank percentiles across all cases, including warnings. Bead count stays fixed. With 0% variation, each simulation repeats the nominal case. Results are model estimates without hardware validation.</p>
 </details>
 <div class="iv-export"><button id="ivJSON">${glyph(Download,15)} Search JSON</button><button id="ivCSV">${glyph(Download,15)} Trials CSV</button></div>
 </div>

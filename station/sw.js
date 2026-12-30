@@ -62,10 +62,10 @@
     return 'passthrough';
   }
 
-  /** Old caches = anything we own (micromotion-*) that is not in the current set. */
+  /** Limit cleanup to prior shell generations. Leave other device stores alone. */
   function staleCacheNames(names) {
     return names.filter(function (n) {
-      return n.indexOf(PREFIX) === 0 && CURRENT_CACHES.indexOf(n) === -1;
+      return /^micromotion-(shell|pages|assets)-/.test(n) && CURRENT_CACHES.indexOf(n) === -1;
     });
   }
 
@@ -106,15 +106,60 @@
 
   var sw = root;
 
+  // Revalidate public assets against the *new* release. Never trust a prior
+  // manifest, the filename alone, or an opaque response. The app entry point
+  // is always downloaded to detect changed site-wide worker security headers.
+  const staticTypes={
+    js:['application/javascript','text/javascript'],
+    mjs:['application/javascript','text/javascript'],
+    css:['text/css'], wasm:['application/wasm'], woff2:['font/woff2'],
+    webp:['image/webp'], png:['image/png']
+  }
+  const policies=['content-security-policy','permissions-policy','referrer-policy',
+    'cross-origin-embedder-policy','cross-origin-resource-policy','x-content-type-options']
+  function requestFor(path){
+    return new Request(path,{cache:'reload',credentials:'omit',integrity:integrity[path]})
+  }
+  async function verifiedCopy(previous,anchor,path){
+    const type=path.split('.').pop()
+    if(!Object.hasOwn(staticTypes,type)||path.startsWith('/api/'))return null
+    try {
+      const r=await previous.match(path)
+      if(!r||r.status!==200||r.redirected||r.url!==new URL(path,sw.location.origin).href)return null
+      const mime=(r.headers.get('content-type')||'').split(';')[0].trim().toLowerCase()
+      if(!staticTypes[type].includes(mime))return null
+      if(policies.some(h=>r.headers.get(h)!==anchor.headers.get(h)))return null
+      const digest=await sw.crypto.subtle.digest('SHA-256',await r.clone().arrayBuffer())
+      if('sha256-'+sw.btoa(String.fromCharCode(...new Uint8Array(digest)))===integrity[path])return r
+    } catch {
+      // A cache read failure is a miss. Request a fresh SRI-checked response.
+    }
+    return null
+  }
+
   sw.addEventListener('install',e=>e.waitUntil((async()=>{
     const cache=await caches.open(SHELL_CACHE)
     try {
-      // Only publish a generation if every asset matches the same build.
-      for(let i=0;i<files.length;i+=5){
-        const batch=files.slice(i,i+5).map(url=>new Request(url,{
-          cache:'reload',credentials:'omit',integrity:integrity[url]
-        }))
-        await cache.addAll(batch)
+      const prior=sw.crypto?.subtle&&(await caches.keys()).reverse()
+        .find(k=>k!==SHELL_CACHE&&k.startsWith(PREFIX+'shell-'))
+      let previous,anchor
+      if(prior&&files.includes('/app.js')){
+        previous=await caches.open(prior)
+        await cache.addAll([requestFor('/app.js')])
+        anchor=await cache.match('/app.js')
+      }
+      const pending=anchor?files.filter(path=>path!=='/app.js'):files
+      // Keep checked bodies in bounded batches and leave the active generation
+      // intact until every copied or freshly fetched file has been persisted.
+      for(let i=0;i<pending.length;i+=5){
+        const batch=pending.slice(i,i+5)
+        const missing=[]
+        for(const path of batch){
+          const response=anchor&&await verifiedCopy(previous,anchor,path)
+          if(response)await cache.put(requestFor(path),response)
+          else missing.push(requestFor(path))
+        }
+        if(missing.length)await cache.addAll(missing)
       }
       await sw.skipWaiting()
     } catch (error) {

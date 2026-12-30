@@ -26,6 +26,12 @@ const dom=(html,path)=>{
  assert.equal($('menu').getAttribute('aria-expanded'),'false')
  $('search').click()
  const term=$('term')
+ assert.equal($('results').children.length,8)
+ for(const [query,path] of [['inverse design','/robots/inverse'],['bench check','/research/exeter/analysis#bench'],['measure a video','/tools/Tracker'],['plan a trial','/tools/Design']]){
+  term.value=query
+  await term.oninput()
+  assert.equal($('results').firstElementChild.getAttribute('href'),path)
+ }
  term.value='camera drift'
  await term.oninput()
  assert.equal($('results').firstElementChild.pathname,'/optics/drift')

@@ -22,34 +22,65 @@ export function search(p){
  }
  return trials
 }
+const formats={
+ 'source,second,position_mm,offset_mm,area_px,status':'audit',
+ 'setting,trial,second,position_mm':'tracker',
+ 'second,pressure_kpa,imu_m_s2,position_mm,current_ma,source':'logger',
+ 'second,pressure_kpa,imu_m_s2,position_mm,current_ma':'channels',
+ 'time_s,position_mm':'plain'
+}
+const trackerFlags=new Set(['Accepted','Marker missing','Check first marker','Large jump','Area change','Ambiguous','Missing position'])
 export function compare(rows,text){
  const lines=text.trim().split(/\r?\n/),head=lines.shift().trim()
- if(head==="second,pressure_kpa,imu_m_s2,position_mm,current_ma,source"){const a=lines.map(l=>l.split(","));if(a.some(r=>r.length!==6)||new Set(a.map(r=>r[5])).size!==1)throw Error("Use a single Logger source.");return {...compare(rows,"time_s,position_mm\n"+a.map(r=>[r[0],r[3]].join(",")).join("\n")),source:"Logger · "+a[0][5].slice(0,50)}}
- const tracker=head==='setting,trial,second,position_mm'
- if(!tracker&&head!=='time_s,position_mm')throw Error('Use Tracker CSV or time_s,position_mm.')
+ if(!Object.hasOwn(formats,head))throw Error('Use Tracker Audit or Bench CSV, Logger CSV or time_s,position_mm.')
  if(lines.length<3||lines.length>50000)throw Error('Use 3–50,000 samples from one trial.')
- const data=lines.map(line=>line.split(','))
- if(tracker&&new Set(data.map(r=>r.slice(0,2).join(','))).size!==1)throw Error('Select a single trial.')
- const a=data.map(r=>{
- if(r.length!==(tracker?4:2)||r.slice(-2).some(x=>!x.trim()||!Number.isFinite(+x)||Math.abs(+x)>1e9))throw Error('Invalid numeric row.')
- return r.slice(-2).map(Number)
- })
- let gap=0,flat=0,start=0
- const aligned=[]
- for(let i=0;i<a.length;i++){
- const [t,y]=a[i],s=t-a[0][0]
- if(i){
- const dt=t-a[i-1][0]
- if(dt<=0)throw Error('Timestamps must increase.')
- // Exclude out-of-window readings and never join static values across missing frames.
- if(s>2)continue
- gap=Math.max(dt,gap)
- if(y!==a[i-1][1]||dt>.100000001)start=i
- flat=Math.max(flat,t-a[start][0])
+ const type=formats[head],width=head.split(',').length
+ const numeric=v=>v.trim()&&Number.isFinite(+v)&&Math.abs(+v)<=1e9
+ const aligned=[],breaks=[],sourceRows=[]
+ let gap=0,flat=0,stationaryAt=0,prev=-Infinity,origin,offset,id,source,missing=0,beyond=0,cut=false
+ for(const [i,line] of lines.entries()){
+  const row=line.split(',').map(cell=>cell.trim())
+  if(row.length!==width)throw Error('Unexpected column count at line '+(i+2)+'.')
+  let [t,y]=row,tag='',drop=false
+  if(type==='tracker'){
+   tag=row[0]+','+row[1];source=row[0].slice(0,60)
+   t=row[2];y=row[3]
+  }else if(type==='audit'){
+   if(!trackerFlags.has(row[5]))throw Error('Unknown Tracker status at line '+(i+2)+'.')
+   tag=row[0];source='Tracker audit · '+tag.slice(0,60)
+   t=row[1];y=row[2];drop=row[5]!=='Accepted'
+  }else if(type==='logger'||type==='channels'){
+   tag=row[5]||'';source='Logger · '+(tag.slice(0,50)||'Unknown source')
+   y=row[3];drop=y===''
+  }else source='User CSV, provenance unknown'
+  if(i&&tag!==id)throw Error('Use a single trial and source.')
+  id=tag
+  if(!numeric(t)||(!drop&&!numeric(y)))throw Error('Invalid numeric value at line '+(i+2)+'.')
+  t=Number(t);y=Number(y)
+  if(t<=prev)throw Error('Timestamps must increase.')
+  prev=t
+  if(drop){missing++;cut=true;continue}
+  if(!aligned.length){origin=t;offset=y}
+  const s=t-origin
+  if(s>2){beyond++;continue}
+  const x=y-offset
+  if(aligned.length){
+   const [lastT,lastX]=aligned.at(-1),dt=s-lastT
+   gap=Math.max(dt,gap)
+   if(cut||dt>.100000001)breaks.push(aligned.length)
+   if(cut||x!==lastX||dt>.100000001)stationaryAt=s
+   flat=Math.max(flat,s-stationaryAt)
+  }
+  const j=Math.min(999,Math.floor(s*500)),pred=rows[j][1]+(s*500-j)*(rows[j+1][1]-rows[j][1])
+  aligned.push([s,x,pred]);sourceRows.push(i+2);cut=false
  }
- const j=Math.min(999,Math.floor(s*500)),pred=rows[j][1]+(s*500-j)*(rows[j+1][1]-rows[j][1])
- aligned.push([s,y-a[0][1],pred])
- }
- if(aligned.length<3)throw Error('Need three samples in the first two seconds.')
- return {source:tracker?data[0][0].slice(0,60):'User CSV, provenance unknown',aligned,gap,flat,rmse:Math.sqrt(aligned.reduce((s,[,x,y])=>s+(x-y)**2,0)/aligned.length)}
+ if(aligned.length<3)throw Error('Need three usable positions within two seconds of the first usable sample.')
+ const mean=fn=>aligned.reduce((total,[,x,y])=>total+fn(x-y),0)/aligned.length
+ return {source,aligned,sourceRows,breaks,origin,offset,missing,beyond,gap,flat,
+  rmse:Math.sqrt(mean(e=>e*e)),mae:mean(Math.abs),bias:mean(e=>e)}
+}
+export function residualCSV(check){
+ const cuts=new Set(check.breaks)
+ return ['source_line,time_s,recorded_mm,simulated_mm,residual_mm,break_before',
+  ...check.aligned.map(([t,x,y],i)=>[check.sourceRows[i],t,x,y,x-y,Number(cuts.has(i))].join(','))].join('\r\n')
 }

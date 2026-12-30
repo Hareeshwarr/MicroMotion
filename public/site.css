@@ -169,3 +169,11 @@ footer{margin-top:52px;gap:4px 16px}footer span{width:100%}.intro{margin:32px 0 
  .cards{grid-template-columns:1fr}
  .cards .figure{max-height:120px}
 }
+#result-count{display:block;min-height:33px;padding:13px 22px 2px;color:var(--secondary);font:11px/18px var(--mono);text-transform:uppercase;letter-spacing:.085em}
+#results{max-height:min(66dvh,calc(92dvh - 102px));padding-top:4px}
+#results a.item{display:grid;grid-template-columns:1fr 18px;gap:2px 12px;min-height:48px;align-content:center}
+#results a.item::after{content:'';grid-area:1/2/3;align-self:center;justify-self:center;width:6px;height:6px;border:solid var(--soft);border-width:1px 1px 0 0;transform:rotate(45deg)}
+#results a.item span{grid-area:2/1;font-size:13px;line-height:1.45}
+#results a.item span:empty{display:none}
+@media(max-width:540px){#palette input{font-size:16px}#palette .bar{padding-inline:14px 6px;gap:8px}}
+#search kbd::before{content:attr(data-key)}

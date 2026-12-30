@@ -74,27 +74,39 @@ function draws(r,s,count,salt){
  const next=random(s.seed^salt)
  return Array.from({length:count},()=>r.inputs.map(()=>1+(2*next()-1)*s.spread/100))
 }
+// Compare against the closed interval drawn by the plot. Subtracting a
+// decimal target first can reject its endpoint (e.g. 50 in 50.1 ± 0.1).
+function inBand(y,{target,band}){
+ const tolerance=2*Number.EPSILON*Math.max(Math.abs(y),Math.abs(target),band)
+ return y>=target-band-tolerance&&y<=target+band+tolerance
+}
 export function evaluate(s,d,noise){
  const r=family(d.robot)
  const {results,alerts,metrics}=reviewDesign(r,d.inputs,d.slots)
- let hits=0,warnings=0
+ let hits=0,warnings=0,clipped=0
  const ys=noise.map(factors=>{
+  let limited=false
   const inputs=d.inputs.map((x,i)=>{
    const a=r.inputs[i]
    // Keep discrete counts exact. Perturb even fixed continuous settings.
-   return r.id==='chain'&&i===2?x:clip(x*factors[i],a[2],a[3])
+   if(r.id==='chain'&&i===2)return x
+   const raw=x*factors[i],value=clip(raw,a[2],a[3])
+   if(value!==raw)limited=true
+   return value
   })
+  if(limited)clipped++
   const check=reviewDesign(r,inputs,d.slots)
   const y=check.results[s.output]
   if(check.alerts.length)warnings++
-  else if(Math.abs(y-s.target)<=s.band)hits++
+  else if(inBand(y,s))hits++
   return y
  }).sort((a,b)=>a-b)
- const q=p=>ys[Math.floor(p*(ys.length-1))]
+ // Nearest-rank percentiles use the same convention as 90th-percentile loss.
+ const q=p=>ys[Math.ceil(p*ys.length)-1]
  const errors=ys.map(y=>Math.abs(y-s.target)).sort((a,b)=>a-b)
  const nominal=results[s.output],error=Math.abs(nominal-s.target)
- return {nominal,results,alerts,metrics,hits,warnings,n:ys.length,low:q(.05),high:q(.95),error,
-  risk:errors[Math.ceil(.9*ys.length)-1],match:!alerts.length&&error<=s.band}
+ return {nominal,results,alerts,metrics,hits,warnings,clipped,n:ys.length,low:q(.05),high:q(.95),error,
+  risk:errors[Math.ceil(.9*ys.length)-1],match:!alerts.length&&inBand(nominal,s)}
 }
 
 // Gaussian process with a unit prior kernel, a small nugget and incremental
@@ -223,6 +235,9 @@ export function search(raw){
  }
  for(const row of [baseline,...shortlist])row.audit=evaluate(s,row.data,test)
  return {schema:'micromotion.inverse/1',settings:s,space,baseline,shortlist,history,
+  // Preserve the actual training order, including a qualifying baseline.
+  // Held-out cases never participate in the selection.
+  rankedFirst:best[0]?.index??null,
   rejected:history.filter(a=>a.train.alerts.length).length,
   matched:best.filter(a=>a.train.match).length,
   method:space<=budget?'Exhaustive':'Bayesian',limit:r.model}

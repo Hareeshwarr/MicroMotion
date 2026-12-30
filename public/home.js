@@ -4,7 +4,7 @@ function refreshStudy(){
  const hasStudy=plans().length>0||!!wallRecord()
  resume.href=hasStudy?'/study':'/my-lab'
  resume.querySelector('strong').textContent=hasStudy?'Resume study':'My lab'
- resume.querySelector('span').textContent=hasStudy?'Review notes and export results':'Open saved trials and projects'
+ resume.querySelector('span').textContent=hasStudy?'Review notes and export results':'Saved trials and projects'
 }
 refreshStudy()
 window.addEventListener('pageshow',e=>{if(e.persisted)refreshStudy()})

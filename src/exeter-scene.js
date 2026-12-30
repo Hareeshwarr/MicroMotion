@@ -3,7 +3,10 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {wave} from './exeter-core.js'
 export function scene(el){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.1,600)
- const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
+ const canvas=document.createElement('canvas')
+ const context=canvas.getContext('webgl2',{antialias:true,alpha:true})
+ if(!context)throw Error('WebGL2 unavailable')
+ const renderer=new T.WebGLRenderer({canvas,context,antialias:true,alpha:true})
  renderer.setPixelRatio(Math.min(2,devicePixelRatio))
  el.append(renderer.domElement)
  const orbit=new OrbitControls(camera,renderer.domElement)

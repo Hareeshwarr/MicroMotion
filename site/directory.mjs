@@ -1,11 +1,13 @@
 export const labs=[
  ['design','Design','Build robots and tune components.',[
+ ['robots/explorer','Robot studio','Robot explorer. Inspect 3D assemblies, isolate components and launch a simulation.'],
+ ['robots/inverse','Inverse design','Find components for a target response with Bayesian optimisation.'],
  ['builder','Robot builder','Assemble a model and inspect individual parts.'],
  ['compute','Batch design','Compare thousands of candidates in the browser or Google Colab.'],
  ['components','Component tests','Compare actuators, sensors and materials.'],
  ['loop','Automated design','Search for a configuration that meets a target under variation.'],
  ['map','Response map','Explore interactions between two design variables.'],
- ['optimize','Inverse design','Work back from a target to a candidate design.'],
+ ['optimize','Parameter optimisation','Maximise or minimise a response, or search within bounds for a target.'],
  ['tolerances','Tolerance analysis','Estimate the fraction of builds within specification.'],
  ['match','Speed matching','Select a design for a requested speed.'],
  ['design','Design search','Search helical swimmer geometries.'],
@@ -81,7 +83,7 @@ export const research=[
  ['research/sources','Source library','Find research software, papers and data with related experiments.'],
  ['research/sensitivity','Global sensitivity','Rank the inputs that affect each model response.'],
  ['research/trajectories','Trajectory analysis','Measure displacement at matched lags across sampling rates.']]],
- ['Capsule robotics',[['research/exeter','Exeter studies','Explore a capsule mechanism and its contact events.'],['research/exeter/transit','Wall transport','Separate propulsion from imposed wall motion.'],['research/exeter/attribution','Wall attribution','Compare the effect of wall motion across uncertain conditions.'],['research/exeter/diagnosis','Fault lab','Identify a hidden measurement fault.'],['research/exeter/sensing','Sensing','Test a regression model under different contact conditions.'],['research/exeter/bench','Engineering kit','Compare OpenCV measurements with MuJoCo.'],['research/exeter/analysis','Advanced capsule analysis','Optimisation, capture and live literature.'],['research/capsule','Capsule progression study','Inspect the drive pulse and compare five trials with published Exeter results.']]],
+ ['Capsule robotics',[['research/exeter','Exeter studies','Explore a capsule mechanism and its contact events.'],['research/exeter/transit','Wall transport','Separate propulsion from imposed wall motion.'],['research/exeter/attribution','Wall attribution','Compare the effect of wall motion across uncertain conditions.'],['research/exeter/diagnosis','Fault lab','Identify a hidden measurement fault.'],['research/exeter/sensing','Sensing','Test a regression model under different contact conditions.'],['research/exeter/bench','Engineering kit','Compare OpenCV measurements with MuJoCo.'],['research/exeter/analysis','Advanced capsule analysis','Compare a simulation with Tracker or Logger recordings and export residuals.'],['research/capsule','Capsule progression study','Inspect the drive pulse and compare five trials with published Exeter results.']]],
  ['Reproduction & benchmarks',[
  ['compute?study=capsule','Capsule batch study','Recheck the design selected from 65,536 simulated assemblies.'],
  ['replication','Three-sphere swimmer','Revisit the displacement reported by Najafi and Golestanian.'],
@@ -108,6 +110,7 @@ export const guides=[
  ['Open the practice run','Start with the built-in recording. Select Track marker. Keep the calibration fixed so every frame uses the same distance scale.','tools/Tracker','Video tracker'],
  ['Inspect the rejected frames','Look for 26 samples, with 24 accepted and two flagged. Check the first and last valid positions. The net travel should be 80 mm. A missed detection is an unknown position, even if the previous position is still visible.','tools/Tracker','Practice run'],
  ['Check for false stops','Choose Test a freeze in the tracker to carry the trace into Fault injection. Move the freeze window into a moving portion of the track. Compare the detectors before and during the freeze. A flat trace alone cannot tell you whether the robot stopped.','tools/Challenge','Fault injection'],
+ ['Compare a recorded trace','Export Audit CSV in Video tracker. Open Bench check and select that file. The practice video tests the import and gap handling only. Comparing a real capsule with a simulation requires a shared start trigger, distance scale and direction.','research/exeter/analysis#bench','Bench check'],
  ['Record the decision','Return to the tracker and choose Send to Bench. Review flagged intervals before exporting. Record the scale, frame rate and exclusions with the trial so another person can reproduce your measurement.','tools/Bench','Data bench']]],
  ['capsule','Test a capsule design','Design','Follow one actuator setting from the assembly to a tolerance study.',[
  ['Choose a response','Open the capsule and inspect the actuator. Note which output is selected, its units and its baseline value. A free stroke describes internal motion. It does not establish how far the entire capsule travels.','robots/capsule','Capsule model'],

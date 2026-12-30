@@ -29,3 +29,15 @@
 #ex #papers{overflow-wrap:anywhere}
 #ex #capture{padding:10px}
 #ex #view canvas{touch-action:none}
+#ex #analysis{scroll-margin-top:78px}
+#ex #diagnostic{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#ex #file{min-width:0;max-width:100%}
+
+@media(max-width:550px){
+ #ex #analysis>.controls,#ex #analysis>.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #ex #analysis>.controls h2{grid-column:1/-1;margin:0}
+ #ex #analysis>.tabs button{min-width:0}
+ #ex #analysis>.controls button{padding:6px}
+ #ex #trace{height:160px}
+ #ex #analysis #summary{font-size:13px}
+}
