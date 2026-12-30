@@ -6,7 +6,9 @@ export default `<link rel="stylesheet" href="/explorer.css">
 <div id="rx">
 <div class="rx-head"><div><h1>Robot studio</h1></div>
 <div class="rx-choose"><a class="rx-open" href="/robots/designs">${glyph(FolderOpen,17)} Designs</a><button id="rxSave" aria-expanded="false" aria-controls="rxSaveForm">${glyph(Save,16)} Save</button><select aria-label="Robot model" id="rxRobot">${options}</select><a class="btn" id="rxLaunch" href="/workbench?family=capsule">Simulate</a></div></div>
-<form hidden id="rxSaveForm"><label>Revision name<input id="rxName" placeholder="Name your design" maxlength="80" required></label><button type="submit">Save on device</button><button id="rxCancel" type="button">Cancel</button></form>
+<form hidden id="rxSaveForm"><label>Revision name<input id="rxName" placeholder="Name your design" maxlength="80" required></label><label>Save to<select id="rxDest"><option value="local">This device only</option></select></label>
+<label hidden>Project name<input id="rxProjectName" maxlength="100" placeholder="Project name"></label>
+<div><button type="submit" class="rx-primary">Save revision</button><button id="rxCancel" type="button">Cancel</button></div></form>
 <div id="rxStatus" role="status"></div>
 <div class="rx-grid">
 <div class="rx-main">

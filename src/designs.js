@@ -172,8 +172,31 @@ export function designs(storage){
   if(!key?.startsWith(savedPrefix))continue
   try{
    const d=JSON.parse(storage.getItem(key))
-   if(typeof d.name==='string'&&Number.isFinite(d.time))rows.push({key,name:d.name.slice(0,80),time:d.time,data:parseDesign(d.data)})
+   if(typeof d.name==='string'&&Number.isFinite(d.time))rows.push({key,name:d.name.slice(0,80),time:d.time,...readRevision(d.data,d.baseline)})
   }catch{}
  }
  return rows.sort((a,b)=>b.time-a.time)
+}
+
+// Only accept URLs the design serializer can reproduce byte for byte. This
+// excludes unknown keys, duplicate controls, unsupported kits and partial builds.
+export function readDesignLink(url){
+ const path='/robots/explorer?'
+ if(typeof url!=='string'||!url.startsWith(path)||url.length>4096)return null
+ try{
+  const query=new URLSearchParams(url.slice(path.length))
+  const r=robots.find(item=>item.id===query.get('robot'))
+  if(!r)return null
+  const inputs=r.inputs.map((_,i)=>Number(query.get('input'+i)))
+  const data=parseDesign(snapshot(r,inputs,decodeSlots(r.id,query.get('kit'))))
+  const baseline=baselineFrom(r,query.get('against'))
+  return designLink(data,baseline)===url?{data,baseline}:null
+ }catch{return null}
+}
+
+export function readRevision(data,baseline){
+ const copy=parseDesign(data)
+ const ref=baseline==null?null:parseDesign(baseline)
+ if(ref&&ref.robot!==copy.robot)throw Error('Choose a baseline for the same robot.')
+ return {data:copy,baseline:ref}
 }

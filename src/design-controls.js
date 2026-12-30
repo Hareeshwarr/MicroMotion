@@ -1,3 +1,4 @@
+import {attachDesign,projectPicker,savedMessage,designPath,projectHash} from './design-project.js'
 import {section,vectorSlice} from './sections.js'
 import {parts,change,labelFor,reviewDesign,snapshot,savedPrefix,designLink} from './designs.js'
 import {exportGeometry} from './assembly.js'
@@ -34,6 +35,9 @@ function measure(r,v,s,i){
  return effect(r,i,s)
 }
 export function designControls(state,rebuild,choose,saveView){
+ let preferred=new URLSearchParams(location.hash?.slice(1)).get('project')||''
+ const designsLink=document.querySelector('#rx .rx-open')
+ if(preferred)designsLink.href=designPath(preferred)
  const panels=['Response','Parts','Slice']
  let current='Response',sliceFrame,previous,activePanel
  const tabs=Array.from(document.querySelectorAll('#rx [data-panel]'))
@@ -117,20 +121,36 @@ export function designControls(state,rebuild,choose,saveView){
   activePanel=robot.id
   $('SaveForm').hidden=false;$('Save').setAttribute('aria-expanded','true')
   $('Name').value=robot.name
+  $('ProjectName').value=robot.name+' study'
+  try{projectPicker($('Dest'),$('ProjectName'),preferred)}
+  catch{
+   $('Dest').replaceChildren(new Option('This device only','local'))
+   $('ProjectName').required=false;$('ProjectName').closest('label').hidden=true
+   status('Projects unavailable. You can still export JSON.')
+  }
   $('Name').select()
  }
  $('Cancel').onclick=()=>{closeSave();$('Save').focus()}
  $('SaveForm').onsubmit=e=>{
   e.preventDefault()
-  const {robot,v,slots}=state(),name=$('Name').value.trim()
+  const {robot,v,slots,baseline}=state(),name=$('Name').value.trim()
   if(!name){status('Enter a revision name.');return}
   try{
    const data=snapshot(robot,v,slots)
-   localStorage.setItem(savedPrefix+crypto.randomUUID(),JSON.stringify({data,name,time:Date.now()}))
+   const target=$('Dest').value
+   if(target!=='local'){
+    const result=attachDesign(localStorage,target==='new'?'':target.slice(3),$('ProjectName').value,name,data,baseline)
+    preferred=result.project.id
+    designsLink.href=designPath(preferred)
+    closeSave();savedMessage($('Status'),result);$('Save').focus()
+    history.replaceState(history.state,'',location.pathname+location.search+projectHash(preferred))
+    return
+   }
+   localStorage.setItem(savedPrefix+crypto.randomUUID(),JSON.stringify({data,name,baseline,time:Date.now()}))
    closeSave();status('Saved on this device. ')
    const link=element('a','Open designs →');link.href='/robots/designs';$('Status').append(link)
    $('Save').focus()
-  }catch{status('Storage unavailable. Export the design as JSON instead.')}
+  }catch(e){status(e.name==='Error'?e.message:'Storage unavailable. Export the design as JSON instead.')}
  }
  $('Export').onclick=async()=>{
   const {model,robot:r,v,slots:s}=state(),format=$('Format').value
@@ -139,7 +159,7 @@ export function designControls(state,rebuild,choose,saveView){
   $('Export').disabled=true
   try{
    if(format==='json'){
-    content=JSON.stringify({...meta,checks,units:r.inputs.map(a=>a[1]),scope:'Concept geometry and analytical estimates. No hardware validation.'},null,2)
+    content=JSON.stringify({...meta,baseline:state().baseline,checks,units:r.inputs.map(a=>a[1]),scope:'Concept geometry and analytical estimates. No hardware validation.'},null,2)
     type='application/json'
    }else if(format==='csv'){
     const row=cells=>cells.map(t=>'"'+String(t).replaceAll('"','""')+'"').join(',')

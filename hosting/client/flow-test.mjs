@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import {createClient} from '@supabase/supabase-js'
 import {JSDOM} from '../../qa/optics/node_modules/jsdom/lib/api.js'
+import {designItem,projectDesigns} from '../../src/design-project.js'
+import {stock,snapshot,change} from '../../src/designs.js'
+import {robots,initialValues} from '../../src/library.js'
 import {newProject,projectStore} from '../../src/projects.js'
 import {syncStore,connection} from './sync.js'
 import fs from 'node:fs'
@@ -31,6 +34,11 @@ const service=createClient(host,key,{auth:{persistSession:false,autoRefreshToken
 const one=syncStore(service,a,host,owner),two=syncStore(service,b,host,owner)
 const doc={...newProject('Capsule',1),id:crypto.randomUUID()}
 doc.items[0].local='private-trial'
+const cap=robots.find(r=>r.id==='capsule'),inputs=initialValues(cap),slots=stock(cap.id)
+const baseline=snapshot(cap,inputs,slots)
+change(cap,inputs,slots,2,'material','Brass')
+const variant=snapshot(cap,inputs,slots)
+doc.items.push({...designItem('Brass',variant,baseline),annotation:'Check clearance'})
 const p=projectStore(a).write(doc)
 const first=async s=>(await s.list())[0]
 await one.upload(await first(one),true)
@@ -39,6 +47,10 @@ assert(!JSON.stringify([...db.values()]).includes('private-trial'))
 assert.equal((await first(two)).state,'remote')
 const localB=await two.download(await first(two))
 assert.equal(projectStore(b).read(localB).name,p.name)
+const [reopened]=projectDesigns(projectStore(b).read(localB))
+assert.deepEqual(reopened.data,variant)
+assert.deepEqual(reopened.baseline,baseline)
+assert.equal(reopened.annotation,'Check clearance')
 const edit=(storage,id,notes)=>projectStore(storage).write({...projectStore(storage).read(id),notes})
 edit(a,p.id,'A edit')
 await one.upload(await first(one))

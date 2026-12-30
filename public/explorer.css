@@ -207,3 +207,27 @@ body:has(.rx-expanded){overflow:hidden}
 #rx.shelf a>span{min-width:0;white-space:normal;overflow-wrap:anywhere}
 #rx.shelf a small{width:100%;max-width:100%;overflow-wrap:anywhere;font:400 13px/1.5 Inter,sans-serif;letter-spacing:0;text-transform:none;white-space:normal;margin-top:3px}
 #rx.shelf a span:last-child{flex:none}
+/* Project and standalone revision controls */
+#rx .rx-scope,#rx .rx-scope label,#rxShelf .rx-pair{display:flex;gap:10px;align-items:center;min-width:0;font-size:14px}
+#rx .rx-scope{justify-content:space-between;margin:22px 0 12px;flex-wrap:wrap}
+#rx .rx-scope select{max-width:min(430px,55vw)}
+#rx :is(#rxProject,#rxStatus a){text-decoration:underline;text-underline-offset:4px}
+#rx #rxStatus{overflow-wrap:anywhere}
+#rxSaveForm,#rxAttach{background:var(--surface);padding:16px;border:1px solid var(--line);border-radius:12px;margin:0 0 18px}
+#rx #rxAttach h2{margin:0 0 14px;font-size:16px;overflow-wrap:anywhere}
+#rx #rxSaveForm,#rx .rx-form{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+#rx #rxSaveForm label,#rx .rx-form label{display:grid;flex:1;gap:6px;color:var(--secondary);min-width:min(100%,184px);font-size:13px}
+#rx #rxSaveForm :is(select,input),#rx .rx-form :is(select,input){width:100%;background:var(--bg);color:var(--ink);font-size:16px}
+#rx .rx-primary{color:var(--bg);background:var(--ink);margin-right:5px}
+#rxShelf>div>div{flex:none}
+#rxShelf>div>div button{white-space:nowrap}
+@media(max-width:1250px){
+ #rxShelf>div{display:block}
+ #rxShelf>div>div{padding-bottom:10px;justify-content:start;flex-wrap:wrap}
+}
+@media(max-width:660px){
+ #rx #rxShelf>div>div{display:flex;gap:7px}
+ #rxShelf .rx-pair{width:100%;gap:5px}
+ #rxShelf .rx-pair select{flex:1;width:0;max-width:none}
+ #rx #rxSaveForm label,#rx .rx-form label{flex-basis:100%}
+}

@@ -1,4 +1,4 @@
-import {verifyDesigns} from './design-test.mjs'
+import {verifyDesigns,verifyProjectDesigns} from './design-test.mjs'
 // Serve only local release assets through Chromium request interception.
 import {verifyLibrary} from './library-test.mjs'
 import {verifyOffline} from './offline-test.mjs'
@@ -121,6 +121,7 @@ try{
  assert.equal(await $('#rxFocus').getAttribute('aria-pressed'),'false')
  await verifyDesigns(page,host)
  await verifyLibrary(page,host)
+ await verifyProjectDesigns(page,host)
  assert.deepEqual(issues,[])
  console.log('Desktop and mobile flows passed.')
  await verifyOffline(browser)

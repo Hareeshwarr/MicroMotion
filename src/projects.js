@@ -1,5 +1,6 @@
 // A project is a local research index. Trial contents and account identifiers
 // never enter a bundle. Only editable text, references and public controls do.
+import {readDesignLink} from './designs.js'
 import {cleanDOI} from './graph-core.js'
 import {benchLink} from './catalog.js'
 import {config} from './trials.js'
@@ -36,6 +37,7 @@ const size=s=>new TextEncoder().encode(s).length
 // keys. Reconstruct query strings from the same controls the vault shares.
 export function projectURL(s){
  if(typeof s!=='string'||!s||s.length>4096||/[\s\\#]/.test(s))return null
+ if(s.startsWith('/robots/explorer?'))return readDesignLink(s)?s:null
  if(pmc.test(s)||s==='/research/experiment')return s
  if(s.startsWith('/research/experiment?doi=')){
   const doi=cleanDOI(new URLSearchParams(s.split('?')[1]).get('doi'))
@@ -225,6 +227,7 @@ export function projectsPage({root,api,toast,download,session}){
   <label>Notes<textarea id="pj-notes" maxlength="20000" rows="4"></textarea></label></div>
   <p>Projects save in this browser and stay here after sign-out. ${typeof __MM_PORTABLE__!=='undefined'&&__MM_PORTABLE__?'Use Project sync to transfer a copy.':'A vault backup is a separate copy in your account.'}</p></section>
   <section class="panel12"><div class="line12"><h2>Project references</h2><a href="/notebook">Trial vault</a></div>
+  <div class="actions12"><a class="button12" href="/robots/designs?project=${encodeURIComponent(current.id)}">Project designs</a><a class="button12" href="/robots/explorer#project=${encodeURIComponent(current.id)}">New design</a></div>
   <div class="pj-attach"><select id="pj-pick" aria-label="Trial to attach" disabled><option>Loading vault…</option></select>
   <button id="pj-attach" disabled>Attach</button></div>
   <p id="pj-vaultNote">Attaching copies the title and supported public settings. Trial files and notes stay in the vault.</p>
@@ -314,14 +317,15 @@ export function projectsPage({root,api,toast,download,session}){
   $('pins').innerHTML=current.items.map((r,i)=>{
    const hasLocal=r.local&&records.some(a=>a.id===r.local)
    const experiment=r.url.startsWith('/research/experiment')&&r.kind==='trial'
-   const href=r.localRun&&experiment?r.url+'#'+new URLSearchParams({project:current.id,run:r.local}):r.url
+   const design=r.url.startsWith('/robots/explorer?')
+   const href=design?r.url+'#project='+encodeURIComponent(current.id):r.localRun&&experiment?r.url+'#'+new URLSearchParams({project:current.id,run:r.local}):r.url
    const summary=`<span><strong>${esc(r.title)}</strong><small>${esc(r.detail)}${experiment&&!r.localRun?' · Source only':r.url&&r.kind==='trial'?' · Reopen settings':''}</small></span>`
    return `<div class="pj-item">${r.url?link(href,summary+'<span aria-hidden="true">›</span>'):'<div>'+summary+'</div>'}
     <details><summary>${r.annotation?'View annotation':'Details'}</summary>
     <label>Annotation<textarea rows="2" maxlength="2000" data-annotation="${i}"></textarea></label>
     <div class="actions12">${hasLocal?`<button data-open="${esc(r.local)}">Open original</button>`:''}
     <button data-detach="${i}">Detach</button></div></details></div>`
-  }).join('')||'<p>Attach a vault record or pin a paper from the literature watch.</p>'
+  }).join('')||'<p>Save a robot design, attach a vault record or pin a paper.</p>'
   panel.querySelectorAll('[data-annotation]').forEach(field=>{
    const item=current.items[+field.dataset.annotation]
    field.value=item.annotation

@@ -8,7 +8,7 @@ export default `<link rel="stylesheet" href="/sync.css">
  <div id="sc-rows"><p>Loading projects…</p></div>
  <p id="sc-status" role="status"></p>
  <div class="sc-line"><button id="sc-import" class="outline">Import JSON</button><input id="sc-file" hidden type="file" accept=".json,application/json" aria-label="Project bundle"><a class="btn" href="/projects?new=1">New project</a></div>
- <details><summary>What moves between devices?</summary><p>Sync or export a project to move its question, notes, references, annotations and public settings. Raw trials, vault IDs, study records and recordings stay on this device.</p><p>On a second device, sign in to the same workspace and choose Download. Without an account, transfer the exported JSON and import it here as a new local copy.</p></details>
+ <details><summary>What moves between devices?</summary><p>Sync or export a project to move its question, notes, references, annotations, attached robot designs, comparison baselines and public settings. Standalone designs stay in this browser. Raw trials, vault IDs, study records and recordings stay on this device.</p><p>On a second device, sign in to the same workspace and choose Download. Without an account, transfer the exported JSON and import it here as a new local copy.</p></details>
 </section>
 <aside aria-label="Workspace connection">
  <div class="sc-head"><h2>Cloud workspace</h2></div>
