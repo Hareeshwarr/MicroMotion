@@ -35,7 +35,7 @@ function link(path,name,desc){
 const modal=el('palette'),term=el('term'),results=el('results')
 // Each word may match a different field, e.g. 'Exeter fault' or 'camera timing'.
 const words=text=>text.toLowerCase().replace(/[^a-z0-9µ]+/g,' ').split(' ').filter(t=>t&&!['a','an','the','my','to','how','do','i','from','with'].includes(t))
-const aliases={'/tools/Tracker':'track measure marker video recording import footage position motion mp4','/tools/Design':'plan trial run sheet randomise design test experiment schedule','/tools/Logger':'connect log record serial board sensor telemetry','/tools/Bench':'csv data analyse analyze repeatability','/optics/signals':'check camera freeze frozen signal fault','/research/exeter/transit':'wall capsule compare four runs motion','/robots':'explore browse robot families','/tools/Workbench':'overlay compare simulation measurement','/research/sources':'find citations publications papers datasets'}
+const aliases={'/research/exeter/analysis':'bench check compare recording residuals audit','/tools/Tracker':'track measure marker video recording import footage position motion mp4','/tools/Design':'plan trial run sheet randomise design test experiment schedule','/tools/Logger':'connect log record serial board sensor telemetry','/tools/Bench':'csv data analyse analyze repeatability','/optics/signals':'check camera freeze frozen signal fault','/research/exeter/transit':'wall capsule compare four runs motion','/robots':'explore browse robot families','/tools/Workbench':'overlay compare simulation measurement','/research/sources':'find citations publications papers datasets'}
 const searchable=(url,text)=>[url,text,aliases[url]].join(' ').toLowerCase()
 const matches=(data,terms)=>terms.every(term=>data.includes(term))
 const shortcuts=[
@@ -117,18 +117,57 @@ all('.pager button').forEach((b,i)=>b.onclick=()=>{
  document.querySelector('.pager b').textContent=String(slide+1).padStart(2,'0')
 })
 if(['/','/workspace'].includes(location.pathname)&&location.hash.startsWith('#trial='))location.replace('/tools/Workbench'+location.hash)
+const routes=all('.tool-switch [data-route]')
+if(routes.length){
+ const select=button=>{
+  for(const route of routes){
+   route.setAttribute('aria-pressed',route===button)
+   el(route.getAttribute('aria-controls')).hidden=route!==button
+  }
+ }
+ for(const button of routes)button.onclick=()=>{
+  select(button)
+  const url=new URL(location.href)
+  url.searchParams.set('area',button.dataset.route)
+  history.replaceState(history.state,'',url)
+ }
+ select(routes.find(b=>b.dataset.route===query.get('area'))||routes[0])
+}
+const pinsKey='mm-favourites'
+let updateDirectory
 if(el('filter')){
  const input=el('filter'),scale=el('scale'),items=all(scale?'.model':'.block .item')
  input.value=query.get('q')||''
  if(scale)scale.value=['Micro','Nano','Milli'].includes(query.get('scale'))?query.get('scale'):''
+ const groups=all('.tool-links [data-group]'),star=el('starredOnly')
+ let group=groups.find(b=>b.dataset.group===query.get('group'))?.dataset.group||''
+ let starred=!!star&&(query.get('group')==='saved'||query.get('saved')==='1')
+ const rows=items.map(a=>[a,a.closest('[data-category]')?.dataset.category,searchable(a.getAttribute('href'),[...a.children].map(t=>t.textContent).join(' '))])
  function filter(){
-  const terms=words(input.value)
-  for(const a of items)a.hidden=!!((scale?.value&&a.dataset.scale!==scale.value)||!matches(searchable(a.getAttribute('href'),a.textContent+' '+[...a.children].map(t=>t.textContent).join(' ')),terms))
+  const terms=words(input.value),saved=new Set(starred?paths(pinsKey):[])
+  let count=0
+  const relevant=new Set()
+  for(const [a,category,text] of rows){
+   const eligible=matches(text,terms)&&(!scale||!scale.value||a.dataset.scale===scale.value)&&(!starred||saved.has(a.getAttribute('href')))
+   if(eligible)relevant.add(category)
+   a.hidden=!eligible||!!group&&group!==category
+   if(!a.hidden)count++
+  }
   for(const block of all('.block'))block.hidden=!block.querySelector('.item:not([hidden])')
-  for(const a of all('.tool-links a[href^="#"]'))a.hidden=el(a.hash.slice(1))?.hidden
-  const jumps=document.querySelector('.tool-links[aria-label="Jump to category"]')
-  if(jumps)jumps.hidden=jumps.querySelectorAll('a:not([hidden])').length<2
-  el('empty').hidden=items.some(a=>!a.hidden)
+  el('empty').hidden=count>0
+  if(star){
+   for(const b of groups){
+    b.setAttribute('aria-pressed',b.dataset.group===group)
+    b.hidden=!!b.dataset.group&&!relevant.has(b.dataset.group)&&b.dataset.group!==group
+   }
+   document.querySelector('.tool-links').hidden=!group&&relevant.size<2
+   star.setAttribute('aria-pressed',starred)
+   el('tool-count').textContent=count+(count===1?' tool':' tools')
+   el('resetTools').hidden=!input.value&&!starred&&!group
+   el('empty').textContent=starred&&!saved.size?'No favourites yet. Reset and select a star beside any tool.':'No tools match. Try fewer words or reset the filters.'
+   group?query.set('group',group):query.delete('group')
+   starred?query.set('saved','1'):query.delete('saved')
+  }
   if(scale){
    const list=query.get('layout')==='list'
    document.querySelector('.models').classList.toggle('aslist',list)
@@ -136,6 +175,12 @@ if(el('filter')){
   }
   for(const [k,v] of [['q',input.value],['scale',scale?.value]])v?query.set(k,v):query.delete(k)
   history.replaceState(history.state,'',location.pathname+(query.size?'?'+query:'')+location.hash)
+ }
+ if(star){
+  updateDirectory=filter
+  for(const b of groups)b.onclick=()=>{group=b.dataset.group;filter()}
+  star.onclick=()=>{starred=!starred;filter()}
+  el('resetTools').onclick=()=>{input.value='';starred=false;group='';filter();input.focus()}
  }
  input.oninput=filter
  if(scale){scale.onchange=filter;for(const mode of ['grid','list'])el(mode).onclick=()=>{query.set('layout',mode);filter()}}
@@ -184,12 +229,12 @@ if(el('install'))myLab()
 function paths(key){
  try{const values=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(values)?values.filter(v=>typeof v==='string'):[]}catch{return []}
 }
-const pinsKey='mm-favourites'
 if(el('directory')){
  const buttons=[]
  const refresh=()=>{
   const saved=new Set(paths(pinsKey))
   for(const update of buttons)update(saved)
+  updateDirectory?.()
  }
  for(const item of all('#directory .item')){
   const wrap=document.createElement('div'),pin=document.createElement('button')
@@ -211,6 +256,7 @@ if(el('directory')){
     localStorage.setItem(pinsKey,JSON.stringify(on?saved.filter(p=>p!==path):[path,...saved]))
     el('pinStatus').textContent=title+(on?' removed from favourites':' added to favourites on this browser')
     refresh()
+    if(item.hidden)el('starredOnly').focus()
    }catch{el('pinStatus').className='';el('pinStatus').textContent='Browser storage unavailable. Favourites could not be saved.'}
   }
  }
@@ -223,7 +269,7 @@ if(el('recentTools')){
   const data=paths(pinsKey).length||paths('mm-recent').length?await entries():[]
   for(const [key,id] of [[pinsKey,'savedTools'],['mm-recent','recentTools']]){
    if(!el(id))continue
-   const items=paths(key).map(p=>data.find(d=>d[0]===p)).filter(Boolean).slice(0,key===pinsKey?100:3)
+   const items=[...new Set(paths(key))].map(p=>data.find(d=>d[0]===p)).filter(Boolean).slice(0,key===pinsKey?6:3)
    el(id).hidden=!items.length
    el(id).querySelector('.list').replaceChildren(...items.map(row=>link(...row)))
   }

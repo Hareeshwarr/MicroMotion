@@ -84,3 +84,26 @@ export function residualCSV(check){
  return ['source_line,time_s,recorded_mm,simulated_mm,residual_mm,break_before',
   ...check.aligned.map(([t,x,y],i)=>[check.sourceRows[i],t,x,y,x-y,Number(cuts.has(i))].join(','))].join('\r\n')
 }
+
+// A 25 Hz virtual camera observes a fixed run. Hold the recording constant
+// across further model runs so comparison never retrains on a moving target.
+export function practiceAudit(rows){
+ const csv=['source,second,position_mm,offset_mm,area_px,status']
+ for(let i=0;i<=50;i++){
+  const t=(i/25).toFixed(2)
+  if(i>=15&&i<=18){
+   csv.push('SyntheticCamera,'+t+',,,,Marker missing')
+   continue
+  }
+  const frame=i>=30&&i<=38?30:i
+  const position=.96*rows[frame*20][1]+.035*Math.sin(frame*2.3)
+  csv.push(['SyntheticCamera',t,position.toFixed(4),0,120,'Accepted'].join(','))
+ }
+ return csv.join('\n')
+}
+export function peakResidual(aligned){
+ let peak=0
+ const magnitude=row=>Math.abs(row[1]-row[2])
+ for(let i=1;i<aligned.length;i++)if(magnitude(aligned[i])>magnitude(aligned[peak]))peak=i
+ return peak
+}

@@ -18,7 +18,7 @@
 <button id="stream" hidden>Track virtual camera</button>
 <p><small>First 30 seconds only. Use a fixed camera, a plain surface, a ruler and a bright sticker. Keep the ruler in the plane of motion.</small></p>
 </div></div>
-<div class="card"><div class="flex"><h2>Tracking results</h2><div class="flex"><button id="audit">Audit CSV ↓</button><button id="csv">Bench CSV ↓</button><button id="overlay">Send to Bench Overlay</button><button id="inject" hidden>Test a freeze →</button><button id="send" class="primary">Send to Bench →</button></div></div>
+<div class="card"><div class="flex"><h2>Tracking results</h2><div class="flex"><button id="reviewTracker" class="primary" hidden>Open Bench check →</button><button id="audit">Audit CSV ↓</button><button id="csv">Bench CSV ↓</button><button id="overlay">Bench overlay</button><button id="inject" hidden>Test a freeze →</button><button id="send">Send to Data bench</button></div></div>
 <div class="metrics" id="stats"></div>
 <p id="quality"></p><div class="scroll"><table><thead><tr><th>Time (s)</th><th>Position (mm)</th><th>Offset (mm)</th><th>Area (px)</th><th>Review</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 <details class="card"><summary>How it works and where it can fail</summary>
@@ -125,6 +125,7 @@ function report(){
  $('stats').innerHTML=[['Sampled',logs.length],['Accepted',good.length],['Flagged',n],['Net travel',net==null?'—':num(net)+' mm']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('');
  $('quality').textContent=n?'Flagged samples are excluded. Check the video before interpreting gaps.':logs.length?'Check the marker visually even if no flags appear.':'Track to calculate displacement.';
  $('rows').innerHTML=logs.map(r=>'<tr><td>'+num(r.t)+'</td><td>'+num(r.pos)+'</td><td>'+num(r.off)+'</td><td>'+(r.area||'—')+'</td><td>'+(r.flag||'Accepted')+'</td></tr>').join('');
+ $('reviewTracker').hidden=parent===window||!logs.length;$('reviewTracker').disabled=busy||good.length<3
  $('overlay').disabled=busy||good.length<3;$('inject').disabled=busy||logs.length>10000||logs.length<3||good.length<2;$('csv').disabled=$('send').disabled=busy||good.length<2;$('audit').disabled=busy||!logs.length
 }
 for(let id of ['length','tol','fps'])$(id).oninput=()=>{if(logs.length){logs=[];report();message('Settings changed. Track again to update results.')}};
@@ -135,6 +136,7 @@ function send(upload){
  if(upload)window.parent.postMessage({kind:'tracks',csv},'*');else save('trajectory-'+id,csv)
 }
 $('inject').hidden=parent===window;
+$('reviewTracker').onclick=()=>{if(!busy)parent.postMessage({kind:'reviewTracker'},'*')};
 $('overlay').onclick=()=>parent.postMessage({kind:'positions',synthetic,rows:accepted().map(r=>[r.t,r.pos])},'*');
 $('inject').onclick=()=>parent.postMessage({kind:'replay',synthetic,virtual,trace:logs.map(r=>({t:r.t,p:r.flag?null:r.pos}))},'*');
 $('send').onclick=()=>send(true);$('csv').onclick=()=>send(false);

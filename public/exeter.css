@@ -41,3 +41,60 @@
  #ex #trace{height:160px}
  #ex #analysis #summary{font-size:13px}
 }
+
+/* Align both plots to the same time axis. */
+#ex .checking>.controls,#ex .checking>#summary{display:none}
+#ex #analysis>.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+#ex #analysis>.tabs button{border:0;min-width:0;line-height:1.2}
+#ex .bench-head,#ex .bench-key,#ex .bench-tools,#ex .bench-scan{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#ex .bench-head h2{font-size:clamp(22px,2.2vw,29px);letter-spacing:-.035em}
+#ex .bench-head .controls{margin:0}
+#ex #practiceTrace{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#ex #practiceTrace:hover{opacity:.86}
+#ex .bench-upload{position:relative;display:flex;align-items:center;justify-content:center;margin:0;border:1px solid var(--edge);border-radius:8px;height:44px;padding:0 13px;font-size:14px;font-weight:500;overflow:hidden}
+#ex .bench-upload:hover{background:var(--over)}
+#ex .bench-upload:focus-within{outline:2px solid var(--ink);outline-offset:3px}
+#ex #file{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0;height:100%;min-width:0}
+#ex #diagnostic,#ex #bNote{font-size:14px;max-width:none;line-height:1.5;margin:10px 0 14px}
+#ex #diagnostic.bench-error{color:var(--ink);font-weight:550}
+#ex .bench-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;border:1px solid var(--line);background:var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+#ex .bench-stats div{background:var(--panel);padding:12px 15px;min-width:0}
+#ex .bench-stats dt{font-size:13px;color:var(--secondary)}
+#ex .bench-stats dd{font:clamp(16px,1.55vw,22px)/1.5 var(--mono);margin:3px 0 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#ex .bench-stats dd span{font-size:12px;color:var(--secondary)}
+#ex .bench-key,#ex .bench-scan{font-size:13px;color:var(--secondary);margin:14px 0 8px;gap:16px}
+#ex .bench-key strong,#ex .bench-scan strong{font-weight:500;color:var(--ink)}
+#ex .bench-key strong,#ex .bench-scan button{margin-left:auto}
+#ex .bench-key span{display:flex;align-items:center;gap:6px}
+#ex .bench-key span::before{content:"";width:18px;border-top:2px solid var(--ink)}
+#ex .bench-key span:nth-child(2)::before{border-top-style:dashed}
+#ex .bench-key #bRecorded::before{border-color:#66ceff}
+[data-theme=light] #ex .bench-key #bRecorded::before{border-color:#007399}
+#ex #residualTrace{width:100%;height:112px;display:block;border-radius:10px;background:var(--panel)}
+#ex #residualTrace,#ex .checking:has(#sampleReview:not([hidden])) #trace{cursor:crosshair}
+#ex #benchReview{margin-top:10px}
+#ex #inspectTrace{display:block;height:44px}
+#ex #pointLabel{margin:12px 0 0;font:12px/1.6 var(--mono);color:var(--secondary)}
+#ex #sampleReview .bench-stats{margin-top:0}
+#ex .bench-tools{gap:3px 16px;font-size:14px}
+#ex .bench-tools a{min-height:44px;display:flex;align-items:center}
+#ex #benchReview details{margin-top:8px;padding-block:0}
+#ex #benchReview summary{padding:12px 0}
+#ex #benchReview code{overflow-wrap:anywhere}
+@media(max-width:700px){
+ #ex .bench-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #ex .bench-stats div{padding:9px 11px}
+ #ex .bench-stats dt{font-size:12px}
+ #ex .bench-key{gap:6px 12px;font-size:12px}
+ #ex .bench-key strong{order:-1;width:100%}
+ #ex .bench-key span::before{width:13px}
+ #ex .bench-head{display:block}
+ #ex .bench-head .controls{display:grid;grid-template-columns:1.2fr 1fr}
+ #ex #diagnostic,#ex #bNote{font-size:13px}
+ #ex #analysis>.tabs{gap:2px;padding:3px}
+ #ex #analysis>.tabs button{font-size:12px;letter-spacing:-.025em;padding:3px}
+}
+@media(max-width:385px){
+ #ex #analysis>.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #ex .bench-upload,#ex #practiceTrace{padding:3px 6px;font-size:13px}
+}

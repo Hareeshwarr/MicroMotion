@@ -28,7 +28,7 @@ import {robots} from '../src/library.js'
 import {labs,guides,personal,research} from './directory.mjs'
 import {landing,publicHeader} from './landing.mjs'
 import home from './home.mjs'
-import {figure} from './figures.mjs'
+import {labTools,allTools} from './toolbox.mjs'
 import {ArrowUpRight,ArrowRight,ArrowLeft,Search,ChevronRight,Sun,Moon,Menu,Folder,Box,X,Download,Grid2x2,List} from 'lucide'
 const icon=(ic,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">${ic[2].map(([tag,p])=>'<'+tag+' '+Object.entries(p).map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('')}</svg>`
 const origin='https://micromotion-lab-studio.hareeshwarr.chatgpt.site'
@@ -46,7 +46,6 @@ const list=(title,data)=>`<section class="block"><h2>${title}</h2><div class="li
 const intro=(name,action='')=>`<div class="intro"><h1>${name}</h1>${action}</div>`
 const back=(p,t)=>`<a class="back" href="/${p}">${icon(ArrowLeft,15)} ${t}</a>`
 const cta=(path,label,ic=ArrowRight)=>`<a class="btn" href="/${path}">${label}${icon(ic,16)}</a>`
-const tools=()=>`<div class="cards">${labs.map(([id,title,desc])=>`<a href="/labs/${id}">${figure(id)}<div><strong>${title}</strong>${icon(ArrowUpRight)}<span>${desc}</span></div></a>`).join('')}</div>`
 const tour=guides.map(([slug,name,cat,desc])=>['guides/'+slug,name,desc])
 const documents={}
 function add(p,title,content,description=title+' in the MicroMotion lab for small-scale robot design, simulation and prototype testing.'){
@@ -62,15 +61,8 @@ add('/robots/inverse','Inverse design',inverse)
 add('/robots/explorer','Robot studio',explorer)
 add('/robots','Robot library',intro('Robot library',cta('robots/explorer','Explore in 3D'))+back('components','Component tests')+`<div class="toolbar">${filter('Find a robot')}<select aria-label="Robot scale" id="scale"><option value="">All scales</option><option>Nano</option><option>Micro</option><option>Milli</option></select><button id="grid" aria-label="Grid layout">${icon(Grid2x2)}</button><button id="list" aria-label="List layout">${icon(List)}</button></div>
 <section class="models">${robots.map(r=>`<a class="model" data-scale="${r.scale}" href="/robots/${r.id}"><img loading="lazy" src="/models/${r.id}.webp" width="400" height="220" alt=""><div><strong>${r.name}</strong><span>${r.drive}</span></div><small>${r.size}</small></a>`).join('')}</section>`+empty)
-const directory=labs.map(([,n,,d])=>list(n,d)).join('')+list('Research',research.flatMap(x=>x[1]).filter(([path])=>!labs.some(l=>l[3].some(([p])=>p===path))))+list('My lab',personal)
-const shortcuts=['robots/explorer','robots/inverse','tools/Logger','tools/Workbench','validation'].map(p=>labs.flatMap(x=>x[3]).find(r=>r[0]===p))
-const savedTools='<section class="block" id="savedTools" hidden><h2>Favourites</h2><div class="list"></div></section><section class="block" id="recentTools" hidden><h2>Recently opened</h2><div class="list"></div></section>'
-const tasks=[['tools/Design','Plan a trial','Choose factors and export a randomised run sheet.'],['tools/Tracker','Measure a video','Calibrate a recording and extract marker positions.'],['research/exeter/analysis#bench','Check a recording','Compare Tracker or Logger data with a simulated trace.'],['optics/signals','Check a frozen signal','Use a second measurement to distinguish a stop from a fault.']]
-add('/tools','Lab tools',intro('Lab tools',cta('tools/all','All tools'))+'<nav class="tool-links" aria-label="Workspaces">'+labs.map(([id,title])=>'<a href="/labs/'+id+'">'+title+'</a>').join('')+'</nav>'+savedTools+list('Start a task',tasks)+list('Quick access',shortcuts.filter(t=>!tasks.some(a=>a[0]===t[0]))))
-const groups=[...labs.map(l=>l[1]),'Research','My lab']
-const toolLinks='<nav aria-label="Jump to category" class="tool-links">'+groups.map((title,i)=>'<a href="#group-'+i+'">'+title+'</a>').join('')+'</nav>'
-let groupId=0
-add('/tools/all','All tools',back('tools','Lab tools')+intro('All tools',filter('Find a tool or describe a task'))+toolLinks+'<div id="directory">'+directory.replaceAll('<section class="block">',()=>'<section class="block" id="group-'+(groupId++)+'">')+'</div>'+empty+'<div role="status" id="pinStatus" class="sr-only"></div>')
+add('/tools','Lab tools',labTools)
+add('/tools/all','All tools',allTools)
 for(const [slug,name,,data] of labs)add('/labs/'+slug,name,back('tools','Lab tools')+intro(name,cta(data[0][0],'Open '+data[0][1].toLowerCase()))+`<div class="list">${rows(data)}</div>`)
 for(const [path,title,description,n] of validations)add(path,title+' · Validation lab',validation(n),description)
 add('/optics','Optical study',caseStudy)
@@ -104,7 +96,7 @@ add('/research/trajectories','Trajectory analysis',trajectories)
 add('/research/exeter/attribution','Wall attribution',attribution)
 add('/research/capsule','Capsule progression study',capsuleStudy)
 stations.forEach(([slug,n,title],i)=>add('/research/exeter'+slug,title,station(i)))
-add('/research/exeter/analysis','Advanced capsule analysis',exeter)
+add('/research/exeter/analysis','Advanced capsule analysis',exeter+'<script defer src="/bench-transfer.js"></script>')
 add('/research/library','Paper library',library)
 add('/research','Research',hub)
 add('/guides','Guides',intro('Guides',cta('investigations','Guided studies'))+`<div class="guides">${guides.map(([slug,name,cat,desc])=>`<a href="/guides/${slug}"><small>${cat}</small><h2>${name}</h2><p>${desc}</p>${icon(ArrowUpRight,22)}</a>`).join('')}</div>`)
@@ -117,7 +109,7 @@ add('/about','About MicroMotion',`<article class="reading"><h1>About MicroMotion
 <h2>What the results mean</h2><p>The illustrations show conceptual assemblies. The numerical tools use simplified models with different assumptions. Check each model’s units and limits before comparing runs. The lab has no clinical or hardware validation.</p>
 <h2>Evidence</h2><p>The trajectory tools include measurements of artificial microswimmers from Smita Sontakke’s CC0 dataset. They can test a tracking pipeline. Capsule contact, controller trials and stiffness exercises use simulated data unless you provide measurements.</p>
 <h2>Storage</h2><p>Guest records are stored in this browser. Export important work before clearing site data. Recently opened tools are listed by name on this device without their settings or files.</p>${cta('research','Explore the studies')}</article>`)
-export const searchIndex=[['','MicroMotion home','Platform and research highlights.'],['research/library','Paper library','Follow topics, find papers and datasets, and open a comparison.'],['workspace','Workspace overview','Recent projects and featured investigations.'],...nav,...(localPreview?[['sync','Project sync','Transfer, sign in and sync research projects.']]:[]),['study','Study record','Reopen a frozen plan and report your comparison.'],['robots/designs','Saved designs','Compare revisions and import robot designs.'],...validations.slice(1).map(([path,name,d])=>[path.slice(1),name,d]),['tools/all','All tools'],...protocols.map(([id,n,,q])=>['investigations/'+id,n,q]),['my-lab','My lab'],['about','About & methods'],...labs.flatMap(([slug,name,,tools])=>[['labs/'+slug,name],...tools]),...research.flatMap(r=>r[1]).filter(([path])=>!labs.some(l=>l[3].some(([p])=>p===path))),...personal,...tour,...robots.map(r=>['robots/'+r.id,r.name,r.drive])].map(([p,n,d])=>['/'+p,n,d||''])
+export const searchIndex=[['','MicroMotion home','Platform and research highlights.'],['research/library','Paper library','Follow topics, find papers and datasets, and open a comparison.'],['workspace','Workspace overview','Recent projects and featured investigations.'],...nav,...(localPreview?[['sync','Project sync','Transfer, sign in and sync research projects.']]:[]),['study','Study record','Reopen a frozen plan and report your comparison.'],...validations.slice(1).map(([path,name,d])=>[path.slice(1),name,d]),['tools/all','All tools'],...protocols.map(([id,n,,q])=>['investigations/'+id,n,q]),['my-lab','My lab'],['about','About & methods'],...labs.flatMap(([slug,name,,tools])=>[['labs/'+slug,name],...tools]),...research.flatMap(r=>r[1]).filter(([path])=>!labs.some(l=>l[3].some(([p])=>p===path))),...personal,...tour,...robots.map(r=>['robots/'+r.id,r.name,r.drive])].map(([p,n,d])=>['/'+p,n,d||''])
 // Embed the front-page routes in the studio HTML so routing and search work before any fetch.
 const studioPages=searchIndex.filter(([path])=>Object.hasOwn(documents,path))
 export const studioNav=logo+'<nav id="studioLinks" aria-label="Primary">'+links('')+'</nav>'+myLab+

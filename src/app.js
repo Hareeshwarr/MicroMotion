@@ -1,3 +1,4 @@
+import {auditFile} from './transfer.js'
 import {addPlan,plans} from '../public/study-store.js'
 import {createInstrumentFrame} from '../public/instrument-frame.js'
 import '../public/bridge.js'
@@ -632,6 +633,16 @@ window.addEventListener('message',e=>{
  if(e.data.kind==='labTrace'&&e.source===frames.get('Lab3D')?.contentWindow&&active==='Logger'){frames.get('Logger').contentWindow.postMessage(e.data,'*');return}
  if(!active||e.source!==frames.get(active)?.contentWindow)return
  const a=e.data
+ if(active==='Tracker'&&a.kind==='reviewTracker'){
+  const sender=e.source
+  protocol.requestSnapshot('Tracker').then(record=>{
+   if(active!=='Tracker'||sender!==frames.get('Tracker')?.contentWindow)return
+   if(!record.ok)throw Error()
+   sessionStorage.setItem('mm:tracker-review',JSON.stringify({at:Date.now(),csv:auditFile(record.state)}))
+   location.assign('/research/exeter/analysis?source=tracker#bench')
+  }).catch(()=>toast('Transfer unavailable. Export Audit CSV and open Bench check.'))
+  return
+ }
  if(active==='Design'&&a.kind==='addPlan'){
   const source=e.source
   protocol.requestSnapshot('Design').then(record=>{

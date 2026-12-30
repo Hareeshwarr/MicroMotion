@@ -1,12 +1,16 @@
 import {mountDevice} from '../public/validation-device.js'
 import {scene} from './exeter-scene.js'
-import {compare,residualCSV} from './exeter-core.js'
+import {compare,residualCSV,practiceAudit,peakResidual} from './exeter-core.js'
 const $=id=>document.getElementById(id),set=(id,v)=>$(id).textContent=v
 const controls=[...document.querySelectorAll('#ex aside input')]
+let practice=false,peak=0
 let source='',rig,run,worker,playing=false,explode=false,hide=false,raw='',last,frame,revision=0
 try{rig=scene($('view'))}catch{set('stamp','3D unavailable · use trace below')}
 const panels=['#experiment','#sensing','#bench','#evidence']
 function panel(n){
+ $('benchIntro').hidden=n!==2
+ $('analysis').classList.toggle('checking',n===2)
+ if(run)requestAnimationFrame(draw)
  if(n===3&&!$('papers').childElementCount)refresh()
  document.querySelectorAll('#ex section').forEach((s,i)=>s.hidden=i!==n)
  document.querySelectorAll('#ex [data-panel]').forEach((b,i)=>{b.setAttribute('aria-pressed',i===n);b.onclick=()=>{history.replaceState(history.state,'',location.pathname+location.search+panels[i]);panel(i)}})
@@ -14,7 +18,7 @@ function panel(n){
 function openPanel(){
  const index=panels.indexOf(location.hash)
  panel(Math.max(0,index))
- if(index>=0)$('analysis').scrollIntoView()
+ if(index>=0)requestAnimationFrame(()=>$('analysis').scrollIntoView())
 }
 openPanel()
 addEventListener('hashchange',openPanel)
@@ -32,6 +36,7 @@ function draw(){
  c.width=w*2;c.height=370;ctx.scale(2,2)
  const data=run.rows.map(r=>[r[0],r[1]]),bench=run.check?.aligned||[]
  const cuts=new Set(run.check?.breaks)
+ const focus=!$('benchIntro').hidden&&bench.length?+$('inspectTrace').value:-1
  const ys=[...data,...bench,...run.control].map(r=>r[1]),lo=Math.min(...ys),hi=Math.max(...ys)
  const X=t=>52+t*(w-68)/2,Y=y=>150-130*(y-lo)/(hi-lo||1)
  const ink=getComputedStyle(c).color
@@ -52,7 +57,35 @@ function draw(){
   for(const [t,y] of a){ctx.beginPath();ctx.arc(X(t),Y(y),r,0,2*Math.PI);ctx.fill()}
  }
  }
- ctx.fillRect(X(row[0]),10,1,145)
+ ctx.fillStyle=ink
+ ctx.fillRect(X(focus<0?row[0]:bench[focus][0]),10,1,145)
+ if(focus>=0){
+  const [t,y,pred]=bench[focus]
+  const dot=(pen,x,v)=>{
+   pen.fillStyle=sensor;pen.beginPath();pen.arc(x,v,4,0,2*Math.PI);pen.fill()
+   pen.strokeStyle=ink;pen.lineWidth=1.5;pen.stroke()
+  }
+  dot(ctx,X(t),Y(y))
+  const plot=$('residualTrace'),pen=plot.getContext('2d')
+  plot.width=w*2;plot.height=224;pen.scale(2,2)
+  const top=bench[peak],max=Math.max(.001,Math.abs(top[1]-top[2]))
+  const R=v=>47-36*v/max
+  pen.font='11px monospace'
+  pen.fillStyle=ink
+  for(const e of [-max,0,max]){
+   pen.globalAlpha=e?.15:.4;pen.fillRect(52,R(e),w-68,1)
+   pen.globalAlpha=1;pen.fillText(String(+e.toPrecision(3)),4,R(e)+4,44)
+  }
+  for(let i=0;i<=4;i++)pen.fillText(i/2+'s',X(i/2)-8,105)
+  pen.beginPath();pen.strokeStyle=sensor;pen.lineWidth=1.7
+  bench.forEach(([s,m,p],i)=>pen[i&&!cuts.has(i)?'lineTo':'moveTo'](X(s),R(m-p)))
+  pen.stroke()
+  pen.fillStyle=sensor
+  for(const [s,m,p] of bench)pen.fillRect(X(s)-1.5,R(m-p)-1.5,3,3)
+  pen.fillStyle=ink;pen.fillRect(X(t),5,1,84)
+  dot(pen,X(t),R(y-pred))
+ }
+
 }
 function tick(now){
  if(!playing)return
@@ -73,27 +106,74 @@ function exportsReady(){
  $('saveResiduals').disabled=stale||!run?.check
  $('removeTrace').disabled=!raw&&!$('file').value
 }
+function fillValue(id,v,unit='mm'){
+ const small=document.createElement('span')
+ small.textContent=' '+unit
+ $(id).replaceChildren(document.createTextNode(v.toFixed(3)),small)
+}
+function inspect(i){
+ const a=run.check,[t,y,p]=a.aligned[i]
+ $('inspectTrace').value=i;$('time').value=Math.round(t*500)
+ const info='Sample '+(i+1)+' / '+a.aligned.length+' · CSV line '+a.sourceRows[i]
+ set('pointLabel',info)
+ $('inspectTrace').setAttribute('aria-valuetext',info+' at '+t.toFixed(3)+' seconds, residual '+(y-p).toFixed(3)+' mm')
+ fillValue('bTime',t,'s');fillValue('bMeasured',y);fillValue('bPredicted',p);fillValue('bError',y-p)
+ pause();draw()
+}
+$('inspectTrace').oninput=e=>inspect(+e.target.value)
+$('peakError').onclick=()=>inspect(peak)
+for(const canvas of [$('trace'),$('residualTrace')])canvas.onclick=e=>{
+ if(!run?.check||$('benchIntro').hidden)return
+ const t=2*(e.offsetX-52)/(canvas.clientWidth-68)
+ const rows=run.check.aligned
+ let lo=0,hi=rows.length-1
+ while(lo<hi){
+  const mid=(lo+hi)>>1
+  if(rows[mid][0]<t)lo=mid+1
+  else hi=mid
+ }
+ inspect(lo&&t-rows[lo-1][0]<rows[lo][0]-t?lo-1:lo)
+}
 function check(){
  if(!run)return
  delete run.check
+ $('sampleReview').hidden=$('benchStats').hidden=$('bRecorded').hidden=true
+ $('savePractice').hidden=!practice
+ $('diagnostic').classList.remove('bench-error')
  try{
  if(raw){
- const a=run.check=compare(run.rows,raw);if(source)a.source=source
- const parts=[a.source+' · Blue trace',a.aligned.length+' aligned',a.missing+' rejected or missing',a.beyond+' outside the 2 s window',
-  'RMSE '+a.rmse.toFixed(3)+' mm','MAE '+a.mae.toFixed(3)+' mm','Signed bias '+a.bias.toFixed(3)+' mm',
-  'Max gap '+a.gap.toFixed(3)+' s','Longest flat span '+a.flat.toFixed(3)+' s']
- set('diagnostic',parts.join(' · ')+(a.flat>=.25?' · Possible freeze or stop.':''))
- }else set('diagnostic','No trace loaded.')
- }catch(e){set('diagnostic',e.message)}
+  const a=compare(run.rows,raw);if(source)a.source=source
+  peak=peakResidual(a.aligned)
+  run.check=a
+  const parts=[a.source,a.aligned.length+' aligned',a.missing+' rejected or missing']
+  if(a.beyond)parts.push(a.beyond+' outside the 2 s window')
+  parts.push('Max gap '+a.gap.toFixed(3)+' s')
+  set('diagnostic',parts.join(' · '))
+  fillValue('bRmse',a.rmse);fillValue('bMae',a.mae);fillValue('bBias',a.bias);fillValue('bFlat',a.flat,'s')
+  $('bRecorded').textContent=practice?'Synthetic camera':'Recording'
+  $('bNote').hidden=!practice&&a.flat<.25
+  set('bNote',practice?'Synthetic 25 Hz camera with 4% scale loss and slight jitter. Frames drop at 0.60–0.72 s. The reading freezes from 1.20 to 1.52 s. This sample stays fixed across reruns.':'A flat span may indicate a stop or a frozen sensor. Check a second timestamped recording.')
+  $('sampleReview').hidden=$('benchStats').hidden=$('bRecorded').hidden=false
+  $('inspectTrace').max=a.aligned.length-1
+  inspect(peak)
+ }else set('diagnostic','Compare a recording with two seconds of simulated motion. The sample includes a camera freeze and missing frames.')
+ }catch(e){set('diagnostic',e.message);$('diagnostic').classList.add('bench-error')}
  exportsReady();draw()
 }
+$('practiceTrace').onclick=()=>{
+ if(!run)return
+ $('file').value='';raw=practiceAudit(run.rows)
+ practice=true;source='Synthetic camera · '+run.p.f+' Hz drive'
+ check()
+}
+$('savePractice').onclick=()=>{if(practice)save('synthetic-camera-audit.csv',raw)}
 $('file').onchange=async()=>{
- const file=$('file').files[0];source='';raw='';check()
+ const file=$('file').files[0];practice=false;source='';raw='';check()
  if(!file)return
  if(file.size>5000000)return set('diagnostic','Use a file under 5 MB.')
  try{
   const data=await file.text()
-  if(file===$('file').files[0]){raw=data;check()}
+  if(file===$('file').files[0]){raw=data.trim()?data:' ';check()}
  }catch{if(file===$('file').files[0])set('diagnostic','Unable to read this file.')}
 }
 function show(id,lines){
@@ -134,9 +214,9 @@ $('csvRun').onclick=()=>run&&save('simulation.csv','time_s,position_mm\n'+run.ro
 $('saveRun').onclick=()=>run&&save('capsule-study.json',JSON.stringify({schema:'micromotion.exeter.1',source:'simulation',columns:['s','shell_mm','stroke_mm','speed_mm_s','bumper_mN','wall_mN'],...run},null,2))
 update();start('run')
 mountDevice($('capture'),(csv,kind)=>{
- $('file').value='';raw=csv;source=kind==='serial'?'Read-only serial capture':'Imported recording';check()
+ $('file').value='';practice=false;raw=csv;source=kind==='serial'?'Read-only serial capture':'Imported recording';check()
 })
-$('removeTrace').onclick=()=>{raw='';source='';$('file').value='';check()}
+$('removeTrace').onclick=()=>{practice=false;raw='';source='';$('file').value='';check()}
 $('raise').onclick=()=>set('feedback','Pause first. Changing drive before verifying the measurement can hide the original fault.')
 $('verify').onclick=()=>set('feedback','Compare independent timestamps and a fixed reference. Motion on camera suggests a tracking fault. If both show a stop, inspect contact and actuator output.')
 async function refresh(){

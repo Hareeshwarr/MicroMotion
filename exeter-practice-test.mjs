@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict'
+import {compare,peakResidual,practiceAudit,residualCSV,run} from './src/exeter-core.js'
+import exeter from './site/exeter.mjs'
+const p={f:20,k:48,mu:.28,load:12,rate:1}
+const {rows}=run(p)
+const csv=practiceAudit(rows)
+assert.equal(csv,practiceAudit(rows))
+assert.equal(csv.split('\n').length,52)
+const a=compare(rows,csv)
+assert.equal(a.missing,4)
+assert.equal(a.aligned.length,47)
+assert.equal(a.source,'Tracker audit · SyntheticCamera')
+assert.deepEqual(a.breaks,[15])
+assert.equal(a.sourceRows[15],21)
+assert.equal(a.aligned[15][0],.76)
+assert(Math.abs(a.flat-.32)<1e-9)
+assert(Math.abs(a.gap-.2)<1e-9)
+const peak=peakResidual(a.aligned)
+assert.equal(a.aligned[peak][0],1.48)
+assert.equal(peakResidual([[0,0,0],[1,-4,1],[2,1,4]]),1)
+assert.equal(peakResidual([[0,0,0],[1,1,1]]),0)
+assert.equal(residualCSV(a).split('\r\n')[peak+1].split(',')[0],'39')
+const next=compare(run({...p,f:22}).rows,csv)
+assert.deepEqual(next.aligned.map(row=>row[1]),a.aligned.map(row=>row[1]))
+assert.notEqual(next.rmse,a.rmse)
+const ids=[...exeter.matchAll(/ id="([^"]+)"/g)].map(m=>m[1])
+assert.equal(ids.length,new Set(ids).size)
+console.log('Practice camera dropouts, scale error, freeze and residual peak verified.')

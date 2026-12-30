@@ -2,6 +2,7 @@ export const labs=[
  ['design','Design','Build robots and tune components.',[
  ['robots/explorer','Robot studio','Robot explorer. Inspect 3D assemblies, isolate components and launch a simulation.'],
  ['robots/inverse','Inverse design','Find components for a target response with Bayesian optimisation.'],
+ ['robots/designs','Saved designs','Compare revisions and import robot designs.'],
  ['builder','Robot builder','Assemble a model and inspect individual parts.'],
  ['compute','Batch design','Compare thousands of candidates in the browser or Google Colab.'],
  ['components','Component tests','Compare actuators, sensors and materials.'],

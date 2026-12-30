@@ -1,19 +1,19 @@
-import {ArrowUpRight,ArrowRight,ArrowDown,ArrowLeft,Sun,Moon,Menu,Search,Pause,Play} from 'lucide'
+import {ArrowUpRight,ArrowRight,MoveHorizontal,ArrowLeft,Sun,Moon,Menu,Search,Pause,Play} from 'lucide'
 import {glyph as icon} from './workspace.mjs'
 import {figure} from './figures.mjs'
 
 export const publicHeader=logo=>`<a class="skip" href="#main-content">Skip to content</a>
 <header><div class="bar width">${logo}
-<nav id="nav" aria-label="Primary"><a href="#platform">Platform</a><a href="/research">Research</a><a href="/investigations">Studies</a><a href="/about">About</a><a class="to-desk" href="/workspace">Workspace ${icon(ArrowUpRight,15)}</a></nav>
+<nav id="nav" aria-label="Primary"><a href="#platform">Lab tools</a><a href="/research">Research</a><a href="/investigations">Studies</a><a href="/about">About</a><a class="to-desk" href="/workspace">Workspace ${icon(ArrowUpRight,15)}</a></nav>
 <div class="utilities"><button id="search" aria-label="Search MicroMotion" aria-haspopup="dialog" aria-controls="palette" aria-keyshortcuts="Meta+K Control+K">${icon(Search,19)}</button>
 <button id="theme" title="Change theme" aria-label="Change theme">${icon(Sun,19)}${icon(Moon,19)}</button>
 <a class="mine" href="/workspace">Workspace ${icon(ArrowUpRight,15)}</a>
 <button id="menu" aria-label="Navigation" aria-controls="nav" aria-expanded="false">${icon(Menu,20)}</button></div></div></header>`
 const domains=[
- ['design','Design','Inspect assemblies and choose components.'],
- ['simulation','Simulate','Vary the drive, fluid and contact conditions.'],
- ['testing','Test','Track motion and log sensor readings.'],
- ['analysis','Analyse','Compare trials and quantify uncertainty.']
+ ['design','Design robots','Inspect parts and compare assemblies.'],
+ ['simulation','Simulate motion','Vary drive, flow and friction.'],
+ ['testing','Run a test','Track motion or log sensor readings.'],
+ ['analysis','Analyse data','Compare trials and quantify uncertainty.']
 ]
 const evidence=[
  ['/research/exeter/transit','Capsule locomotion','Can a change in wall motion explain a change in transit?'],
@@ -23,24 +23,28 @@ const evidence=[
 export const landing=`<section class="front-stage width" aria-label="MicroMotion">
  <div class="front-copy">
  <h1>Small-scale<br>robotics lab</h1>
- <p>Design micro- and nanorobots, simulate motion and compare predictions with real measurements.</p>
- <div class="front-cta"><a class="btn" href="/workspace">Enter laboratory ${icon(ArrowUpRight,17)}</a><a href="#platform">Explore platform ${icon(ArrowDown,16)}</a></div>
+ <p>Design miniature robots, simulate motion and test predictions against video or sensor data.</p>
+ <div class="front-cta"><a class="btn" href="/workspace">Open workspace ${icon(ArrowUpRight,17)}</a><a href="/research/exeter/analysis#bench">Try a bench test ${icon(ArrowRight,16)}</a></div>
  </div>
  <figure aria-label="Motion illustrations" aria-roledescription="carousel">
- <canvas id="particles" aria-hidden="true"></canvas>
+ <div class="front-plate">
+ <canvas id="particles" role="slider" tabindex="0" aria-label="Rotate illustration" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0" aria-valuetext="0 degrees" aria-describedby="turnHelp"></canvas>
+ <span class="sr-only" id="turnHelp">Use the left and right arrows to turn the illustration. Home resets the view.</span>
+ <div class="front-readout" aria-hidden="true"><span>Figure <span id="figNumber">01 / 03</span></span><span>${icon(MoveHorizontal,15)} <span id="angle">Drag to rotate</span></span></div>
+ </div>
  <figcaption>
- <div aria-live="polite" aria-atomic="true"><span id="figNumber">01 / 03</span>
- <a id="figLink" href="/investigations/swarm"><span>Collective motion</span> ${icon(ArrowUpRight,14)}</a></div>
+ <div aria-live="polite" aria-atomic="true">
+ <a id="figLink" href="/investigations/swarm"><strong><span>Collective motion</span> ${icon(ArrowUpRight,14)}</strong><span id="figQuestion">Can a swarm adapt to a new disturbance?</span></a></div>
  <div class="front-controls"><button id="motion" aria-label="Pause animation">${icon(Pause,15)}${icon(Play,15)}</button><button id="prevFig" aria-label="Previous illustration">${icon(ArrowLeft,17)}</button><button id="nextFig" aria-label="Next illustration">${icon(ArrowRight,17)}</button></div>
  </figcaption>
  </figure>
 </section>
 <section id="platform" class="front-band" tabindex="-1"><div class="width">
- <div class="front-heading"><h2>Inside the lab</h2><a href="/tools">All lab tools ${icon(ArrowRight,16)}</a></div>
+ <div class="front-heading"><h2>Lab tools</h2><a href="/tools">Browse all tools ${icon(ArrowRight,16)}</a></div>
  <div class="front-domains">${domains.map(([slug,label,description])=>`<a href="/labs/${slug}">${figure(slug)}<strong>${label} ${icon(ArrowUpRight)}</strong><p>${description}</p></a>`).join('')}</div>
 </div></section>
 <section class="width front-evidence">
- <div class="front-heading"><h2>Research in focus</h2><a href="/research">Explore research ${icon(ArrowRight,16)}</a></div>
+ <div class="front-heading"><h2>Research</h2><a href="/research">Explore research ${icon(ArrowRight,16)}</a></div>
  ${evidence.map(([url,title,body])=>`<a class="item" href="${url}"><strong>${title}</strong><span>${body}</span>${icon(ArrowUpRight,17)}</a>`).join('')}
  <p>MicroMotion is an independent educational project. Illustrations are conceptual. Models require experimental validation. <a href="/about">Methods and limitations</a></p>
 </section>

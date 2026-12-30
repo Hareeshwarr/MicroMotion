@@ -2,8 +2,13 @@
 const byId=id=>document.getElementById(id)
 const canvas=byId('particles'),ctx=canvas.getContext('2d')
 const media=matchMedia('(prefers-reduced-motion: reduce)')
-const scenes=[['Collective motion','swarm'],['Helical propulsion','helix'],['Brownian diffusion','diffusion']]
+const scenes=[
+ ['Collective motion','swarm','Can a swarm adapt to a new disturbance?'],
+ ['Helical propulsion','helix','When does a faster drive stop helping?'],
+ ['Brownian diffusion','diffusion','Can you tell drift from random motion?']
+]
 const {cos,sin,PI,sqrt,abs,pow}=Math
+let yaw=0,drag=null
 let scene=0,paused=media.matches,visible=false,frame=0,last=0,elapsed=0,seed=8388
 const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
 const dots=Array.from({length:12800},(_,i)=>{
@@ -24,6 +29,7 @@ function sprite(blur,dark=false){
 const bead=sprite(false),fog=sprite(true),ink=sprite(false,true),mist=sprite(true,true)
 function draw(){
  const w=canvas.width,h=canvas.height,u=Math.min(w/3,h/2.52),time=elapsed*.00022
+ const C=cos(yaw*PI/180),S=sin(yaw*PI/180)
  const light=document.documentElement.dataset.theme==='light'
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h)
  ctx.fillStyle=light?'#111':'#fff'
@@ -38,7 +44,7 @@ function draw(){
     const t=PI*j/64,twist=3*t+time*.7,angle=n*PI/24+2*t+.22*sin(twist)+time*.65
     const radius=.275+.085*cos(2*t+time)
     const radial=.875+.088*sin(twist)+.04*sin(6*t-time)+radius*cos(angle)
-    const x=radial*cos(t),y=radial*sin(t)*.63+.225*cos(2*t+time)+radius*sin(angle)
+    const x=radial*cos(t)*C+(sin(t)*.55-radius*cos(angle))*S,y=radial*sin(t)*.63+.225*cos(2*t+time)+radius*sin(angle)
     ctx.lineTo(w*.5+u*(.919*x+.395*y),h*.5+u*(.919*y-.395*x))
    }
    ctx.globalAlpha=.07+.055*cos(n*PI/12)
@@ -72,6 +78,8 @@ function draw(){
    z=d*sin(t)*sqrt(1-v*v)
    l=.64+.31*z
   }
+  const px3=x*C+z*S
+  z=z*C-x*S;x=px3
   const px=w*.5+u*(.919*x+.395*y),py=h*.5+u*(.919*y-.395*x)
   const fade=Math.min(1,px/u*7,(w-px)/u*7,py/u*6,(h-py)/u*6)
   if(fade<=0)continue
@@ -92,14 +100,44 @@ function tick(now){
 function sync(){
  cancelAnimationFrame(frame);last=0
  byId('motion').setAttribute('aria-label',paused?'Play animation':'Pause animation')
- if(!paused&&visible&&!document.hidden)frame=requestAnimationFrame(tick)
+ if(!paused&&visible&&!document.hidden&&!drag)frame=requestAnimationFrame(tick)
 }
+// Orthographic yaw rotates both the particles and their guide curves.
+// A manual turn holds the current instant until pointer release.
+function turn(deg){
+ yaw=Math.round(deg)
+ canvas.setAttribute('aria-valuenow',yaw)
+ canvas.setAttribute('aria-valuetext',yaw+' degrees')
+ byId('angle').textContent=yaw?String(yaw).padStart(3,'0')+'°':'Drag to rotate'
+ draw()
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||drag)return
+ canvas.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,x:e.clientX,yaw}
+ sync()
+})
+canvas.addEventListener('pointermove',e=>{
+ if(e.pointerId!==drag?.id)return
+ const next=drag.yaw+360*(e.clientX-drag.x)/canvas.clientWidth
+ turn((next%360+360)%360)
+})
+canvas.addEventListener('lostpointercapture',e=>{
+ if(e.pointerId===drag?.id){drag=null;sync()}
+})
+canvas.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return
+ const keys={ArrowLeft:-5,ArrowRight:5,ArrowUp:5,ArrowDown:-5,PageUp:45,PageDown:-45,Home:-yaw,End:360-yaw}
+ if(!Object.hasOwn(keys,e.key))return
+ e.preventDefault();turn(Math.min(360,Math.max(0,yaw+keys[e.key])))
+})
 function select(diff){
  scene=(scene+diff+scenes.length)%scenes.length;elapsed=0
  byId('figNumber').textContent='0'+(scene+1)+' / 03'
  byId('figLink').href='/investigations/'+scenes[scene][1]
  byId('figLink').querySelector('span').textContent=scenes[scene][0]
- draw()
+ byId('figQuestion').textContent=scenes[scene][2]
+ turn(0)
 }
 byId('motion').onclick=()=>{paused=!paused;sync()}
 byId('nextFig').onclick=()=>select(1)

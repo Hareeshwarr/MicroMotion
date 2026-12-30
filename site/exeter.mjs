@@ -15,10 +15,27 @@ ${controls.map(([id,label,unit,min,max,step,value])=>`<label for="ex${id}">${lab
 <button id="simulate">Run comparison</button> <button id="defaults">Reset</button>
 <p role="status" id="state"></p></aside></div>
 <div id="analysis">
+<div class="tabs">${['Experiment','Sensing','Bench check','Evidence'].map((t,i)=>`<button data-panel="${i}">${t}</button>`).join('')}</div>
+<div id="benchIntro" hidden>
+<div class="bench-head">
+<h2>Bench check</h2>
+<div class="controls"><button id="practiceTrace">Try sample trace</button><label class="bench-upload">Import CSV<input id="file" type="file" accept=".csv,text/csv"></label></div>
+</div>
+<p id="diagnostic" role="status">Preparing the comparison…</p>
+<div id="benchStats" hidden>
+<dl class="bench-stats">
+<div><dt>RMSE</dt><dd id="bRmse"></dd></div>
+<div><dt>Mean absolute error</dt><dd id="bMae"></dd></div>
+<div><dt>Signed bias</dt><dd id="bBias"></dd></div>
+<div><dt>Longest flat span</dt><dd id="bFlat"></dd></div>
+</dl>
+<p id="bNote"></p>
+</div>
+<div class="bench-key"><span>Model</span><span>Wall force off</span><span id="bRecorded" hidden>Recording</span><strong>Travel · mm</strong></div>
+</div>
 <div class="controls"><h2>Shell displacement</h2><button disabled id="csvRun">Trace CSV</button><button disabled id="saveRun">Study JSON</button></div>
 <p id="summary"></p>
 <canvas id="trace" height="185" aria-label="Shell travel in millimetres over two seconds"></canvas>
-<div class="tabs">${['Experiment','Sensing','Bench check','Evidence'].map((t,i)=>`<button data-panel="${i}">${t}</button>`).join('')}</div>
 <section><h2>Which frequency moves the shell fastest?</h2>
 <p>Search ten settings from 10–35 Hz. A Gaussian process uses three initial runs, then balances predicted speed with uncertainty. The best sampled setting loads above.</p>
 <button id="find">Optimise frequency</button> <a href="/tools/Design">Plan physical repeats →</a>
@@ -29,11 +46,28 @@ ${controls.map(([id,label,unit,min,max,step,value])=>`<label for="ex${id}">${lab
 <p>Speed is signed shell travel over two seconds from rest. The Gaussian process uses a 3 Hz radial basis length, 10 mm/s prior SD and upper confidence weight 1.8. Results depend on this short observation window.</p>
 <a href="/workbench">3D workbench</a> · <a href="/impact">Contact mechanics</a> · <a href="/tools/Actuator">Chamber sequencer</a></details></section>
 <section hidden><h2>Can vibration reveal stiffness?</h2><p>Fit a ridge model using five synthetic vibration features and 14 spring settings. Test on eight settings per scenario. Only drive frequency and friction carry over. This separate model estimates spring stiffness in N/m. It cannot diagnose tissue.</p><button id="fit">Run sensing study</button><div id="senseResults"></div><details><summary>How to read the scores</summary><p>R² near 1 means the predictions closely follow the simulated stiffness values. A negative score means the test-set mean would give lower squared error. RMSE is the typical error scale in N/m.</p><p>The clean test uses the same compliant bumper as training. Cross-plant tests change to rigid impacts and higher static friction. Other tests add surface or noise changes, or move outside the training range of 30–70 N/m. The combined case changes all three. The simulation provides the labels.</p></details><p><a href="/tools/Stiffness">Explore synthetic signals →</a></p></section>
-<section hidden><h2>Compare a recorded trace</h2>
-<p><a href="/tools/Logger">Capture serial or camera reference</a> · <a href="/tools/Tracker">Track video</a> · <a href="/validation/calibration">Calibrate</a></p>
-<details><summary>Read a displacement sensor</summary><div id="capture"></div></details><label>Tracker Audit or Bench CSV, Logger CSV or time_s,position_mm<input id="file" type="file" accept=".csv"></label>
-<p id="diagnostic" role="status"></p><div class="controls"><button id="saveResiduals" disabled>Residuals CSV</button><button id="removeTrace" disabled>Remove overlay</button></div><details><summary>Alignment and exclusions</summary><p>Use Tracker Audit CSV to preserve rejected frames. Bench CSV omits them. The first usable position and time set the origin. Compare up to two seconds of accepted measurements. A rejection, missing position or gap above 100 ms breaks the overlay and flat-span count.</p><p>Residual = recorded displacement − simulated displacement. Check calibration, direction and trigger timing before interpreting the errors. Practice recordings test the workflow only.</p></details>
-<a href="/tools/Challenge">Inject a freeze</a> · <a href="/tools/Runbook">Troubleshoot a trial</a></section>
+<section id="benchReview" hidden>
+<div id="sampleReview" hidden>
+<div class="bench-scan"><strong>Residual · mm</strong><button id="peakError">Largest error</button></div>
+<canvas id="residualTrace" height="112" aria-label="Signed residuals in millimetres over time"></canvas>
+<label for="inspectTrace" id="pointLabel">Inspect sample</label>
+<input type="range" id="inspectTrace" min="0" max="1" step="1" value="0">
+<dl class="bench-stats">
+<div><dt>Time</dt><dd id="bTime"></dd></div>
+<div><dt>Recorded</dt><dd id="bMeasured"></dd></div>
+<div><dt>Simulated</dt><dd id="bPredicted"></dd></div>
+<div><dt>Residual</dt><dd id="bError"></dd></div>
+</dl>
+</div>
+<div class="controls"><button id="saveResiduals" disabled>Residuals CSV</button><button id="savePractice" hidden>Sample CSV</button><button id="removeTrace" disabled>Remove overlay</button></div>
+<details><summary>CSV formats and alignment</summary>
+<p>Import a Tracker Audit or Bench CSV, Logger CSV or a two-column file with the header <code>time_s,position_mm</code>. Tracker Audit CSV preserves rejected frames. Bench CSV omits them.</p>
+<p>The first usable position and time set the origin. Compare up to two seconds of accepted measurements. A rejection, missing position or gap above 100 ms breaks the overlay and flat-span count.</p>
+<p>Residual = recorded displacement − simulated displacement. RMSE gives more weight to large errors. Signed bias indicates the average direction of the mismatch. Check calibration, direction and trigger timing before interpreting a real trial.</p>
+</details>
+<details><summary>Read a displacement sensor</summary><div id="capture"></div></details>
+<div class="bench-tools"><a href="/tools/Logger">Bench logger</a><a href="/tools/Tracker">Video tracker</a><a href="/validation/calibration">Calibration</a><a href="/tools/Challenge">Inject a freeze</a><a href="/tools/Runbook">Troubleshoot a trial</a></div>
+</section>
 <section hidden><h2>Published evidence</h2>
 <a href="/research/capsule">Compare five runs with Zhang et al. · Figure 13 →</a>
 <p>The published pulse sweeps use different excitation from this sinusoidal model. Their reported peaks are separate reference conditions.</p>
