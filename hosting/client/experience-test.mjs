@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict'
+
+// This path runs against the unpacked app in CI or a release origin with BASE.
+export async function verifyExperience(page,host){
+ const $=s=>page.locator(s)
+ await page.goto(host+'/')
+ assert.equal(await $('.front-fast a').count(),8)
+ await $('#particles').press('PageUp')
+ assert.equal(await $('#degrees').textContent(),'045°')
+ await $('#resetView').click()
+ assert.equal(await $('#particles').getAttribute('aria-valuenow'),'0')
+ await $('#nextFig').click()
+ assert.equal(await $('#figLink').getAttribute('href'),'/investigations/helix')
+ await $('#prevFig').click()
+ await $('#search').click()
+ for(const view of ['recent','favourites','quick']){
+  const chip=$('[data-view="'+view+'"]')
+  await chip.click()
+  assert.equal(await chip.getAttribute('aria-pressed'),'true')
+ }
+ await $('#term').fill('semantic scholar')
+ await $('#results a[href="/research/library"]').waitFor()
+ await $('#eraseTerm').click()
+ assert.equal(await $('#term').inputValue(),'')
+ await $('#close').click()
+ await $('.front-cta .btn').click()
+ await $('#pickStudy').selectOption('helix')
+ assert.equal(new URL(page.url()).searchParams.get('study'),'helix')
+ await page.reload()
+ assert.equal(await $('.hm-study:visible').getAttribute('data-study'),'helix')
+ for(const [name,n] of [['Nano',3],['Micro',7],['Milli',2],['Featured',4]]){
+  await $('.hm-sizes button').filter({hasText:name}).click()
+  assert.equal(await $('.hm-shelf a:visible').count(),n)
+ }
+ console.log('View controls, command search, study deep link and model filters passed.')
+}

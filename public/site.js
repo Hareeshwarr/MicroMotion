@@ -10,13 +10,35 @@ el('theme').onclick=()=>{
  }
  try{localStorage.setItem('lab-theme',root.dataset.theme)}catch{}
 }
+const curtain=document.createElement('div')
+curtain.id='menuCurtain'
+curtain.hidden=true
+el('nav').closest('header').append(curtain)
 const menu=show=>{
+ curtain.hidden=!show
  el('menu').setAttribute('aria-expanded',show)
  el('nav').classList.toggle('open',show)
  if(show)el('nav').querySelector('a')?.focus()
  else if(el('nav').contains(document.activeElement))el('menu').focus()
 }
 el('menu').onclick=()=>menu(!el('nav').classList.contains('open'))
+el('nav').addEventListener('click',event=>{
+ if(event.target.closest('a')&&el('nav').classList.contains('open'))menu(false)
+})
+el('nav').addEventListener('keydown',event=>{
+ if(event.altKey||event.metaKey||event.ctrlKey||event.shiftKey)return
+ const links=all('#nav a').filter(a=>a.getClientRects().length)
+ const index=links.indexOf(event.target)
+ if(index===-1)return
+ const keys={Home:0,End:links.length-1,ArrowUp:(index-1+links.length)%links.length,ArrowDown:(index+1)%links.length}
+ if(Object.hasOwn(keys,event.key)){
+  event.preventDefault()
+  links[keys[event.key]].focus()
+ }
+})
+window.addEventListener('resize',()=>{
+ if(!curtain.hidden&&!el('menu').getClientRects().length)menu(false)
+})
 const leaveMenu=e=>{
  if(el('nav').classList.contains('open')&&!e.target.closest('#nav,#menu'))menu(false)
 }
@@ -35,7 +57,7 @@ function link(path,name,desc){
 const modal=el('palette'),term=el('term'),results=el('results')
 // Each word may match a different field, e.g. 'Exeter fault' or 'camera timing'.
 const words=text=>text.toLowerCase().replace(/[^a-z0-9µ]+/g,' ').split(' ').filter(t=>t&&!['a','an','the','my','to','how','do','i','from','with'].includes(t))
-const aliases={'/research/exeter/analysis':'bench check compare recording residuals audit','/tools/Tracker':'track measure marker video recording import footage position motion mp4','/tools/Design':'plan trial run sheet randomise design test experiment schedule','/tools/Logger':'connect log record serial board sensor telemetry','/tools/Bench':'csv data analyse analyze repeatability','/optics/signals':'check camera freeze frozen signal fault','/research/exeter/transit':'wall capsule compare four runs motion','/robots':'explore browse robot families','/tools/Workbench':'overlay compare simulation measurement','/research/sources':'find citations publications papers datasets'}
+const aliases={'/research/graph':'citation graph cited by references semantic scholar map','/research/library':'semantic scholar articles papers citations literature publications bookmarks','/research/world':'observatory labs world map','/robots/explorer':'robot studio assembly parts build configure','/projects':'projects files saved experiments','/research/exeter/analysis':'bench check compare recording residuals audit','/tools/Tracker':'track measure marker video recording import footage position motion mp4','/tools/Design':'plan trial run sheet randomise design test experiment schedule','/tools/Logger':'connect log record serial board sensor telemetry','/tools/Bench':'csv data analyse analyze repeatability','/optics/signals':'check camera freeze frozen signal fault','/research/exeter/transit':'wall capsule compare four runs motion','/robots':'explore browse robot families','/tools/Workbench':'overlay compare simulation measurement','/research/sources':'find citations publications papers datasets'}
 const searchable=(url,text)=>[url,text,aliases[url]].join(' ').toLowerCase()
 const matches=(data,terms)=>terms.every(term=>data.includes(term))
 const shortcuts=[
@@ -67,34 +89,72 @@ function lookup(index,q){
  return [bench,...index].filter(row=>matches(searchable(row[0],row.join(' ')),terms))
   .sort((a,b)=>score(b)-score(a))
 }
-let generation=0,pendingKey=''
+const views=el('searchViews'),erase=el('eraseTerm')
+const sections={research:'Research',robots:'Robots',guides:'Guide',investigations:'Study',projects:'Projects',tools:'Tool',optics:'Optics',validation:'Validation',labs:'Lab',bench:'Bench'}
+const pickSection=path=>sections[path.split(/[/?#]/)[1]]||'Workspace'
+let generation=0,pendingKey='',view='quick'
+function result([path,name,description],query){
+ const row=link(path,name,query?description||'':'')
+ const label=document.createElement('em')
+ label.textContent=name===pickSection(path)?'':pickSection(path)
+ row.append(label)
+ return row
+}
+function choose(next){
+ view=next
+ term.value=''
+ term.focus()
+ return search()
+}
+for(const b of views.querySelectorAll('button'))b.onclick=()=>choose(b.dataset.view)
+erase.onclick=()=>choose('quick')
 async function search(){
  const order=++generation
  pendingKey=''
  results.inert=true
  results.setAttribute('aria-busy','true')
- const q=term.value.trim().toLowerCase(),index=q?await entries():[]
+ const q=term.value.trim().toLowerCase()
+ erase.hidden=!term.value
+ views.hidden=!!q
+ if(q)view='quick'
+ for(const b of views.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.view===view))
+ const count=el('result-count')
+ count.classList.remove('sr-only')
+ const saved=view==='quick'?[]:[...new Set(paths(view==='recent'?'mm-recent':pinsKey))]
+ if((q||saved.length)&&!directory)count.textContent='Loading directory…'
+ const index=q||saved.length?await entries():[]
  if(order!==generation||!modal.open)return
- const hits=lookup(index,q)
- results.replaceChildren(...hits.map(([path,name,desc])=>link(path,name,q?desc||'':'')))
+ const hits=view==='quick'?lookup(index,q):saved.map(path=>index.find(r=>r[0]===path)).filter(Boolean)
+ results.replaceChildren(...hits.map(row=>result(row,q)))
  results.inert=false
  results.setAttribute('aria-busy','false')
- el('result-count').textContent=!q?'Quick actions':hits.length?hits.length+' result'+(hits.length===1?'':'s'):index.length?'No matches':'Search unavailable'
+ count.classList.toggle('sr-only',!q)
+ count.textContent=!q?(view==='quick'?'Quick actions':hits.length+' '+(view==='recent'?'recent tools':'favourites')):hits.length?hits.length+' result'+(hits.length===1?'':'s'):index.length?'No matches':'Search unavailable'
  results.dataset.matches=String(hits.length)
- if(!hits.length)results.append(link('/tools/all','Browse all tools',''))
+ if(!hits.length){
+  const reason=q?'':saved.length&&!index.length?'Directory unavailable.':view==='recent'?'Tools you open will appear here.':'Select the star beside a tool to save it here.'
+  results.append(link('/tools/all','Browse all tools',reason))
+ }
  results.scrollTop=0
  if(hits.length&&document.activeElement===term&&pendingKey){
   if(pendingKey==='Enter')results.firstElementChild.click()
   else (pendingKey==='ArrowDown'?results.firstElementChild:results.lastElementChild).focus()
  }
 }
-el('search').onclick=()=>{menu(false);term.value='';modal.showModal();term.focus();search()}
+el('search').onclick=()=>{menu(false);modal.showModal();choose('quick')}
 el('close').onclick=()=>modal.close()
 modal.onclick=e=>{if(e.target===modal)modal.close()}
 term.oninput=search
 modal.onkeydown=e=>{
  const a=all('#results a'),idx=a.indexOf(document.activeElement)
  if(e.isComposing)return
+ if(idx>=0&&!e.altKey&&!e.metaKey&&!e.ctrlKey&&(e.key==='Backspace'||e.key.length===1&&e.key!==' ')){
+  e.preventDefault()
+  term.focus()
+  term.value=e.key==='Backspace'?term.value.slice(0,-1):term.value+e.key
+  search()
+  return
+ }
  if(e.target===term&&results.inert&&['ArrowDown','ArrowUp','Enter'].includes(e.key)){
   pendingKey=e.key;e.preventDefault();return
  }

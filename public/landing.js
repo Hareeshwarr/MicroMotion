@@ -27,42 +27,75 @@ function sprite(blur,dark=false){
  return c
 }
 const bead=sprite(false),fog=sprite(true),ink=sprite(false,true),mist=sprite(true,true)
+// The swarm is a family of closed streamlines on a twisted, corrugated torus.
+// Share the moving frame across filaments so rotation stays responsive on touch.
+const steps=240,ring=Array.from({length:steps+1},(_,i)=>{
+ const a=i*2*PI/steps
+ return {a,c:cos(a),s:sin(a)}
+})
+function collective(w,h,t,C,S,light){
+ const frame=ring.map(({a,c,s})=>{
+  const twist=3*a-t, bend=2*a+t*.6
+  const radius=.91+.087*cos(twist)+.053*sin(bend)
+  const height=.26*sin(2*a+.6+t*.5)+.07*cos(twist)
+  const width=.32+.108*cos(2*a-.62-t*.67)+.037*sin(5*a+t)
+  const phase=2*a+.74*sin(twist)+t
+  return {s,c,radius,height,width,p:cos(phase),q:sin(phase),flute:sin(5*a+t),side:cos(5*a+t)}
+ })
+ const n=w<600?86:132
+ const ink=light?'#17171a':'#fff'
+ ctx.strokeStyle=ink;ctx.fillStyle=ink
+ ctx.globalCompositeOperation='source-over'
+ const size=Math.min(w/3.16,h/2.52)
+ for(let j=0;j<n;j++){
+  const v=j*2*PI/n,A=cos(v),B=sin(v)
+  const strength=.5+.5*cos(v*7+.45*sin(v*5)+t)
+  const band=1+.06*cos(7*v)+.085*sin(3*v)
+  ctx.beginPath()
+  for(let k=0;k<=steps;k++){
+   const m=frame[k]
+   const q=m.p*A-m.q*B, b=m.q*A+m.p*B
+   const strand=m.width*(band+.095*(m.flute*q+m.side*b))
+   const r=m.radius+q*strand
+   const x=r*m.c,z=r*m.s*.79-(m.height+b*strand)*.61
+   const y=r*m.s*.61+(m.height+b*strand)*.79
+   const xx=x*C+z*S
+   const px=w*.5+size*(.904*xx+.427*y-.16*cos(t)*C),py=h*.51+size*(.904*y-.427*xx)
+   ctx.lineTo(px,py)
+   if((k+j*3)%7===0){
+    const shine=.5+.5*cos(k*.19+j*1.77+t*4)
+    const depth=.7+.3*(z*C-x*S)
+    const d=Math.max(.82,size*.0105*depth*(.48+shine*shine))
+    ctx.globalAlpha=Math.min(.96,.24+.72*shine*depth)
+    ctx.fillRect(px-d/2,py-d/2,d,d)
+   }
+  }
+  ctx.globalAlpha=(.14+.48*strength**3)*(light?.9:1)
+  ctx.lineWidth=Math.max(.55,size*(.002+.0017*strength))
+  ctx.stroke()
+ }
+}
 function draw(){
- const w=canvas.width,h=canvas.height,u=Math.min(w/3,h/2.52),time=elapsed*.00022
+ const w=canvas.width,h=canvas.height,u=Math.min(w/3,h/2.52),time=elapsed*.00033
  const C=cos(yaw*PI/180),S=sin(yaw*PI/180)
  const light=document.documentElement.dataset.theme==='light'
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h)
  ctx.fillStyle=light?'#111':'#fff'
  ctx.globalCompositeOperation=light?'source-over':'lighter'
- // Fine, phase-shifted streamlines keep the orbital structure visible at small sizes.
- if(scene===0){
-  ctx.strokeStyle=ctx.fillStyle
-  ctx.lineWidth=Math.max(.6,u*.0026)
-  for(let n=0;n<48;n++){
-   ctx.beginPath()
-   for(let j=0;j<=128;j++){
-    const t=PI*j/64,twist=3*t+time*.7,angle=n*PI/24+2*t+.22*sin(twist)+time*.65
-    const radius=.275+.085*cos(2*t+time)
-    const radial=.875+.088*sin(twist)+.04*sin(6*t-time)+radius*cos(angle)
-    const x=radial*cos(t)*C+(sin(t)*.55-radius*cos(angle))*S,y=radial*sin(t)*.63+.225*cos(2*t+time)+radius*sin(angle)
-    ctx.lineTo(w*.5+u*(.919*x+.395*y),h*.5+u*(.919*y-.395*x))
-   }
-   ctx.globalAlpha=.07+.055*cos(n*PI/12)
-   ctx.stroke()
-  }
- }
- const count=w<760?7700:dots.length
+ if(scene===0)collective(w,h,time,C,S,light)
+ const count=scene===0?6000:w<760?7700:dots.length
  for(let i=0;i<count;i++){
   const {a,b,c,s,r,f,light:L,size,halo}=dots[i]
   let x,y,z,l
   if(scene===0){
+   if(!halo&&i%5!==0)continue
    const t=a+time*.65,twist=3*t+time*.7
    const orbit=.875+.088*sin(twist)+.04*sin(6*t-time)
    const radius=(.275+.085*cos(2*t+time))*r
    const angle=b+2*t+.22*sin(twist)
    const radial=orbit+radius*cos(angle)
    x=radial*cos(t)
-   y=radial*sin(t)*.63+.225*cos(2*t+time)+radius*sin(angle)
+   y=radial*sin(t)*.61+.19*sin(2*t+.6+time*.5)+radius*sin(angle)
    z=sin(t)*.55-radius*cos(angle)
    l=.52+.2*cos(angle-t)+.25*sin(twist+1)+.13*z
   }else if(scene===1){
@@ -108,7 +141,15 @@ function turn(deg){
  yaw=Math.round(deg)
  canvas.setAttribute('aria-valuenow',yaw)
  canvas.setAttribute('aria-valuetext',yaw+' degrees')
- byId('angle').textContent=yaw?String(yaw).padStart(3,'0')+'°':'Drag to rotate'
+ const axis=d=>[23+20*cos(d),26+10*sin(d)]
+ const x=axis(PI/4+yaw*PI/180),y=axis(3*PI/4+yaw*PI/180)
+ byId('axisLines').setAttribute('d','M23 3V26L'+x+'M23 26L'+y)
+ for(const [id,pt] of [['axisX',x],['axisY',y]]){
+  byId(id).setAttribute('x',pt[0]-2)
+  byId(id).setAttribute('y',pt[1]+(pt[1]>26?-4:10))
+ }
+ byId('degrees').textContent=String(yaw).padStart(3,'0')+'°'
+ byId('yawTick').setAttribute('transform','translate('+yaw*80/360+' 0)')
  draw()
 }
 canvas.addEventListener('pointerdown',e=>{
@@ -139,12 +180,10 @@ function select(diff){
  byId('figQuestion').textContent=scenes[scene][2]
  turn(0)
 }
+byId('resetView').onclick=()=>turn(0)
 byId('motion').onclick=()=>{paused=!paused;sync()}
 byId('nextFig').onclick=()=>select(1)
 byId('prevFig').onclick=()=>select(-1)
-byId('nav').addEventListener('click',e=>{
- if(e.target.closest('a[href="#platform"]')&&byId('nav').classList.contains('open'))byId('menu').click()
-})
 media.addEventListener('change',()=>{paused=media.matches;sync()})
 document.addEventListener('visibilitychange',sync)
 new MutationObserver(draw).observe(document.documentElement,{attributeFilter:['data-theme']})
@@ -155,3 +194,4 @@ new ResizeObserver(()=>{
 }).observe(canvas)
 new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}).observe(canvas)
 sync()
+turn(0)

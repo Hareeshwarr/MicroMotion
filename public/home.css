@@ -1,29 +1,40 @@
 .hm-hero{--pad:clamp(30px,3.1vw,62px);position:relative;isolation:isolate;border:1px solid var(--line);border-radius:16px;background:var(--surface);margin-top:clamp(22px,2.2vw,40px);overflow:hidden}
-.hm-study{display:grid;align-items:center;grid-template-columns:45% 55%;min-height:clamp(360px,29vw,525px)}
+.hm-study{display:grid;align-items:center;grid-template-columns:46% 54%;min-height:clamp(380px,29vw,525px)}
 .hm-art{grid-area:1/2;position:relative;align-self:stretch;display:grid;place-items:center}
 .hm-grid,.hm-art img{position:absolute;width:100%;height:100%;inset:0}
-.hm-grid{background:radial-gradient(var(--edge) .75px,transparent 1px) 50%/18px 18px;mask-image:linear-gradient(90deg,transparent,#000 23%);opacity:.72}
-.hm-art img{object-fit:contain;padding:5% 8% 5% 0;transition:transform .38s ease-out}
+.hm-grid{background:radial-gradient(var(--edge) .75px,transparent 1px) 50%/17px 17px;mask-image:linear-gradient(90deg,transparent,#000 19%);opacity:.68}
+.hm-art img{object-fit:contain;padding:48px 7% 49px 6%;transition:transform .38s ease-out}
 .hm-art:hover img,.hm-shelf a:hover img{transform:scale(1.045)}
-.hm-view,.hm-scale{display:flex;gap:7px;align-items:center;position:absolute;right:22px}
+.hm-view{display:flex;gap:7px;align-items:center;position:absolute;right:20px}
 .hm-view{top:18px;padding:7px 11px;border-radius:7px;color:var(--ink);background:var(--surface);border:1px solid var(--edge);font-size:12px;font-weight:500}
 .hm-art:hover .hm-view{background:var(--over)}
-.hm-scale{bottom:22px;color:var(--secondary);font:11px var(--mono)}
-.hm-scale:before{content:"";width:36px;border:1px solid currentColor;height:5px;border-top:0}
+.hm-caption{position:absolute;inset:auto 24px 22px 6%;display:flex;gap:10px;align-items:center;font:11px var(--mono);color:var(--secondary)}
+.hm-caption::after{order:1;flex:1;content:"";height:8px;border-bottom:1px solid var(--edge);background:repeating-linear-gradient(90deg,var(--edge) 0 1px,transparent 1px 9px) left bottom/100% 4px no-repeat}
+.hm-caption span+span{order:2}
 .hm-index,.hm-nav,.hm-actions,.hm-choices a,.hm-heading,.hm-heading a,.hm-shelf a div{display:flex;align-items:center}
 .hm-index,.hm-nav{position:absolute;left:var(--pad);z-index:1}
 .hm-index{top:calc(var(--pad)*.58);gap:6px;min-height:44px;color:var(--secondary);font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase}
 .hm-index:hover,.hm-heading a:hover{color:var(--ink)}
 .hm-text{padding:90px 0 90px var(--pad);z-index:1}
-.hm-text h2{font-weight:535;font-size:clamp(36px,3.45vw,66px);line-height:1.06;letter-spacing:-.056em;text-wrap:balance}
+.hm-text h2{font-weight:535;font-size:clamp(32px,3.2vw,60px);line-height:1.06;letter-spacing:-.056em;text-wrap:balance}
 .hm-text p{color:var(--secondary);font-size:clamp(15px,1.18vw,19px);margin:14px 0 25px;line-height:1.5;text-wrap:pretty}
 .hm-actions{gap:10px;flex-wrap:wrap}
 .hm-actions a{font-size:13px;padding:0 16px}
-.hm-nav{gap:9px;bottom:calc(var(--pad)*.55);margin-left:-6px}
+.hm-nav{gap:4px;bottom:calc(var(--pad)*.55);margin-left:-8px}
 .hm-nav button{border-radius:50%;width:44px}
-.hm-nav output{font:12px var(--mono);color:var(--secondary)}
+.hm-picker{display:flex;align-items:center;position:relative;font:12px var(--mono);gap:8px;min-height:44px;padding:0 10px;color:var(--secondary);border-radius:8px}
+.hm-picker output{color:var(--ink)}
+.hm-picker svg{transform:rotate(90deg)}
+.hm-picker:hover{background:var(--over)}
+.hm-picker:focus-within{outline:2px solid var(--ink)}
+.hm-picker select{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0;font-size:16px}
+.hm-picker option{background:var(--surface);color:var(--ink)}
 .hm-choices{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.hm-choices a{padding:20px clamp(12px,1.15vw,26px);gap:12px}
+.hm-choices a{padding:18px clamp(12px,1.15vw,26px);gap:12px}
+.hm-choices a>svg:first-child{width:36px;height:36px;padding:8px;border-radius:10px;background:var(--faint)}
+.hm-choices a:hover>svg:first-child{background:var(--ink);color:var(--bg)}
+.hm-choices a>svg:last-child{transition:transform .18s ease}
+.hm-choices a:hover>svg:last-child{transform:translateX(2px)}
 .hm-choices a+a{border-left:1px solid var(--line)}
 .hm-choices a:hover{background:var(--surface)}
 .hm-choices svg:last-child{margin-left:auto;color:var(--soft)}
@@ -32,10 +43,14 @@
 .hm-heading{justify-content:space-between;margin:28px 0 12px}
 .hm-heading h2{font-size:22px;letter-spacing:-.035em}
 .hm-heading a{gap:8px;color:var(--secondary);font-size:13px;min-height:44px}
+.hm-library-title{flex-wrap:wrap;gap:4px 20px}
+.hm-sizes{display:flex;gap:2px;margin-right:auto}
+.hm-sizes button{font-size:13px;padding:0 13px;min-height:44px;color:var(--secondary);border-radius:8px}
+.hm-sizes button[aria-pressed=true]{background:var(--faint);color:var(--ink)}
 .hm-shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.hm-shelf a{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px 18px}
+.hm-shelf a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px 18px}
 .hm-shelf a:hover{border-color:var(--soft)}
-.hm-shelf div,.hm-shelf img{grid-column:1/-1}
+.hm-shelf strong{overflow-wrap:anywhere}.hm-shelf div,.hm-shelf img{grid-column:1/-1}
 .hm-shelf div{justify-content:space-between;color:var(--secondary);text-transform:uppercase;letter-spacing:.1em}
 .hm-shelf img{width:100%;height:clamp(128px,10.6vw,191px);object-fit:contain;padding:8px 3% 16px;transition:transform .25s ease-out}
 .hm-shelf span{font:12px var(--mono);color:var(--secondary)}
@@ -53,23 +68,21 @@
 }
 @media(max-width:740px){
  .hm-study{display:flex;flex-direction:column;align-items:stretch;min-height:auto}
- .hm-hero{margin-top:16px;--pad:18px}
+ .hm-hero{margin-top:16px;--pad:15px}
  .hm-index{top:5px;font-size:10px}
  .hm-art{height:clamp(212px,55vw,320px);margin-top:40px}
- .hm-art img{padding:6px 5% 15px}
  .hm-grid{mask-image:none}
- .hm-scale{display:none}
+ .hm-caption{bottom:4px;left:14px;right:14px;font-size:10px}
+ .hm-art img{padding:10px 5% 26px}
+ .hm-sizes{width:100%;order:3}
+ .hm-sizes button{flex:1;padding:0 6px}
+ .hm-shelf a>strong{grid-column:1/-1}
+ .hm-shelf a>span{display:block;font-size:11px;margin-top:3px}
  .hm-view{top:-31px;right:12px;font-size:11px;padding:6px 8px}
- .hm-text{padding:12px var(--pad) 21px}
- .hm-text h2{font-size:clamp(26px,6.9vw,33px)}
+ .hm-text{padding:18px var(--pad) 21px}
  .hm-text p{font-size:14px;margin:8px 0 17px}
  .hm-actions{gap:8px}
  .hm-nav{position:static;margin:0 12px;justify-content:space-between;border-top:1px solid var(--line);padding:3px 0}
- .hm-choices{grid-template-columns:1fr;gap:0}
- .hm-choices a{gap:14px;padding:14px 17px}
- .hm-choices a+a{border:0;border-top:1px solid var(--line)}
- .hm-choices a>svg:last-child{display:block}
- .hm-choices span{margin:0;font-size:12px}
  .hm-shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
  .hm-shelf img{height:115px}
  .hm-heading{margin:18px 0 7px}.hm-heading h2{font-size:20px}
@@ -98,5 +111,30 @@
  .hm-choices a:nth-child(n+3){border-top:1px solid var(--line)}
 }
 @media(max-width:740px){
- .hm-choices a{padding:11px 14px}
+ .hm-choices{grid-template-columns:1fr 1fr}
+ .hm-choices a{padding:12px 9px;gap:8px}
+ .hm-choices a+a{border:none}
+ .hm-choices a:nth-child(even){border-left:1px solid var(--line)}
+ .hm-choices a:nth-child(n+3){border-top:1px solid var(--line)}
+ .hm-choices a>svg:first-child{width:31px;height:31px;padding:6px;border-radius:8px}
+ .hm-choices a>svg:last-child,.hm-choices span{display:none}
+ .hm-choices strong{font-size:14px}
+ .hm-text h2{font-size:clamp(23px,6.6vw,33px)}
+ .hm-text p{min-height:3em}
+}
+@media(max-width:370px){
+ .hm-choices strong{font-size:13px}
+ .hm-choices a{padding-inline:6px;gap:5px}
+ .hm-choices a>svg:first-child{padding:4px;width:24px;height:24px}
+ .hm-hero{--pad:11px}
+ .hm-caption{font-size:10px}
+ .hm-text h2{font-size:21px}
+ .hm-actions a{padding-inline:7px}
+}
+@media(min-width:741px) and (max-width:980px){
+ .hm-text{padding-block:75px}
+ .hm-caption{font-size:10px;left:8px;right:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .hm-art img,.hm-shelf img,.hm-choices a>svg:last-child{transition:none}
 }

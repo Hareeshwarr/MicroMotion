@@ -8,19 +8,22 @@ const choices=[
  ['/research/exeter/analysis#bench',Activity,'Bench check','Compare data with a model'],
  ['/my-lab',Folder,'My lab','Open saved trials and projects']
 ]
+const number=n=>String(n).padStart(2,'0')
 const studies=protocols.map(([slug,title,model,q,steps],i)=>{
  const url=i?steps[0][0]:'/research/exeter/transit'
  const robot=robots.find(r=>r.id===model)
- return `<article class="hm-study" ${i?'hidden':''}>
+ return `<article class="hm-study" data-study="${slug}" data-steps="${steps.length}" ${i?'hidden':''}>
  <a class="hm-art" href="/robots/explorer?robot=${model}">
  <span class="hm-grid"></span><img src="/models/${model}.webp" width="800" height="420" ${i?'loading="lazy"':'fetchpriority="high"'} alt="${robot.name} concept">
  <span class="hm-view">${glyph(Box,16)} View in 3D</span>
- <span class="hm-scale">${robot.size} nominal</span>
+ <span class="hm-caption"><span>${robot.name}</span><span>${robot.size} nominal</span></span>
  </a>
  <div class="hm-text"><h2>${title}</h2><p>${q}</p>
  <div class="hm-actions"><a class="btn" href="${url}">${i?'Open experiment':'Compare four runs'} ${glyph(ArrowUpRight,16)}</a><a class="outline" href="/investigations/${slug}">View protocol</a></div></div>
  </article>`
 })
+const featured=['helix','gripper','janus','catheter']
+const models=[...featured.map(id=>robots.find(r=>r.id===id)),...robots.filter(r=>!featured.includes(r.id))]
 export default `<link rel="stylesheet" href="/home.css">
 <div class="hm-heading hm-start"><h1>Workspace</h1><a href="/projects">All projects ${glyph(ArrowRight,15)}</a></div>
 <section class="hm-choices" aria-label="Quick actions">${choices.map(([url,ic,t,desc])=>`<a href="${url}">${glyph(ic,22)}<div><strong>${t}</strong><span>${desc}</span></div>${glyph(ChevronRight,16)}</a>`).join('')}</section>
@@ -31,11 +34,12 @@ export default `<link rel="stylesheet" href="/home.css">
 <a class="hm-index" href="/investigations">All studies ${glyph(ChevronRight,14)}</a>
 <div aria-live="polite" aria-atomic="true">${studies.join('')}</div>
 <div class="hm-nav"><button aria-label="Previous study" id="previousStudy">${glyph(ArrowLeft)}</button>
-<output id="studyPosition">01 / 08</output><button aria-label="Next study" id="nextStudy">${glyph(ArrowRight)}</button>
+<div class="hm-picker"><span>Study</span><output id="studyPosition">01 / ${number(studies.length)}</output>${glyph(ChevronRight,15)}
+<select id="pickStudy" aria-label="Choose study">${protocols.map(([slug,title],i)=>`<option value="${slug}">${number(i+1)} · ${title}</option>`).join('')}</select></div>
+<button aria-label="Next study" id="nextStudy">${glyph(ArrowRight)}</button>
 </div></section>
-<div class="hm-heading"><h2>Robot library</h2><a href="/robots">All robots ${glyph(ArrowRight,15)}</a></div>
-<section class="hm-shelf" aria-label="Explore robot models">${['helix','gripper','janus','catheter'].map(id=>{
- const r=robots.find(x=>x.id===id)
- return `<a href="/robots/explorer?robot=${id}"><div><span>${r.scale}</span>${glyph(ArrowUpRight,17)}</div><img width="400" height="200" loading="lazy" alt="" src="/models/${id}.webp"><strong>${r.name}</strong><span>${r.size}</span></a>`
-}).join('')}</section>
+<div class="hm-heading hm-library-title"><h2>Robot library</h2>
+<div class="hm-sizes" role="group" aria-label="Filter models by scale">${['Featured','Nano','Micro','Milli'].map((s,i)=>`<button type="button" aria-pressed="${!i}">${s}</button>`).join('')}</div>
+<a href="/robots">All robots ${glyph(ArrowRight,15)}</a></div>
+<section class="hm-shelf" aria-label="Explore robot models">${models.map((r,i)=>`<a href="/robots/explorer?robot=${r.id}" data-size="${r.scale}" ${i>=featured.length?'hidden':'data-featured'}><div><span>${r.scale}</span>${glyph(ArrowUpRight,17)}</div><img width="400" height="200" loading="lazy" alt="" src="/models/${r.id}.webp"><strong>${r.name}</strong><span>${r.size}</span></a>`).join('')}</section>
 <script type="module" src="/home.js"></script>`

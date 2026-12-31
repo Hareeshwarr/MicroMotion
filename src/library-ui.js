@@ -1,4 +1,4 @@
-import {checkSnapshot,scholarPanel} from './scholar-ui.js'
+import {checkSnapshot,scholarPanel,scholar} from './scholar-ui.js'
 import {$,el,link} from './world-ui.js'
 import {collection,fromPMC,merge,matches,topics,watchUpdate} from './library-core.js'
 import {reference} from './graph-core.js'
@@ -8,6 +8,10 @@ const root=$('rl'),q=$('rlQuery'),topic=$('rlTopic'),rows=$('rlRows'),detail=$('
 const params=new URLSearchParams(location.search)
 const tabs=Array.from(root.querySelectorAll('[data-tab]'))
 const mobile=matchMedia('(max-width:780px)')
+const sort=$('rlSort'),record=$('rlRecord')
+if(['year','citations'].includes(params.get('sort')))sort.value=params.get('sort')
+let results=[]
+const citations=r=>scholar.papers[r.doi]?.citations
 const storage='mm:library:2'
 let auto=false
 let liveProvider=''
@@ -42,10 +46,12 @@ function persist(){
   return true
  }catch{message='Storage unavailable. Changes apply to this tab only.';return false}
 }
-function route(){
+function route(push=false){
  const p=new URLSearchParams()
- for(const [key,v] of [['tab',tab==='all'?'':tab],['topic',topic.value],['q',q.value],['record',selected]])if(v)p.set(key,v)
- history.replaceState(null,'',location.pathname+(p.size?'?'+p:''))
+ for(const [key,v] of [['tab',tab==='all'?'':tab],['topic',topic.value],['q',q.value],['sort',sort.value],['record',!mobile.matches||root.dataset.detail?selected:'']])if(v)p.set(key,v)
+ const url=location.pathname+(p.size?'?'+p:'')
+ if(push)history.pushState({reader:true},'',url)
+ else history.replaceState(root.dataset.detail?history.state:null,'',url)
 }
 function activeWatch(){
  return watches.find(w=>w.q.toLowerCase()===q.value.trim().toLowerCase()&&w.topic===topic.value)
@@ -61,27 +67,59 @@ function openTab(next){
 }
 for(const b of tabs)b.onclick=()=>openTab(b.dataset.tab)
 q.oninput=topic.onchange=()=>{reset();if(tab==='watch')tab='all';render()}
+sort.onchange=()=>{selected=null;limit=10;render()}
+function returnToList(){
+ delete root.dataset.detail
+ route()
+ const active=rows.querySelector('[aria-pressed=true]')
+ if(!active){q.focus();return}
+ active.focus({preventScroll:true})
+ const box=active.getBoundingClientRect()
+ if(box.top<75||box.bottom>innerHeight)active.scrollIntoView({block:'center'})
+}
+$('rlBack').onclick=()=>history.state?.reader?history.back():returnToList()
+addEventListener('popstate',()=>{
+ const key=new URLSearchParams(location.search).get('record')
+ if(history.state?.reader&&db.has(key)){
+  selected=key;root.dataset.detail='true';render();showRecord()
+ }else returnToList()
+})
+function showRecord(){
+ detail.scrollTop=0
+ if(mobile.matches){
+  if(!detail.contains(document.activeElement))detail.focus({preventScroll:true})
+  detail.scrollIntoView({block:'start'})
+ }else{
+  rows.querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})
+ }
+}
+function step(delta){
+ const index=results.findIndex(r=>r.key===selected)+delta
+ if(!results[index])return
+ selected=results[index].key
+ render()
+ showRecord()
+}
+$('rlPrevious').onclick=()=>step(-1)
+$('rlNext').onclick=()=>step(1)
+function updatePosition(index){
+ $('rlPrevious').disabled=index<=0
+ $('rlNext').disabled=index>=results.length-1
+ $('rlPosition').textContent=(index+1)+' / '+results.length
+}
 function preview(r){
- detail.replaceChildren()
- if(!r){detail.hidden=true;return}
- detail.hidden=false
+ record.replaceChildren()
+ detail.hidden=!r
+ if(!r)return
+ const index=results.findIndex(row=>row.key===r.key)
+ updatePosition(index)
  const ex=examples[r.doi]
- const back=button('← Results',()=>{delete root.dataset.detail;rows.querySelector('[aria-pressed=true]')?.focus()})
- back.id='rlBack'
- detail.append(back,el('small',[r.kind,r.year,r.origin].filter(Boolean).join(' · ')),el('h2',r.title))
- if(r.authors.length)detail.append(el('p',r.authors.join(' · ').slice(0,260)))
- if(r.journal)detail.append(el('p',r.journal))
+ record.append(el('small',[r.kind,r.year,r.origin].filter(Boolean).join(' · ')),el('h2',r.title))
+ if(r.authors.length)record.append(el('p',r.authors.join(' · ').slice(0,260)))
+ if(r.journal)record.append(el('p',r.journal))
  const ref=link(r.doi||'Europe PMC ↗',r.doi?'https://doi.org/'+r.doi:r.pmc)
  ref.className='rl-source';ref.target='_blank';ref.rel='noopener noreferrer'
- detail.append(ref)
- if(ex){
-  const img=el('img')
-  if(ex.mode==='track'||ex.mode==='capsule'){
-   img.src='/models/'+(ex.mode==='track'?'janus':'capsule')+'.webp'
-   img.alt='Illustrative robot concept';detail.append(img)
-  }
-  detail.append(el('h3',ex.label),el('p',ex.note))
- }else if(r.doi)detail.append(el('p','Manual comparison. Check the method and units in the source before entering values.'))
+ record.append(ref)
  const actions=el('div',null,'rl-actions')
  if(r.doi){
   const run=link(ex?'Run comparison →':'Set up comparison →',experimentLink(r.doi));run.className='rl-go'
@@ -93,17 +131,25 @@ function preview(r){
   message=had?'Bookmark removed.':'Saved on this device.'
   persist();render();(detail.querySelector('.rl-actions button')||q).focus({preventScroll:true})
  })
- actions.append(save);detail.append(actions)
+ actions.append(save);record.append(actions)
+ if(r.kind==='Paper'&&r.doi)record.append(scholarPanel(r.doi))
+ if(ex){
+  const img=el('img')
+  if(ex.mode==='track'||ex.mode==='capsule'){
+   img.src='/models/'+(ex.mode==='track'?'janus':'capsule')+'.webp'
+   img.alt='Illustrative robot concept';record.append(img)
+  }
+  record.append(el('h3',ex.label),el('p',ex.note))
+ }
  if(r.doi){
   const links=el('div',null,'rl-actions')
   links.append(link('Research graph','/research/graph?doi='+encodeURIComponent(r.doi)))
   if(r.sites?.length)links.append(link('Locate on map','/research/world?doi='+encodeURIComponent(r.doi)))
   if(ex)links.append(link('Related tool',ex.path))
-  detail.append(links)
+  record.append(links)
  }
- if(r.kind==='Paper'&&r.doi)detail.append(scholarPanel(r.doi))
  const target=el('div')
- detail.append(target)
+ record.append(target)
  projectAction(target,{...r,topic:r.topics[0]})
 }
 function watchPanel(){
@@ -130,7 +176,7 @@ function watchPanel(){
   host.append(row)
  }
 }
-function render(){
+function render(keepRecord=false){
  const unseen=new Set(watches.flatMap(w=>w.fresh)).size
  root.querySelector('[data-tab="watch"]').lastChild.textContent=unseen?' Following ('+unseen+')':' Following'
 
@@ -146,24 +192,33 @@ function render(){
  const list=live?live.map(k=>db.get(k)).filter(Boolean):[...db.values()].filter(r=>tracking?fresh.has(r.key):matches(r,q.value,topic.value)&&
   (tab==='ready'?!!examples[r.doi]:tab==='data'?r.kind==='Dataset':tab==='saved'?bookmarks.has(r.key):true))
  if(!live)list.sort((a,b)=>Number(!!examples[b.doi])-Number(!!examples[a.doi])||Number(b.year||0)-Number(a.year||0))
+ if(sort.value==='year')list.sort((a,b)=>(Number(b.year)||0)-(Number(a.year)||0))
+ if(sort.value==='citations')list.sort((a,b)=>(citations(b)??-1)-(citations(a)??-1))
+ results=list
  if(!list.some(r=>r.key===selected)){selected=list[0]?.key;delete root.dataset.detail}
  limit=Math.max(limit,list.findIndex(r=>r.key===selected)+1)
  count.textContent=[message,list.length+(tracking?' new':live?' results':' records')].filter(Boolean).join(' · ')
  rows.replaceChildren()
  for(const r of list.slice(0,limit)){
   const b=button('',()=>{
-   selected=r.key;root.dataset.detail='true'
+   selected=r.key;if(mobile.matches)root.dataset.detail='true'
    for(const node of rows.children)node.setAttribute('aria-pressed',String(node===b))
-   preview(r);detail.scrollTop=0;route()
-   if(mobile.matches){detail.focus({preventScroll:true});detail.scrollIntoView({block:'start'})}
+   preview(r);detail.scrollTop=0;route(mobile.matches)
+   if(mobile.matches)showRecord()
   })
   b.setAttribute('aria-pressed',String(r.key===selected))
-  b.append(el('span',[fresh.has(r.key)?'New':'',r.year,r.kind,examples[r.doi]?'Ready to run':r.journal||r.topics[0],bookmarks.has(r.key)?'Saved':''].filter(Boolean).join(' · ')),el('strong',r.title))
+  const n=citations(r)
+  const label=[fresh.has(r.key)?'New':'',r.year,r.kind,examples[r.doi]?'Ready to run':'',
+   n!=null?n.toLocaleString('en-GB')+(n===1?' citation':' citations'):examples[r.doi]?'':r.journal||r.topics[0],bookmarks.has(r.key)?'Saved':'']
+  const icon=$(r.kind==='Paper'?'rlPaper':'rlData').content.cloneNode(true)
+  b.append(icon,el('span',label.filter(Boolean).join(' · ')),el('strong',r.title))
   rows.append(b)
  }
  if(!list.length)rows.append(el('p',tracking?'No new records since the last comparison.':tab==='saved'?'No matching bookmarks.':'No matches. Try another phrase or clear the filters.'))
  $('rlMore').hidden=list.length<=limit
- preview(db.get(selected));detail.scrollTop=0;route()
+ if(!keepRecord){preview(db.get(selected));detail.scrollTop=0}
+ else updatePosition(results.findIndex(r=>r.key===selected))
+ route()
 }
 $('rlMore').onclick=()=>{const i=limit;limit+=10;render();rows.children[i]?.focus()}
 follow.onclick=()=>{
@@ -263,11 +318,14 @@ async function checkFollowed(){
   }
  }
 }
-if(selected&&!params.has('tab')&&mobile.matches)root.dataset.detail='true'
+if(selected&&mobile.matches)root.dataset.detail='true'
 read();render();checkFollowed()
 checkSnapshot(()=>{
- const slot=detail.querySelector('.s2-panel'),record=db.get(selected)
- if(slot&&record?.doi)slot.replaceWith(scholarPanel(record.doi))
+ const active=results[[...rows.children].indexOf(document.activeElement)]?.key
+ const slot=record.querySelector('.s2-panel')
+ if(slot&&db.get(selected)?.doi)slot.replaceWith(scholarPanel(db.get(selected).doi))
+ render(true)
+ if(active)rows.children[results.findIndex(r=>r.key===active)]?.focus({preventScroll:true})
 })
 window.addEventListener('pageshow',e=>{if(e.persisted){read();render()}})
 window.addEventListener('storage',e=>{

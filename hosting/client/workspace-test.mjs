@@ -1,3 +1,4 @@
+import {verifyExperience} from './experience-test.mjs'
 import {verifyBench} from './bench-test.mjs'
 import {verifyInverse} from './inverse-test.mjs'
 import {verifyDesigns,verifyProjectDesigns} from './design-test.mjs'
@@ -138,6 +139,7 @@ try{
  await verifyLibrary(page,host)
  await verifyProjectDesigns(page,host)
  await verifyInverse(page,host)
+ await verifyExperience(page,host)
  assert.deepEqual(issues,[])
  console.log('Desktop and mobile flows passed.')
  await verifyOffline(browser)
