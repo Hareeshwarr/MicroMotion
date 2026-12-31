@@ -1,8 +1,20 @@
 @font-face{font-family:Inter;src:url(/inter.woff2);font-weight:100 900;font-display:swap}
 @font-face{font-family:Inter;src:url(/inter-core.woff2);font-weight:100 900;font-display:swap;unicode-range:U+0000-017F,U+02BB-02BC,U+0300-036F,U+0370-03FF,U+2000-206F,U+20AC,U+2122,U+2190-21FF,U+2200-22FF,U+FEFF,U+FFFD}
 @font-face{font-family:Geist;src:url(/geist.woff2);font-weight:100 900;font-display:swap}
-:root{color-scheme:dark;--bg:#050505;--panel:#0d0d0e;--over:#161618;--line:#262628;--edge:#39393b;--ink:#fafafa;--secondary:#aaaab0;--soft:#94949a;--grid:#28282a;--mono:Geist,monospace}
-:root[data-theme=light]{color-scheme:light;--bg:white;--panel:#f7f7f8;--over:#eeeef0;--line:#dddde0;--edge:#c7c7cc;--ink:#171718;--secondary:#545459;--soft:#636369;--grid:#d7d7d9}
+@font-face{font-family:SourceSerif;src:url(/source-serif.woff2) format('woff2');font-weight:430;font-display:swap}
+/* Neutral stock and dark graphite share the same roles. Copper marks interactive detail. */
+:root{
+ color-scheme:dark;--bg:#191a18;--panel:#20221f;--surface:#232522;--faint:#2a2d29;--over:#30332e;
+ --line:#393c36;--edge:#51554d;--ink:#f3f0e7;--secondary:#c1c1b7;--soft:#a4a69b;--grid:#3d4039;
+ --copper:#e8a47e;--stamp:#e7a17a;--tint:#3f3027;
+ --mono:Geist,ui-monospace,monospace;--display:SourceSerif,Georgia,serif;
+}
+:root[data-theme=light]{
+ color-scheme:light;--bg:#f8f7f2;--panel:#efeee7;--surface:#f0efe9;--faint:#e9e8e0;--over:#e5e4da;
+ --line:#d9d8ce;--edge:#c2c2b6;--ink:#232620;--secondary:#50554d;--soft:#66695e;--grid:#d3d3c7;
+ --copper:#973f1d;--stamp:#ad4a20;--tint:#f1e1d4;
+}
+::selection{color:var(--ink);background:var(--tint)}
 *{box-sizing:border-box}
 [hidden],#menu,[data-theme=light] #theme svg:first-child,[data-theme=dark] #theme svg:last-child{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Arial,sans-serif;letter-spacing:-.012em;min-height:100dvh;display:flex;flex-direction:column}

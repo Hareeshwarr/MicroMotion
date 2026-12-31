@@ -1,8 +1,16 @@
 const el=id=>document.getElementById(id),all=selector=>Array.from(document.querySelectorAll(selector))
 const query=new URLSearchParams(location.search)
+function describeTheme(){
+ const next=document.documentElement.dataset.theme==='dark'?'Daylight':'Graphite'
+ const button=el('theme')
+ button.title='Switch to '+next
+ button.setAttribute('aria-label',button.title)
+}
+describeTheme()
 el('theme').onclick=()=>{
  const root=document.documentElement
  root.dataset.theme=root.dataset.theme==='dark'?'light':'dark'
+ describeTheme()
  if(query.has('theme')){
   const current=new URL(location.href)
   current.searchParams.delete('theme');query.delete('theme')

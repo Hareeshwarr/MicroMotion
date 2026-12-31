@@ -7,6 +7,7 @@ export async function verifyExperience(page,host){
  assert.equal(await $('.front-fast a').count(),8)
  await $('#particles').press('PageUp')
  assert.equal(await $('#degrees').textContent(),'045°')
+ assert.match(await $('#resetView').getAttribute('aria-label'),/^045°/)
  await $('#resetView').click()
  assert.equal(await $('#particles').getAttribute('aria-valuenow'),'0')
  await $('#nextFig').click()

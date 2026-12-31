@@ -21,7 +21,7 @@ async function put(path,name=path.slice(1)||'index.html'){
  if(hashes[path])assert.equal('sha256-'+createHash('sha256').update(bytes).digest('base64'),hashes[path],path)
  files.set(name,bytes.toString('base64'))
 }
-for(const p of new Set([...Object.keys(hashes),'/sw.js','/robots.txt','/three.txt','/mujoco.txt','/rapier.txt','/lucide.txt','/geist.txt','/inter.txt'])){
+for(const p of new Set([...Object.keys(hashes),'/sw.js','/robots.txt','/three.txt','/mujoco.txt','/rapier.txt','/lucide.txt','/geist.txt','/inter.txt','/source-serif.txt'])){
  if(!p.startsWith('/api/'))await put(p)
 }
 assert(Buffer.from(files.get('pages/my-lab.html'),'base64').toString().includes('Records stay in this browser'),'Build with MM_HOST=portable first')

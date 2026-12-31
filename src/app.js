@@ -112,8 +112,8 @@ function toast(msg){clearTimeout(timer);$('toast').hidden=false;$('toast').textC
 function dialog(title,body){modal.setAttribute('aria-label',title);modal.innerHTML='<div class="between"><h2>'+esc(title)+'</h2>'+bare('close',X,'Close')+'</div>'+body+'<div class="err" id="error"></div>';$('close').onclick=()=>modal.close();if(!modal.open)modal.showModal()}
 function fail(e){if(modal.open)$('error').textContent=e.message;else toast(e.message)}
 window.addEventListener('unhandledrejection',e=>fail(e.reason))
-let session,theme='dark',demo=false,contextFamily='capsule',contextVersion=0
-try{theme=localStorage.getItem('lab-theme')==='light'?'light':'dark'}catch{}
+let session,theme='light',demo=false,contextFamily='capsule',contextVersion=0
+try{theme=localStorage.getItem('lab-theme')==='dark'?'dark':'light'}catch{}
 const requestedTheme=new URLSearchParams(location.search).get('theme')
 if(['dark','light'].includes(requestedTheme))theme=requestedTheme
 async function api(path,data,method='POST'){
@@ -364,7 +364,7 @@ function network(){
 window.addEventListener('online',network);window.addEventListener('offline',network)
 function style(){
  document.documentElement.dataset.theme=theme
- document.querySelectorAll('meta[name="theme-color"]').forEach(el=>{el.content=theme==='light'?'#ffffff':'#000000'})
+ document.querySelectorAll('meta[name="theme-color"]').forEach(el=>{el.content=theme==='light'?'#f8f7f2':'#191a18'})
  $('theme').setAttribute('aria-label',theme==='dark'?'Switch to light mode':'Switch to dark mode')
  $('theme').innerHTML=icon(theme==='dark'?Sun:Moon)
  $('theme').title=theme==='dark'?'Light mode':'Dark mode'

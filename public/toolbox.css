@@ -7,7 +7,7 @@
 .toolbox .box-head a:not(.btn){color:var(--secondary)}
 .toolbox .box-head a:not(.btn):hover{color:var(--ink)}
 .tool-switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.tool-switch button{display:grid;height:auto;align-items:center;grid-template-columns:1fr auto;gap:8px;border:1px solid var(--line);padding:10px clamp(12px,1.45vw,28px) 18px;border-radius:13px;background:var(--surface);text-align:left;font-size:16px;letter-spacing:-.025em}
+.tool-switch button{display:grid;height:auto;align-items:center;grid-template-columns:1fr auto;gap:8px;border:1px solid var(--line);padding:10px clamp(12px,1.45vw,28px) 18px;border-radius:8px;background:var(--surface);text-align:left;font-size:16px;letter-spacing:-.025em}
 .tool-switch .figure{grid-column:1/-1;width:100%;max-height:170px;height:auto;margin:0;color:inherit;opacity:.74}
 .tool-switch small,.tool-path small,.catalog-status output{font:12px var(--mono);color:var(--secondary);letter-spacing:0}
 .tool-switch button[aria-pressed=true]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
@@ -66,3 +66,5 @@
  .tool-switch .figure{transition:opacity .18s,transform .24s}
  .tool-switch button:hover .figure{transform:translateY(-2px)}
 }
+
+.tool-switch button[aria-pressed=false]:hover svg,.tool-path .item:hover small{color:var(--copper)}

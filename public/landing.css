@@ -1,5 +1,4 @@
-[data-theme=dark] .landing{--bg:#000}
-.landing .width{width:min(88%,1580px)}
+.landing .width{width:min(89%,1610px)}
 .landing>main.width{width:100%;overflow:clip}
 .landing>header>.bar{height:74px}
 .landing #search{background:none;border:0;padding:0}
@@ -7,91 +6,127 @@
 .landing .utilities{gap:1px}
 .landing .mine{min-height:42px;margin-left:14px}
 .landing #nav .to-desk{display:none}
-.front-stage{display:grid;grid-template-columns:minmax(0,45%) minmax(0,55%);min-height:clamp(540px,min(68svh,50vw),815px)}
-.front-copy{align-self:center;position:relative;z-index:1;padding:38px 0 54px}
-.front-copy h1{font-size:clamp(54px,6.35vw,122px);line-height:1.015;letter-spacing:-.06em;font-weight:540}
-.front-copy p{max-width:23em;font-size:clamp(17px,1.35vw,22px);letter-spacing:-.018em;line-height:1.55;margin:24px 0 32px;text-wrap:pretty}
+.front-stage{display:grid;grid-template-columns:minmax(0,43%) minmax(0,57%);min-height:clamp(530px,min(71svh,51vw),800px)}
+.front-copy{align-self:center;position:relative;z-index:1;padding:48px 0}
+.front-copy h1{letter-spacing:-.037em;font:430 clamp(60px,7.46vw,134px)/.97 var(--display)}
+.front-copy p{max-width:23.8em;font-size:clamp(17px,1.28vw,21px);letter-spacing:-.018em;line-height:1.52;margin:27px 0 32px;text-wrap:pretty;color:var(--secondary)}
 .front-cta,.front-cta a,.front-stage figcaption,.front-stage figcaption div,.front-stage figcaption a,.front-heading,.front-heading a,.front-domains strong{display:flex;align-items:center}
 .front-cta{gap:clamp(18px,2.3vw,44px);flex-wrap:wrap}
 .front-cta a{gap:10px;font-size:15px;font-weight:520;min-height:48px;letter-spacing:-.02em}
 .front-cta .btn{padding:0 20px;gap:18px;border-radius:9px}
 .front-cta a+a,.front-heading a{color:var(--secondary)}
-.front-stage figure{margin:0;display:grid;grid-template-rows:1fr auto;padding:36px 0 22px;min-width:0}
-.front-plate{position:relative;isolation:isolate}
+.front-stage figure{margin:0;display:grid;grid-template-rows:1fr auto;padding:32px 0 23px;min-width:0}
+.front-plate{position:relative;isolation:isolate;margin-bottom:12px}
 #particles{position:absolute;inset:0 0 0 -4%;width:108%;height:100%;cursor:grab;touch-action:pan-y pinch-zoom}
 #particles:active{cursor:grabbing}
 #particles:focus-visible{outline-offset:-4px;border-radius:8px}
-.front-readout{position:relative;display:flex;justify-content:space-between;color:var(--soft);font:11px/1.4 var(--mono);letter-spacing:.065em;text-transform:uppercase;pointer-events:none}
+.front-readout{position:relative;display:flex;justify-content:space-between;color:var(--secondary);font:11px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase;pointer-events:none;font-size:11px}
 .front-readout>span{display:flex;align-items:center;gap:8px}
-.front-stage figcaption{padding-top:13px;border-top:1px solid var(--line);justify-content:space-between;gap:12px}
+.front-stage figcaption{padding-top:13px;border-top:1px solid var(--line);justify-content:space-between;gap:12px;padding:14px 0 0}
 .front-stage figcaption a{align-items:flex-start;justify-content:center;flex-direction:column;gap:2px;min-height:48px}
 #figLink strong{font-size:16px;font-weight:520;letter-spacing:-.025em}
 #figLink svg{margin-left:4px}
 #figLink:hover strong span{text-decoration:underline;text-underline-offset:4px}
 #figQuestion{font-size:13px;line-height:1.35;color:var(--secondary)}
 .front-controls{gap:7px}
-.front-controls button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line)}
+.front-controls button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);border-color:var(--edge)}
 #motion[aria-label="Pause animation"] svg:last-child,#motion[aria-label="Play animation"] svg:first-child{display:none}
 .front-heading{justify-content:space-between;gap:10px;margin-bottom:22px}
-.front-heading h2{font-size:clamp(26px,2.35vw,40px);font-weight:510;letter-spacing:-.048em}
+.front-heading h2{letter-spacing:-.035em;font:430 clamp(34px,3.1vw,54px)/1.07 var(--display)}
 .front-heading a{font-size:14px;gap:8px;min-height:44px}
 .front-cta a+a:hover,.front-heading a:hover{color:var(--ink)}
 .front-band{border-block:1px solid var(--line);background:var(--panel)}
 .front-band,.front-evidence{padding-block:clamp(30px,3vw,60px)}
 .front-domains{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.front-domains .front-domain{padding:0 8% 2px;border-inline-start:1px solid var(--line);border-radius:0}
-.front-domains .front-domain:first-child{border:0}
+.front-domains .front-domain{padding:0 clamp(16px,2vw,36px);border-inline-start:1px solid var(--line);border-radius:0}
+.front-domains .front-domain:first-child{border:0;padding-left:0}
 .front-domain .front-door{display:block}
-.front-domains strong{font-weight:520;font-size:21px;letter-spacing:-.035em;justify-content:space-between;margin:14px 0 13px}
+.front-domains strong{font-weight:520;font-size:clamp(17px,1.4vw,22px);letter-spacing:-.025em;justify-content:space-between;margin:0 0 12px}
 .front-domains p,.front-evidence p{font-size:15px;line-height:1.55}
-.front-domains .figure{height:auto;aspect-ratio:2.1;color:var(--secondary)}
+.front-domains .figure{height:clamp(108px,9vw,155px);aspect-ratio:2.1;color:var(--ink);width:100%;margin-bottom:14px}
 .front-domains .front-door:hover svg{color:var(--ink)}
 .front-evidence p{margin-top:40px;font-size:13px}
 .front-evidence p a{text-decoration:underline;text-underline-offset:3px}
+.front-axis,.front-dial{position:absolute;bottom:18px;pointer-events:none;color:var(--soft)}
+.front-axis{left:0;color:var(--secondary);bottom:6px}
+.front-dial{bottom:-6px;right:0;pointer-events:auto;display:flex;align-items:center;gap:10px;font:11px var(--mono);font-variant-numeric:tabular-nums;color:var(--secondary)}
+#yawTick{stroke:var(--stamp)}
+.front-fast a{display:flex;align-items:center;justify-content:space-between;color:var(--secondary);min-height:46px;font-size:14px;border-top:1px solid var(--line);gap:6px}
+.front-fast a:hover,.front-door:hover .figure{color:var(--ink)}
+.front-fast svg{color:var(--soft)}
+.front-door svg,.front-fast svg{transition:transform .22s ease,color .2s}
+.front-door:hover strong svg,.front-door:focus-visible strong svg{transform:translate(2px,-2px)}
+.front-fast a:hover svg{transform:translateX(2px)}
+.front-cta a+a{color:var(--ink);gap:9px}
+.front-cta a+a svg{transition:transform .2s}
+.front-cta a+a:hover svg{transform:translateX(3px)}
+.landing header{background:var(--bg)}
+.landing header .wordmark{font-size:21px;letter-spacing:-.047em}
+.landing .mine,.front-cta .btn{border-radius:5px}
+.front-copy h1 span{color:var(--stamp)}
+.plate-no{color:var(--copper)}
+.plate-ticks{pointer-events:none;position:absolute;top:20%;bottom:20%;width:10px;right:0;color:var(--edge);background:repeating-linear-gradient(to bottom,currentColor 0 1px,transparent 1px 10px) right/4px 100% no-repeat,repeating-linear-gradient(to bottom,currentColor 0 1px,transparent 1px 50px)}
+.front-cta a+a svg,#figLink svg,.front-heading svg,.front-door strong svg{color:var(--copper)}
+.front-cta a+a:hover,#figLink:hover,.front-heading a:hover{color:var(--copper)}
+.front-controls button:hover{background:var(--ink);color:var(--bg)}
+.front-domains .front-domain:last-child{padding-right:0}
+.front-domains .front-door:is(:hover,:focus-visible) .figure{color:var(--copper)}
+.front-fast a:hover,.front-fast a:hover svg{color:var(--copper)}
 @media(max-width:1100px){
- .front-cta{gap:15px}.front-cta a{font-size:14px;gap:5px}.front-cta .btn{padding:0 13px;gap:9px}
-
+ .front-cta{gap:15px}
+ .front-cta a{font-size:14px;gap:5px}
+ .front-cta .btn{padding:0 13px;gap:9px}
  .landing .mine{margin-left:4px}
  .landing #nav{gap:20px}
+ .front-copy h1{font-size:7.25vw}
+ .front-stage{grid-template-columns:45% 55%}
+ .front-controls button{border-color:var(--line)}
 }
 @media(max-width:900px){
  .landing>header>.bar{height:64px}
  .front-domains{grid-template-columns:1fr 1fr;row-gap:30px}
- .front-domains .front-domain:nth-child(odd){border:0}
- .front-stage{min-height:435px}
- .front-stage figure{padding-top:28px}
- .front-controls{gap:1px}.front-controls button{border:0}
-
+ .front-domains .front-domain:nth-child(odd){border:0;padding-left:0}
+ .front-stage{min-height:440px}
+ .front-stage figure{padding-top:28px;padding:31px 0 23px}
+ .front-controls{gap:1px}
+ .front-controls button{border:0}
  .front-cta{gap:8px 12px}
- .front-copy p{font-size:16px;margin:22px 0}
+ .front-copy p{font-size:16px;margin:22px 0;max-width:21em}
+ .front-domains .front-domain:nth-child(even){padding-right:0}
 }
 @media(max-width:760px){
  .front-stage{display:block}
- .front-stage figure{height:clamp(320px,94vw,470px);margin-top:32px;padding:0 0 14px}
+ .front-stage figure{height:clamp(330px,94vw,486px);margin-top:28px;padding:0 0 13px}
  #particles{top:8px;left:-5%;width:110%;height:calc(100% - 8px)}
- .front-stage figcaption{padding-top:9px}
- .front-copy{padding:clamp(30px,5vh,56px) 0 0}
- .front-copy h1{font-size:clamp(49px,13.4vw,74px)}
- .front-copy p{max-width:29em}
+ .front-stage figcaption{padding-top:8px}
+ .front-copy{padding:36px 0 0}
+ .front-copy h1{font-size:clamp(54px,16.2vw,84px);line-height:.95}
+ .front-copy p{max-width:28em;margin:18px 0 22px}
  .front-cta{gap:15px}
  .front-heading{margin-bottom:22px}
  .front-heading a{font-size:13px;gap:4px}
- .front-heading h2{font-size:24px}
+ .front-heading h2{font-size:31px}
  .front-band,.front-evidence{padding-block:28px}
  .front-domains .front-domain{padding:0 10% 6px}
  .front-domains .front-domain:nth-child(odd){padding-left:0}
  .front-domains .front-domain:nth-child(even){padding-right:0}
  .front-domains strong{font-size:18px;margin-top:9px}
  .front-domains p{font-size:14px}
+ .front-axis{bottom:4px;transform-origin:bottom left;transform:scale(.75)}
+ .front-dial{bottom:-8px;font-size:10px;gap:6px}
+ .front-dial svg{width:58px}
+ .front-readout{font-size:10px}
+ .front-plate{margin-bottom:6px}
+ .plate-ticks{display:none}
 }
 @media(max-width:580px){
  .front-domains{display:block}
  .front-domains .front-domain{display:block;border:0;padding:10px 0 14px}
  .front-domain .front-door{display:flex;align-items:center;gap:17px;padding-bottom:6px}
  .front-door strong{flex:1}
- .front-domains .front-door .figure{width:30%;max-height:68px}
+ .front-domains .front-door .figure{width:30%;max-height:68px;height:62px;margin:0;order:-1}
  .front-domains .front-domain+.front-domain{border-top:1px solid var(--line)}
- .front-domains .front-domain:nth-child(n){padding-inline:0}
+ .front-domains .front-domain:nth-child(n){padding-inline:0;padding:10px 0 12px}
  .front-domains .figure{grid-row:1/3;margin:0}
  .front-domains strong{margin:0;font-size:17px}
  .front-domains p{font-size:13px;line-height:1.45;padding-right:14px}
@@ -105,6 +140,11 @@
  .landing .utilities .mine{display:none}
  .landing #nav .to-desk{display:flex;gap:8px}
  .landing .utilities button{min-width:44px}
+ .front-fast{display:flex;flex-wrap:wrap;gap:0 10px;justify-content:space-between}
+ .front-fast a{border:0;font-size:13px;min-height:44px}
+ .front-fast svg{width:12px}
+ .front-domains .front-door strong{margin:0}
+ .landing header .wordmark{font-size:18px}
 }
 @media(max-width:385px){
  .landing .width{width:92%}
@@ -116,32 +156,11 @@
  .front-stage figcaption a{gap:3px}
  .front-heading h2{font-size:21px}
  .front-heading a{font-size:12px}
+ .landing header .wordmark{font-size:16px}
 }
 @media(max-width:350px){
  .landing .wordmark img{display:block;width:21px;height:21px}
 }
-
-.front-axis,.front-dial{position:absolute;bottom:18px;pointer-events:none;color:var(--soft)}
-.front-axis{left:0}
-.front-dial{bottom:2px;right:0;pointer-events:auto;display:flex;align-items:center;gap:10px;font:11px var(--mono);font-variant-numeric:tabular-nums}
-#yawTick{stroke:var(--ink)}
-.front-fast a{display:flex;align-items:center;justify-content:space-between;color:var(--secondary);min-height:44px;font-size:14px;border-top:1px solid var(--line);gap:6px}
-.front-fast a:hover,.front-door:hover .figure{color:var(--ink)}
-.front-fast svg{color:var(--soft)}
-.front-door svg,.front-fast svg{transition:transform .22s ease,color .2s}
-.front-door:hover strong svg,.front-door:focus-visible strong svg{transform:translate(2px,-2px)}
-.front-fast a:hover svg{transform:translateX(2px)}
-.front-cta a+a{color:var(--ink)}
-.front-cta a+a svg{transition:transform .2s}
-.front-cta a+a:hover svg{transform:translateX(3px)}
-@media(max-width:760px){
- .front-axis{bottom:10px;transform-origin:bottom left;transform:scale(.75)}
- .front-dial{bottom:0;font-size:10px;gap:6px}
- .front-dial svg{width:58px}
+@media(prefers-reduced-motion:reduce){
+ .front-door svg,.front-fast svg,.front-cta a+a svg{transition:none}
 }
-@media(max-width:580px){
- .front-fast{display:flex;flex-wrap:wrap;gap:0 10px;justify-content:space-between}
- .front-fast a{border:0;font-size:13px}
- .front-fast svg{width:12px}
-}
-@media(prefers-reduced-motion:reduce){.front-door svg,.front-fast svg,.front-cta a+a svg{transition:none}}

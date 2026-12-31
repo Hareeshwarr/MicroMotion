@@ -23,7 +23,7 @@ function sprite(blur,dark=false){
  const stops=blur?[[0,'#ddd'],[.5,'#aaa9'],[1,'#8880']]:[[0,'white'],[.32,'#eee'],[.77,'#555'],[.92,'#888'],[1,'#ddd']]
  for(const [p,col] of stops)fill.addColorStop(p,col)
  g.fillStyle=fill;g.beginPath();g.arc(24,24,23,0,PI*2);g.fill()
- if(dark){g.globalCompositeOperation='source-in';g.fillStyle='#121214';g.fillRect(0,0,48,48)}
+ if(dark){g.globalCompositeOperation='source-in';g.fillStyle='#4a311f';g.fillRect(0,0,48,48)}
  return c
 }
 const bead=sprite(false),fog=sprite(true),ink=sprite(false,true),mist=sprite(true,true)
@@ -42,15 +42,20 @@ function collective(w,h,t,C,S,light){
   const phase=2*a+.74*sin(twist)+t
   return {s,c,radius,height,width,p:cos(phase),q:sin(phase),flute:sin(5*a+t),side:cos(5*a+t)}
  })
- const n=w<600?86:132
- const ink=light?'#17171a':'#fff'
+ const n=w<600?106:164
+ const ink=light?'#412316':'#efc59a'
  ctx.strokeStyle=ink;ctx.fillStyle=ink
  ctx.globalCompositeOperation='source-over'
- const size=Math.min(w/3.16,h/2.52)
+ // Each filament has a different balance of copper and oxide.
+ const pigment=light?['#39271a','#63371e','#7f381c','#a1461a','#b65322','#c27544']:['#97512d','#b96c42','#d28951','#e5ac76','#efc99e','#f3daba']
+ const size=Math.min(w/3.13,h/2.53)
+ const drift=.16*cos(t)*C
  for(let j=0;j<n;j++){
   const v=j*2*PI/n,A=cos(v),B=sin(v)
   const strength=.5+.5*cos(v*7+.45*sin(v*5)+t)
   const band=1+.06*cos(7*v)+.085*sin(3*v)
+  const patina=.5+.5*cos(v*3-t*.5)
+  ctx.strokeStyle=pigment[Math.round(5*(patina*.54+strength*.46))]
   ctx.beginPath()
   for(let k=0;k<=steps;k++){
    const m=frame[k]
@@ -60,18 +65,18 @@ function collective(w,h,t,C,S,light){
    const x=r*m.c,z=r*m.s*.79-(m.height+b*strand)*.61
    const y=r*m.s*.61+(m.height+b*strand)*.79
    const xx=x*C+z*S
-   const px=w*.5+size*(.904*xx+.427*y-.16*cos(t)*C),py=h*.51+size*(.904*y-.427*xx)
+   const px=w*.5+size*(.904*xx+.427*y-drift),py=h*.51+size*(.904*y-.427*xx)
    ctx.lineTo(px,py)
    if((k+j*3)%7===0){
     const shine=.5+.5*cos(k*.19+j*1.77+t*4)
     const depth=.7+.3*(z*C-x*S)
-    const d=Math.max(.82,size*.0105*depth*(.48+shine*shine))
+    const d=Math.max(.82,size*.008*depth*(.48+shine*shine))
     ctx.globalAlpha=Math.min(.96,.24+.72*shine*depth)
     ctx.fillRect(px-d/2,py-d/2,d,d)
    }
   }
-  ctx.globalAlpha=(.14+.48*strength**3)*(light?.9:1)
-  ctx.lineWidth=Math.max(.55,size*(.002+.0017*strength))
+  ctx.globalAlpha=.23+.57*strength**2
+  ctx.lineWidth=Math.max(.55,size*(.0026+.002*strength))
   ctx.stroke()
  }
 }
@@ -80,7 +85,7 @@ function draw(){
  const C=cos(yaw*PI/180),S=sin(yaw*PI/180)
  const light=document.documentElement.dataset.theme==='light'
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h)
- ctx.fillStyle=light?'#111':'#fff'
+ ctx.fillStyle=light?'#382c20':'#f6d5af'
  ctx.globalCompositeOperation=light?'source-over':'lighter'
  if(scene===0)collective(w,h,time,C,S,light)
  const count=scene===0?6000:w<760?7700:dots.length
@@ -88,7 +93,7 @@ function draw(){
   const {a,b,c,s,r,f,light:L,size,halo}=dots[i]
   let x,y,z,l
   if(scene===0){
-   if(!halo&&i%5!==0)continue
+   if(!halo||i%3===0||size>3)continue
    const t=a+time*.65,twist=3*t+time*.7
    const orbit=.875+.088*sin(twist)+.04*sin(6*t-time)
    const radius=(.275+.085*cos(2*t+time))*r
@@ -148,7 +153,9 @@ function turn(deg){
   byId(id).setAttribute('x',pt[0]-2)
   byId(id).setAttribute('y',pt[1]+(pt[1]>26?-4:10))
  }
- byId('degrees').textContent=String(yaw).padStart(3,'0')+'°'
+ const degrees=String(yaw).padStart(3,'0')+'°'
+ byId('degrees').textContent=degrees
+ byId('resetView').setAttribute('aria-label',degrees+' · Reset rotation')
  byId('yawTick').setAttribute('transform','translate('+yaw*80/360+' 0)')
  draw()
 }

@@ -3,19 +3,19 @@
 
 /* Solid instrument chrome. Data series use separate tokens from status states. */
 html:root,html:root[data-theme=dark]{
- color-scheme:dark;--bg:#000;--surface:#0c0c0e;--raised:#161618;--hover:#202023;--sunken:#000;
- --g1:#fff;--g2:#dadadd;--g3:#8e8e93;--g4:#71767b;
- --border:rgba(255,255,255,.12);--edge:rgba(255,255,255,.28);--track:#3a3a3d;
- --cta:#000;--hud:rgba(12,12,14,.74);--accent-soft:rgba(255,255,255,.085);
+ color-scheme:dark;--bg:#191a18;--surface:#232522;--raised:#2b2e29;--hover:#30332e;--sunken:#161714;
+ --g1:#f3f0e7;--g2:#dedfd4;--g3:#b6b8ad;--g4:#a3a699;
+ --border:#3d4039;--edge:#61645b;--track:#474b43;
+ --cta:#191a18;--hud:rgba(28,30,26,.86);--accent-soft:#363932;
  --trace:#c1e5ff;--series-2:#83b8e2;--series-3:#88898e;
  --alert:#f59e0b;--fault:#ef4444;--danger-text:#ff6868;
  --ruling:#ffffff13;--cross:#ffffff41
 }
 html:root[data-theme=light]{
- color-scheme:light;--bg:#fff;--surface:#f5f5f7;--raised:#fff;--hover:#e9e9ec;--sunken:#fff;
- --g1:#1d1d1f;--g2:#38383a;--g3:#6e6e73;--g4:#77777c;
- --border:rgba(0,0,0,.08);--edge:rgba(0,0,0,.28);--track:#d0d0d4;
- --cta:#fff;--hud:rgba(255,255,255,.78);--accent-soft:rgba(0,0,0,.065);
+ color-scheme:light;--bg:#f8f7f2;--surface:#f0efe9;--raised:#fcfbf7;--hover:#e5e4da;--sunken:#faf9f5;
+ --g1:#232620;--g2:#393e36;--g3:#5c6156;--g4:#64695e;
+ --border:#d6d6cc;--edge:#b6b8ab;--track:#d4d5ca;
+ --cta:#f8f7f2;--hud:rgba(248,247,242,.9);--accent-soft:#e4e5da;
  --trace:#155077;--series-2:#23649c;--series-3:#77777c;
  --alert:#945000;--fault:#ef4444;--danger-text:#ba1b1b;
  --ruling:#0000000f;--cross:#00000038
