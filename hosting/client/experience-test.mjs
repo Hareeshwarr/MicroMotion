@@ -14,6 +14,7 @@ export async function verifyExperience(page,host){
  assert.equal(await $('#figLink').getAttribute('href'),'/investigations/helix')
  await $('#prevFig').click()
  await $('.front-studies a[href="/research#hubNote"]').click()
+ await $('#hubTime:not(:empty)').waitFor()
  await $('#hubTrack').selectOption('6')
  await $('#hubFrame').press('ArrowLeft')
  assert.equal(await $('#hubTime').textContent(),'1.92 s')
