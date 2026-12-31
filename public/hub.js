@@ -13,6 +13,7 @@ function render(){
  const terms=normalize(query.value.replace(/^\s*https?:\/\/(?:dx\.)?doi\.org\//i,'')).split(' ')
  let records=0,tools=0,runs=0
  const filtered=!!(query.value||type.value)
+ $('Note').hidden=filtered||showAll||limit>3
  for(const {el,kind,text} of index){
   const hit=(!type.value||type.value===kind)&&terms.every(t=>text.includes(t))
   if(hit){
@@ -84,3 +85,30 @@ document.addEventListener('keydown',event=>{
 window.addEventListener('pageshow',restore)
 window.addEventListener('popstate',restore)
 restore()
+
+// Keep the plot on a fixed 2.5 units per micrometre so time never changes the scale.
+const paths=[...$('Note').querySelectorAll('[data-points]')].map(g=>({g,points:JSON.parse(g.dataset.points)}))
+function showTrack(){
+ const active=$('Track').selectedIndex,frame=Number($('Frame').value)
+ paths.forEach(({g,points},i)=>{
+  const selected=i===active
+  const d=points.slice(0,frame+1).map(([,x,y])=>[150+2.5*x,54-2.5*y])
+  const [x,y]=d.at(-1),marker=g.querySelector('circle')
+  g.classList.toggle('selected',selected)
+  g.querySelector('path').setAttribute('d','M'+d.join(' '))
+  marker.setAttribute('cx',x)
+  marker.setAttribute('cy',y)
+  marker.setAttribute('r',selected?3:1.7)
+  if(selected){
+   const [time,dx,dy]=points[frame]
+   $('Time').textContent=time.toFixed(2)+' s'
+   $('Frame').setAttribute('aria-valuetext',$('Time').textContent)
+   $('Distance').textContent=Math.hypot(dx,dy).toFixed(2)+' µm'
+   $('Inspect').href='/research/trajectories?track='+$('Track').value+'&stride=2&lag='+frame
+   g.parentNode.append(g)
+  }
+ })
+}
+$('Track').onchange=$('Frame').oninput=showTrack
+window.addEventListener('pageshow',showTrack)
+showTrack()

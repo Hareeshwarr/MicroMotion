@@ -1,3 +1,4 @@
+import {fieldNote} from './field-note.mjs'
 import seed from '../src/world-seed.json' with {type:'json'}
 import {examples} from '../src/paper-core.js'
 import {index} from '../src/library-core.js'
@@ -40,10 +41,11 @@ const papers=articles.map((r,i)=>{
  return `<article class="hub-paper" data-group="paper" data-key="${esc(key)}" ${i>=3?'hidden':''}><a href="/research/graph?doi=${encodeURIComponent(r.doi)}"><span>${r.year} · ${r.topic} · ${esc(org)}</span><strong>${esc(r.title)}</strong><span>${esc(r.authors.slice(0,4).join(', '))}${r.authors.length>4?' et al.':''}</span></a><a href="https://doi.org/${r.doi}" target="_blank" rel="noopener noreferrer" aria-label="DOI for ${esc(r.title)}">DOI ${glyph(ArrowUpRight,15)}</a></article>`
 })
 export default `<link href="/hub.css" rel="stylesheet">
-<div class="intro"><h1>Research hub</h1><a class="outline" href="/research/library">Paper library ${glyph(ArrowUpRight,16)}</a></div>
+<div class="intro"><h1>Research</h1><a class="outline" href="/research/library">Paper library ${glyph(ArrowUpRight,16)}</a></div>
 <div id="hub">
 <div class="hub-filter"><label>${glyph(Search)}<input type="search" id="hubQuery" maxlength="120" aria-label="Search research" placeholder="Search by topic, author or DOI" aria-keyshortcuts="Control+/" aria-controls="hubResults"><kbd aria-hidden="true">Ctrl /</kbd></label><select id="hubType" aria-label="Research collection" aria-controls="hubResults"><option value="">All collections</option><option value="ready">Ready to run</option><option value="paper">Indexed papers</option>${research.map(([name,i])=>`<option value="${i}">${name}</option>`).join('')}</select></div>
 <div class="hub-filterline"><span id="hubCount" role="status"></span><button id="hubClear" hidden>Clear filters</button></div>
+${fieldNote}
 <div id="hubResults">
 <section id="hubReady"><div class="hub-head"><h2>Ready to run</h2><a id="hubAll" aria-label="All ${studies.length} experiments" href="/research?collection=ready">All ${studies.length} ${glyph(ChevronRight,15)}</a></div><div class="hub-runs">${studies.join('')}</div></section>
 <div class="hub-data"><div id="hubGroups">${sections.join('')}<button class="outline" id="hubTools">All ${n} tools</button></div>

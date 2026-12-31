@@ -8,7 +8,7 @@ const scenes=[
  ['Brownian diffusion','diffusion','Can you tell drift from random motion?']
 ]
 const {cos,sin,PI,sqrt,abs,pow}=Math
-let yaw=0,drag=null
+let yaw=0,drag=null,detail=95,slowFrames=0
 let scene=0,paused=media.matches,visible=false,frame=0,last=0,elapsed=0,seed=8388
 const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
 const dots=Array.from({length:12800},(_,i)=>{
@@ -16,79 +16,81 @@ const dots=Array.from({length:12800},(_,i)=>{
  return {a,b,c:cos(b),s:sin(b),r:halo?1+rand()*1.3:.99-.52*pow(f,4),f,
   light:rand(),size:halo?.8+pow(rand(),6)*8:.83+2*pow(rand(),3),halo}
 })
-// Prepaint a steel bead and a defocused bead once. No textures or network requests.
-function sprite(blur,dark=false){
- const c=document.createElement('canvas');c.width=c.height=48
- const g=c.getContext('2d'),fill=g.createRadialGradient(blur?24:16,blur?24:12,1,24,24,23)
- const stops=blur?[[0,'#ddd'],[.5,'#aaa9'],[1,'#8880']]:[[0,'white'],[.32,'#eee'],[.77,'#555'],[.92,'#888'],[1,'#ddd']]
- for(const [p,col] of stops)fill.addColorStop(p,col)
- g.fillStyle=fill;g.beginPath();g.arc(24,24,23,0,PI*2);g.fill()
- if(dark){g.globalCompositeOperation='source-in';g.fillStyle='#4a311f';g.fillRect(0,0,48,48)}
- return c
+// Round, softly lit grains at three depths. Prepaint the optics once, then
+// project a rotating sheet of particles without a shader or GPU dependency.
+function grain(soft) {
+ const tile=document.createElement('canvas')
+ tile.width=tile.height=40
+ const ink=tile.getContext('2d')
+ const paint=ink.createRadialGradient(17,15,1,20,20,20)
+ const stops=soft?[[0,'#effaffcc'],[.27,'#d6e9fe8c'],[.74,'#94bdd524'],[1,'#abc9de00']]:
+ [[0,'#fff'],[.38,'#eff7fc'],[.72,'#a6c0ce'],[.84,'#456579'],[1,'#7299aa00']]
+ for(const [at,c] of stops)paint.addColorStop(at,c)
+ ink.fillStyle=paint;ink.fillRect(0,0,40,40)
+ return tile
 }
-const bead=sprite(false),fog=sprite(true),ink=sprite(false,true),mist=sprite(true,true)
-// The swarm is a family of closed streamlines on a twisted, corrugated torus.
-// Share the moving frame across filaments so rotation stays responsive on touch.
-const steps=240,ring=Array.from({length:steps+1},(_,i)=>{
+const bead=grain(false),fog=grain(true)
+const steps=340
+const ring=Array.from({length:steps},(_,i)=>{
  const a=i*2*PI/steps
  return {a,c:cos(a),s:sin(a)}
 })
-function collective(w,h,t,C,S,light){
- const frame=ring.map(({a,c,s})=>{
-  const twist=3*a-t, bend=2*a+t*.6
-  const radius=.91+.087*cos(twist)+.053*sin(bend)
-  const height=.26*sin(2*a+.6+t*.5)+.07*cos(twist)
-  const width=.32+.108*cos(2*a-.62-t*.67)+.037*sin(5*a+t)
-  const phase=2*a+.74*sin(twist)+t
-  return {s,c,radius,height,width,p:cos(phase),q:sin(phase),flute:sin(5*a+t),side:cos(5*a+t)}
- })
- const n=w<600?106:164
- const ink=light?'#412316':'#efc59a'
- ctx.strokeStyle=ink;ctx.fillStyle=ink
- ctx.globalCompositeOperation='source-over'
- // Each filament has a different balance of copper and oxide.
- const pigment=light?['#39271a','#63371e','#7f381c','#a1461a','#b65322','#c27544']:['#97512d','#b96c42','#d28951','#e5ac76','#efc99e','#f3daba']
- const size=Math.min(w/3.13,h/2.53)
- const drift=.16*cos(t)*C
- for(let j=0;j<n;j++){
-  const v=j*2*PI/n,A=cos(v),B=sin(v)
-  const strength=.5+.5*cos(v*7+.45*sin(v*5)+t)
-  const band=1+.06*cos(7*v)+.085*sin(3*v)
-  const patina=.5+.5*cos(v*3-t*.5)
-  ctx.strokeStyle=pigment[Math.round(5*(patina*.54+strength*.46))]
-  ctx.beginPath()
-  for(let k=0;k<=steps;k++){
-   const m=frame[k]
-   const q=m.p*A-m.q*B, b=m.q*A+m.p*B
-   const strand=m.width*(band+.095*(m.flute*q+m.side*b))
-   const r=m.radius+q*strand
-   const x=r*m.c,z=r*m.s*.79-(m.height+b*strand)*.61
-   const y=r*m.s*.61+(m.height+b*strand)*.79
-   const xx=x*C+z*S
-   const px=w*.5+size*(.904*xx+.427*y-drift),py=h*.51+size*(.904*y-.427*xx)
-   ctx.lineTo(px,py)
-   if((k+j*3)%7===0){
-    const shine=.5+.5*cos(k*.19+j*1.77+t*4)
-    const depth=.7+.3*(z*C-x*S)
-    const d=Math.max(.82,size*.008*depth*(.48+shine*shine))
-    ctx.globalAlpha=Math.min(.96,.24+.72*shine*depth)
-    ctx.fillRect(px-d/2,py-d/2,d,d)
-   }
+// Stratified samples along the flow. Travel happens in the common moving frame.
+const flow=Array.from({length:steps*95},(_,i)=>{
+ const b=rand()*2*PI,edge=rand()
+ const r=i%19===0?1+rand()**2*2:1-.91*edge**3
+ return {c:r*cos(b),s:r*sin(b),offset:rand()-.5,d:.003+.012*rand()**5,
+  brightness:.22+.78*rand(),r}
+})
+function collective(w,h,t,C,S){
+ const size=Math.min(w*.284,h*.42)
+ const cs=cos(t*.24),sn=sin(t*.24)
+ const layers=Math.min(detail,w<660?56:95)
+ for(let k=0;k<steps;k++){
+  const base=ring[k],a=base.a+t*.24
+  const c=cs*base.c-sn*base.s,s=cs*base.s+sn*base.c
+  const twist=2*a+.95*sin(3*a-t*.4)+t*.27
+  const P=cos(twist),Q=sin(twist)
+  const radius=.984+.08*cos(3*a-t*.3)
+  const rise=.28*sin(2*a+.7+t*.31)
+  const width=.33+.12*cos(2*a-.3-t*.33)+.036*sin(5*a-t*.21)
+  const flare=.5+.5*cos(3*a-.1+t*.3)
+  for(let j=0;j<layers;j++){
+   const {c:ca,s:sa,offset,d,brightness,r}=flow[k*95+j]
+   const b=(ca*Q+sa*P),q=(ca*P-sa*Q)
+   const rho=radius+width*q
+   const x=rho*c-offset*.021*s,ax=rho*s+offset*.021*c
+   const height=rise+width*b*.79
+   const y=ax*.58+height*.815,z=ax*.815-height*.58
+   const xx=x*C+z*S,zz=z*C-x*S
+   const depth=1+.16*zz
+   const u=w*.5+size*(xx*.885+y*.465)*depth
+   const v=h*.493+size*(y*.885-xx*.465)*depth
+   const blur=Math.max(0,abs(zz-.24)-.54)
+   const diffuse=r>1.12||blur>.16
+   const wide=d*size*depth*(1+blur*4)*(r>1.12?1.8:1)
+   ctx.globalAlpha=Math.max(0,Math.min(.97,brightness*(.27+.64*flare+.24*zz+.16*b)*(.43+.57*Math.min(1,r)) / (1+blur*2.5)))
+   if(wide<1.5)ctx.fillRect(u,v,1.2,1.2)
+   else ctx.drawImage(diffuse?fog:bead,u-wide*.5,v-wide*.5,wide,wide)
   }
-  ctx.globalAlpha=.23+.57*strength**2
-  ctx.lineWidth=Math.max(.55,size*(.0026+.002*strength))
-  ctx.stroke()
  }
 }
 function draw(){
- const w=canvas.width,h=canvas.height,u=Math.min(w/3,h/2.52),time=elapsed*.00033
+ const W=canvas.width,H=canvas.height,portrait=innerWidth<=760
+ const w=portrait?W*1.12:Math.min(W*.71,H*1.74),h=portrait?H*.91:H*.95
+ const cx=portrait?W*.51:W*.5+Math.min(W*.212,411*W/canvas.clientWidth),cy=portrait?H*.47:H*.454
+ const u=Math.min(w/3,h/2.52),time=elapsed*.00033
  const C=cos(yaw*PI/180),S=sin(yaw*PI/180)
- const light=document.documentElement.dataset.theme==='light'
- ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h)
- ctx.fillStyle=light?'#382c20':'#f6d5af'
- ctx.globalCompositeOperation=light?'source-over':'lighter'
- if(scene===0)collective(w,h,time,C,S,light)
- const count=scene===0?6000:w<760?7700:dots.length
+ ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.clearRect(0,0,W,H)
+ ctx.globalCompositeOperation='source-over'
+ const air=ctx.createRadialGradient(cx,cy,0,cx,cy,w*.71)
+ air.addColorStop(0,'#263741');air.addColorStop(.56,'#17242d');air.addColorStop(1,'#0c111500')
+ ctx.fillStyle=air;ctx.fillRect(0,0,W,H)
+ ctx.translate(cx-w*.5,cy-h*.5)
+ ctx.fillStyle='#f2fbff'
+ ctx.globalCompositeOperation='lighter'
+ if(scene===0)collective(w,h,time,C,S)
+ const count=scene===0?3800:w<760?7700:dots.length
  for(let i=0;i<count;i++){
   const {a,b,c,s,r,f,light:L,size,halo}=dots[i]
   let x,y,z,l
@@ -123,14 +125,22 @@ function draw(){
   if(fade<=0)continue
   const scale=1+.38*z,blur=halo&&size>4&&abs(z)>.36
   const d=Math.max(1,size*scale*(blur?2:1)*u/220)
-  ctx.globalAlpha=Math.min(1,fade*(halo?.54:1)*(.35+.65*L)*Math.max(.1,l)*(light?1.4:1))
+  ctx.globalAlpha=Math.min(1,fade*(halo?.54:1)*(.35+.65*L)*Math.max(.1,l))
   if(d<2){ctx.fillRect(px,py,d,d)}
-  else ctx.drawImage(light?(blur?mist:ink):(blur?fog:bead),px-d*.5,py-d*.5,d,d)
+  else ctx.drawImage(blur?fog:bead,px-d*.5,py-d*.5,d,d)
  }
 }
 function tick(now){
  if(now-last>=1000/30-1){
-  if(last)elapsed+=Math.min(85,now-last)
+  if(last){
+   const dt=now-last
+   elapsed+=Math.min(85,dt)
+   // Sustained slow frames reduce the illustration density only.
+   if(scene===0&&detail>38){
+    slowFrames=dt>48?slowFrames+1:Math.max(0,slowFrames-1)
+    if(slowFrames>=6){detail=Math.max(38,Math.floor(detail*.7));slowFrames=0}
+   }
+  }
   last=now;draw()
  }
  frame=requestAnimationFrame(tick)
@@ -140,19 +150,12 @@ function sync(){
  byId('motion').setAttribute('aria-label',paused?'Play animation':'Pause animation')
  if(!paused&&visible&&!document.hidden&&!drag)frame=requestAnimationFrame(tick)
 }
-// Orthographic yaw rotates both the particles and their guide curves.
+// Rotate all three illustrations around their vertical axis.
 // A manual turn holds the current instant until pointer release.
 function turn(deg){
  yaw=Math.round(deg)
  canvas.setAttribute('aria-valuenow',yaw)
  canvas.setAttribute('aria-valuetext',yaw+' degrees')
- const axis=d=>[23+20*cos(d),26+10*sin(d)]
- const x=axis(PI/4+yaw*PI/180),y=axis(3*PI/4+yaw*PI/180)
- byId('axisLines').setAttribute('d','M23 3V26L'+x+'M23 26L'+y)
- for(const [id,pt] of [['axisX',x],['axisY',y]]){
-  byId(id).setAttribute('x',pt[0]-2)
-  byId(id).setAttribute('y',pt[1]+(pt[1]>26?-4:10))
- }
  const degrees=String(yaw).padStart(3,'0')+'°'
  byId('degrees').textContent=degrees
  byId('resetView').setAttribute('aria-label',degrees+' · Reset rotation')
@@ -195,7 +198,7 @@ media.addEventListener('change',()=>{paused=media.matches;sync()})
 document.addEventListener('visibilitychange',sync)
 new MutationObserver(draw).observe(document.documentElement,{attributeFilter:['data-theme']})
 new ResizeObserver(()=>{
- const dpr=Math.min(2,devicePixelRatio,1800/canvas.clientWidth)
+ const dpr=Math.min(2,devicePixelRatio,2000/canvas.clientWidth)
  canvas.width=Math.round(canvas.clientWidth*dpr);canvas.height=Math.round(canvas.clientHeight*dpr)
  draw()
 }).observe(canvas)

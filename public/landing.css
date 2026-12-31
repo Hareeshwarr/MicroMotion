@@ -1,42 +1,65 @@
-.landing .width{width:min(89%,1610px)}
+.landing .width{width:min(89%,1660px)}
 .landing>main.width{width:100%;overflow:clip}
-.landing>header>.bar{height:74px}
+.landing>header,.front-stage{
+ --bg:#0c1115;--ink:#fff;--secondary:#d9dee2;--soft:#a7b2bc;--line:#ffffff26;--edge:#ffffff57;--over:#273238;--tint:#455860;
+ color:var(--ink);background:var(--bg)
+}
+.landing>header{position:absolute;inset:0 0 auto;background:none;border:0}
+.landing>header>.bar{height:82px}
+.landing header .wordmark{font-size:21px;letter-spacing:-.047em}
+.landing .wordmark img{filter:none}
 .landing #search{background:none;border:0;padding:0}
 .landing #search:hover{background:var(--over);color:var(--ink)}
 .landing .utilities{gap:1px}
-.landing .mine{min-height:42px;margin-left:14px}
+.landing .mine{min-height:42px;margin-left:14px;border-radius:6px}
 .landing #nav .to-desk{display:none}
-.front-stage{display:grid;grid-template-columns:minmax(0,43%) minmax(0,57%);min-height:clamp(530px,min(71svh,51vw),800px)}
-.front-copy{align-self:center;position:relative;z-index:1;padding:48px 0}
-.front-copy h1{letter-spacing:-.037em;font:430 clamp(60px,7.46vw,134px)/.97 var(--display)}
-.front-copy p{max-width:23.8em;font-size:clamp(17px,1.28vw,21px);letter-spacing:-.018em;line-height:1.52;margin:27px 0 32px;text-wrap:pretty;color:var(--secondary)}
+.front-stage{position:relative;isolation:isolate;display:grid;min-height:clamp(650px,min(86svh,58vw),1080px)}
+.front-copy{align-self:center;position:relative;padding:123px 0 139px;pointer-events:none}
+.front-copy>div{width:fit-content;pointer-events:auto}
+.front-copy h1{font:445 clamp(62px,6.38vw,122px)/1.02 Inter,Arial,sans-serif;letter-spacing:-.062em}
+.front-copy p{max-width:24em;font-size:clamp(17px,1.3vw,22px);letter-spacing:-.012em;line-height:1.49;margin:25px 0 32px;text-wrap:pretty;color:var(--secondary)}
 .front-cta,.front-cta a,.front-stage figcaption,.front-stage figcaption div,.front-stage figcaption a,.front-heading,.front-heading a,.front-domains strong{display:flex;align-items:center}
 .front-cta{gap:clamp(18px,2.3vw,44px);flex-wrap:wrap}
 .front-cta a{gap:10px;font-size:15px;font-weight:520;min-height:48px;letter-spacing:-.02em}
-.front-cta .btn{padding:0 20px;gap:18px;border-radius:9px}
-.front-cta a+a,.front-heading a{color:var(--secondary)}
-.front-stage figure{margin:0;display:grid;grid-template-rows:1fr auto;padding:32px 0 23px;min-width:0}
-.front-plate{position:relative;isolation:isolate;margin-bottom:12px}
-#particles{position:absolute;inset:0 0 0 -4%;width:108%;height:100%;cursor:grab;touch-action:pan-y pinch-zoom}
+.front-cta .btn{padding:0 20px;gap:18px;border-radius:6px}
+.front-cta a+a svg,.front-heading a svg{transition:transform .2s}
+.front-cta a+a:hover svg,.front-heading a:hover svg{transform:translateX(3px)}
+.front-stage figure{margin:0;position:absolute;inset:0;z-index:-1;display:flex;flex-direction:column;justify-content:end}
+.front-plate{position:absolute;inset:0}
+#particles{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y pinch-zoom}
 #particles:active{cursor:grabbing}
-#particles:focus-visible{outline-offset:-4px;border-radius:8px}
-.front-readout{position:relative;display:flex;justify-content:space-between;color:var(--secondary);font:11px/1.4 var(--mono);letter-spacing:.07em;text-transform:uppercase;pointer-events:none;font-size:11px}
-.front-readout>span{display:flex;align-items:center;gap:8px}
-.front-stage figcaption{padding-top:13px;border-top:1px solid var(--line);justify-content:space-between;gap:12px;padding:14px 0 0}
-.front-stage figcaption a{align-items:flex-start;justify-content:center;flex-direction:column;gap:2px;min-height:48px}
-#figLink strong{font-size:16px;font-weight:520;letter-spacing:-.025em}
+#particles:focus-visible{outline-offset:-4px}
+.front-readout,.front-dial{position:absolute;right:max(5.5%,50% - 830px);bottom:115px;font:11px var(--mono);letter-spacing:.06em;color:var(--secondary);gap:9px;display:flex;align-items:center}
+.front-readout{pointer-events:none;text-transform:uppercase;right:max(5.5% + 148px,50% - 682px);height:44px}
+.front-dial{padding:0 5px;font-variant-numeric:tabular-nums}
+#yawTick{stroke:#fff}
+.front-stage figcaption{position:relative;min-height:106px;border-top:1px solid var(--line);gap:32px}
+.front-stage figcaption .jump{margin-right:auto;gap:12px;min-height:44px;font-size:14px;color:var(--secondary)}
+.jump svg{transform:rotate(90deg)}
+.plate-no{font:11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--secondary)}
+#figLink{align-items:flex-start;justify-content:center;flex-direction:column;gap:3px;min-height:48px;width:295px}
+#figLink strong{font-size:16px;font-weight:520;letter-spacing:-.023em}
 #figLink svg{margin-left:4px}
-#figLink:hover strong span{text-decoration:underline;text-underline-offset:4px}
+#figLink:hover strong span,.jump:hover{text-decoration:underline;text-underline-offset:4px}
 #figQuestion{font-size:13px;line-height:1.35;color:var(--secondary)}
 .front-controls{gap:7px}
-.front-controls button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);border-color:var(--edge)}
+.front-controls button{width:44px;height:44px;border-radius:50%;border:1px solid var(--edge)}
+.front-controls button:hover{background:var(--ink);color:var(--bg)}
 #motion[aria-label="Pause animation"] svg:last-child,#motion[aria-label="Play animation"] svg:first-child{display:none}
-.front-heading{justify-content:space-between;gap:10px;margin-bottom:22px}
-.front-heading h2{letter-spacing:-.035em;font:430 clamp(34px,3.1vw,54px)/1.07 var(--display)}
+.front-heading{justify-content:space-between;gap:10px;margin-bottom:28px}
+.front-heading h2{letter-spacing:-.046em;font:455 clamp(34px,3.1vw,54px)/1.07 Inter,Arial,sans-serif}
 .front-heading a{font-size:14px;gap:8px;min-height:44px}
-.front-cta a+a:hover,.front-heading a:hover{color:var(--ink)}
 .front-band{border-block:1px solid var(--line);background:var(--panel)}
-.front-band,.front-evidence{padding-block:clamp(30px,3vw,60px)}
+.front-band,.front-evidence{padding-block:clamp(44px,4vw,84px)}
+.front-studies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2vw,40px)}
+.front-study-art{overflow:hidden;aspect-ratio:1.84;display:grid;place-items:center;background:#dadcd9;color:#242e35;margin-bottom:22px}
+.front-studies a:nth-child(2) .front-study-art{background:#202b30;color:#e2f5ff}
+.front-studies a:nth-child(3) .front-study-art{background:#dfd2c4;color:#803618}
+.front-study-art svg{width:100%;height:auto;transition:transform .55s ease}
+.front-studies a:is(:hover,:focus-visible) .front-study-art svg{transform:scale(1.055)}
+.front-studies span{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--secondary)}
+.front-studies h3{font-size:clamp(19px,1.65vw,30px);font-weight:510;letter-spacing:-.036em;display:flex;align-items:center;justify-content:space-between;margin:7px 0}
+.front-evidence .front-studies p{font-size:clamp(15px,1.08vw,18px);margin:0;max-width:40ch}
 .front-domains{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .front-domains .front-domain{padding:0 clamp(16px,2vw,36px);border-inline-start:1px solid var(--line);border-radius:0}
 .front-domains .front-domain:first-child{border:0;padding-left:0}
@@ -47,77 +70,63 @@
 .front-domains .front-door:hover svg{color:var(--ink)}
 .front-evidence p{margin-top:40px;font-size:13px}
 .front-evidence p a{text-decoration:underline;text-underline-offset:3px}
-.front-axis,.front-dial{position:absolute;bottom:18px;pointer-events:none;color:var(--soft)}
-.front-axis{left:0;color:var(--secondary);bottom:6px}
-.front-dial{bottom:-6px;right:0;pointer-events:auto;display:flex;align-items:center;gap:10px;font:11px var(--mono);font-variant-numeric:tabular-nums;color:var(--secondary)}
-#yawTick{stroke:var(--stamp)}
 .front-fast a{display:flex;align-items:center;justify-content:space-between;color:var(--secondary);min-height:46px;font-size:14px;border-top:1px solid var(--line);gap:6px}
 .front-fast a:hover,.front-door:hover .figure{color:var(--ink)}
 .front-fast svg{color:var(--soft)}
 .front-door svg,.front-fast svg{transition:transform .22s ease,color .2s}
 .front-door:hover strong svg,.front-door:focus-visible strong svg{transform:translate(2px,-2px)}
 .front-fast a:hover svg{transform:translateX(2px)}
-.front-cta a+a{color:var(--ink);gap:9px}
-.front-cta a+a svg{transition:transform .2s}
-.front-cta a+a:hover svg{transform:translateX(3px)}
-.landing header{background:var(--bg)}
-.landing header .wordmark{font-size:21px;letter-spacing:-.047em}
-.landing .mine,.front-cta .btn{border-radius:5px}
-.front-copy h1 span{color:var(--stamp)}
-.plate-no{color:var(--copper)}
-.plate-ticks{pointer-events:none;position:absolute;top:20%;bottom:20%;width:10px;right:0;color:var(--edge);background:repeating-linear-gradient(to bottom,currentColor 0 1px,transparent 1px 10px) right/4px 100% no-repeat,repeating-linear-gradient(to bottom,currentColor 0 1px,transparent 1px 50px)}
-.front-cta a+a svg,#figLink svg,.front-heading svg,.front-door strong svg{color:var(--copper)}
-.front-cta a+a:hover,#figLink:hover,.front-heading a:hover{color:var(--copper)}
-.front-controls button:hover{background:var(--ink);color:var(--bg)}
 .front-domains .front-domain:last-child{padding-right:0}
 .front-domains .front-door:is(:hover,:focus-visible) .figure{color:var(--copper)}
 .front-fast a:hover,.front-fast a:hover svg{color:var(--copper)}
 @media(max-width:1100px){
+ .front-copy h1{font-size:6.55vw}
+ .front-copy p{max-width:38vw}
  .front-cta{gap:15px}
  .front-cta a{font-size:14px;gap:5px}
  .front-cta .btn{padding:0 13px;gap:9px}
  .landing .mine{margin-left:4px}
  .landing #nav{gap:20px}
- .front-copy h1{font-size:7.25vw}
- .front-stage{grid-template-columns:45% 55%}
- .front-controls button{border-color:var(--line)}
 }
 @media(max-width:900px){
  .landing>header>.bar{height:64px}
  .front-domains{grid-template-columns:1fr 1fr;row-gap:30px}
  .front-domains .front-domain:nth-child(odd){border:0;padding-left:0}
- .front-stage{min-height:440px}
- .front-stage figure{padding-top:28px;padding:31px 0 23px}
- .front-controls{gap:1px}
- .front-controls button{border:0}
- .front-cta{gap:8px 12px}
- .front-copy p{font-size:16px;margin:22px 0;max-width:21em}
  .front-domains .front-domain:nth-child(even){padding-right:0}
+ .front-stage{min-height:580px}
+ .front-copy p{font-size:16px;margin:22px 0;max-width:40vw}
+ .front-stage figcaption{gap:12px}
+ .front-controls{gap:3px}
+ .front-cta{gap:8px 12px}
+ .front-studies h3{font-size:18px}
 }
 @media(max-width:760px){
- .front-stage{display:block}
- .front-stage figure{height:clamp(330px,94vw,486px);margin-top:28px;padding:0 0 13px}
- #particles{top:8px;left:-5%;width:110%;height:calc(100% - 8px)}
- .front-stage figcaption{padding-top:8px}
- .front-copy{padding:36px 0 0}
- .front-copy h1{font-size:clamp(54px,16.2vw,84px);line-height:.95}
- .front-copy p{max-width:28em;margin:18px 0 22px}
- .front-cta{gap:15px}
- .front-heading{margin-bottom:22px}
+ .front-stage{display:flex;flex-direction:column}
+ .front-stage figure{position:relative;flex:1}
+ .front-plate{position:relative;height:clamp(290px,84vw,460px)}
+ #particles{inset:-40px 0 0;height:calc(100% + 40px)}
+ .front-copy{padding:98px 0 0}
+ .front-copy h1{font-size:clamp(40px,12.1vw,72px);line-height:1.02}
+ .front-copy p{max-width:27em;margin:16px 0 21px;font-size:15px}
+ .front-cta{gap:16px}
+ .front-cta a{min-height:44px}
+ .front-stage figcaption{min-height:92px;padding:12px 0;justify-content:space-between;gap:6px}
+ .front-stage figcaption .jump,.plate-no{display:none}
+ .front-dial{bottom:2px;font-size:10px;gap:6px}
+ .front-dial svg{width:55px}
+ .front-readout{bottom:2px;left:5.5%;right:auto;font-size:10px}
+ .front-heading{margin-bottom:19px}
  .front-heading a{font-size:13px;gap:4px}
- .front-heading h2{font-size:31px}
- .front-band,.front-evidence{padding-block:28px}
+ .front-heading h2{font-size:28px}
+ .front-band,.front-evidence{padding-block:34px}
+ .front-studies{grid-template-columns:1fr;gap:32px}
+ .front-study-art{margin-bottom:15px;aspect-ratio:2}
+ .front-studies h3{font-size:22px;margin:4px 0}
  .front-domains .front-domain{padding:0 10% 6px}
- .front-domains .front-domain:nth-child(odd){padding-left:0}
- .front-domains .front-domain:nth-child(even){padding-right:0}
  .front-domains strong{font-size:18px;margin-top:9px}
- .front-domains p{font-size:14px}
- .front-axis{bottom:4px;transform-origin:bottom left;transform:scale(.75)}
- .front-dial{bottom:-8px;font-size:10px;gap:6px}
- .front-dial svg{width:58px}
- .front-readout{font-size:10px}
- .front-plate{margin-bottom:6px}
- .plate-ticks{display:none}
+ #figLink{width:auto}
+ #figLink strong{font-size:14px}
+ #figQuestion{font-size:12px;min-height:2.7em;max-width:30ch}
 }
 @media(max-width:580px){
  .front-domains{display:block}
@@ -131,12 +140,6 @@
  .front-domains strong{margin:0;font-size:17px}
  .front-domains p{font-size:13px;line-height:1.45;padding-right:14px}
  .front-heading{margin-bottom:6px}
- .front-band{padding-block:18px}
- .front-readout{font-size:10px}
- #figLink strong{font-size:14px}
- #figQuestion{font-size:12px;min-height:2.7em}
- .front-stage figcaption{align-items:flex-start}
- .front-controls{padding-top:2px}
  .landing .utilities .mine{display:none}
  .landing #nav .to-desk{display:flex;gap:8px}
  .landing .utilities button{min-width:44px}
@@ -145,22 +148,32 @@
  .front-fast svg{width:12px}
  .front-domains .front-door strong{margin:0}
  .landing header .wordmark{font-size:18px}
+ .front-controls button{border:0}
+ .front-controls{gap:0}
 }
 @media(max-width:385px){
  .landing .width{width:92%}
  .landing>main.width{width:100%}
- .front-controls button{min-width:44px}
  .front-cta a{font-size:13px}
- .front-cta{gap:8px}
+ .front-cta{gap:10px}
  .front-stage figcaption{gap:4px}
- .front-stage figcaption a{gap:3px}
- .front-heading h2{font-size:21px}
+ .front-heading h2{font-size:22px}
  .front-heading a{font-size:12px}
  .landing header .wordmark{font-size:16px}
+ #figLink svg{display:none}
 }
 @media(max-width:350px){
  .landing .wordmark img{display:block;width:21px;height:21px}
 }
 @media(prefers-reduced-motion:reduce){
- .front-door svg,.front-fast svg,.front-cta a+a svg{transition:none}
+ .front-study-art svg,.front-door svg,.front-fast svg,.front-cta a+a svg{transition:none}
+}
+/* Keep the instrument legend readable at every angle of rotation. */
+[data-theme=dark] .landing :is(.front-stage,header){--bg:#101112}
+[data-theme=dark] .landing #particles{filter:saturate(.32)}
+@media(min-width:761px){
+ #particles{mask-image:linear-gradient(to right,transparent 30%,#000 53%),linear-gradient(to bottom,transparent,#000 18%,#000 66%,transparent 90%);mask-composite:intersect}
+}
+@media(max-width:760px){
+ #particles{mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 78%,transparent 100%)}
 }
