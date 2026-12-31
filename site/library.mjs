@@ -3,7 +3,7 @@ import {Search,RefreshCw,Bookmark,ArrowUpRight,Bell,FileText,Database,ChevronLef
 export default `<link rel="stylesheet" href="/scholar.css">
 <link rel="stylesheet" href="/library.css">
 <div class="intro"><h1>Paper library</h1><a href="/research/graph" class="outline">Research graph ${glyph(ArrowUpRight,15)}</a></div>
-<div id="rl">
+<div id="rl" inert aria-busy="true">
 <form id="rlForm">
 <label class="rl-search">${glyph(Search)}<input id="rlQuery" type="search" maxlength="120" placeholder="Title, author or DOI" aria-label="Title, author or DOI"></label>
 <select id="rlTopic" aria-label="Research topic"><option value="">All topics</option></select>
@@ -21,7 +21,7 @@ export default `<link rel="stylesheet" href="/scholar.css">
 <template id="rlPaper">${glyph(FileText,17)}</template><template id="rlData">${glyph(Database,17)}</template>
 <div class="rl-stage">
 <section id="rlResults" aria-label="Search results"><div id="rlRows"></div><button class="outline" id="rlMore" hidden>More results</button></section>
-<aside id="rlDetail" aria-label="Selected record" tabindex="-1">
+<aside id="rlDetail" hidden aria-label="Selected record" tabindex="-1">
 <div class="rl-nav"><button id="rlBack">${glyph(ArrowLeft,17)} Results</button>
 <span id="rlPosition" aria-live="polite"></span>
 <button id="rlPrevious" aria-label="Previous record">${glyph(ChevronLeft)}</button>

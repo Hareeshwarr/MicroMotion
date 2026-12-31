@@ -33,13 +33,13 @@ export default `<link rel="stylesheet" href="/home.css">
 <section class="hm-hero" aria-label="Featured studies" aria-roledescription="carousel">
 <a class="hm-index" href="/investigations">All studies ${glyph(ChevronRight,14)}</a>
 <div aria-live="polite" aria-atomic="true">${studies.join('')}</div>
-<div class="hm-nav"><button aria-label="Previous study" id="previousStudy">${glyph(ArrowLeft)}</button>
+<div class="hm-nav"><button aria-label="Previous study" id="previousStudy" disabled>${glyph(ArrowLeft)}</button>
 <div class="hm-picker"><span>Study</span><output id="studyPosition">01 / ${number(studies.length)}</output>${glyph(ChevronRight,15)}
-<select id="pickStudy" aria-label="Choose study">${protocols.map(([slug,title],i)=>`<option value="${slug}">${number(i+1)} · ${title}</option>`).join('')}</select></div>
-<button aria-label="Next study" id="nextStudy">${glyph(ArrowRight)}</button>
+<select id="pickStudy" disabled aria-label="Choose study">${protocols.map(([slug,title],i)=>`<option value="${slug}">${number(i+1)} · ${title}</option>`).join('')}</select></div>
+<button aria-label="Next study" id="nextStudy" disabled>${glyph(ArrowRight)}</button>
 </div></section>
 <div class="hm-heading hm-library-title"><h2>Robot library</h2>
-<div class="hm-sizes" role="group" aria-label="Filter models by scale">${['Featured','Nano','Micro','Milli'].map((s,i)=>`<button type="button" aria-pressed="${!i}">${s}</button>`).join('')}</div>
+<div class="hm-sizes" role="group" aria-label="Filter models by scale">${['Featured','Nano','Micro','Milli'].map((s,i)=>`<button type="button" disabled aria-pressed="${!i}">${s}</button>`).join('')}</div>
 <a href="/robots">All robots ${glyph(ArrowRight,15)}</a></div>
 <section class="hm-shelf" aria-label="Explore robot models">${models.map((r,i)=>`<a href="/robots/explorer?robot=${r.id}" data-size="${r.scale}" ${i>=featured.length?'hidden':'data-featured'}><div><span>${r.scale}</span>${glyph(ArrowUpRight,17)}</div><img width="400" height="200" loading="lazy" alt="" src="/models/${r.id}.webp"><strong>${r.name}</strong><span>${r.size}</span></a>`).join('')}</section>
 <script type="module" src="/home.js"></script>`

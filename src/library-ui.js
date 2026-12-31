@@ -1,3 +1,4 @@
+import feed from '../instruments/feed.json' with {type:'json'}
 import {checkSnapshot,scholarPanel,scholar} from './scholar-ui.js'
 import {$,el,link} from './world-ui.js'
 import {collection,fromPMC,merge,matches,topics,watchUpdate} from './library-core.js'
@@ -15,7 +16,7 @@ const citations=r=>scholar.papers[r.doi]?.citations
 const storage='mm:library:2'
 let auto=false
 let liveProvider=''
-let db=collection(),bookmarks=new Set(),watches=[],live=null,loading=false,session=0,limit=10,selected=params.get('record'),message=''
+let db=collection(feed),bookmarks=new Set(),watches=[],live=null,loading=false,session=0,limit=10,selected=params.get('record'),message=''
 let tab=tabs.some(t=>t.dataset.tab===params.get('tab'))?params.get('tab'):'all'
 q.value=(params.get('q')||'').slice(0,120)
 for(const t of topics)topic.add(new Option(t,t))
@@ -286,10 +287,6 @@ async function refresh(w){
  }finally{if(ticket===session){loading=false;render()}}
 }
 $('rlForm').onsubmit=e=>{e.preventDefault();refresh()}
-try{
- const r=await fetch('/api/library')
- if(r.ok)db=collection(await r.json())
-}catch{}
 // Poll only on a visit with prior consent. A failed request never advances the baseline.
 async function checkFollowed(){
  const ticket=session
@@ -319,7 +316,10 @@ async function checkFollowed(){
  }
 }
 if(selected&&mobile.matches)root.dataset.detail='true'
-read();render();checkFollowed()
+read();render()
+root.removeAttribute('inert')
+root.setAttribute('aria-busy','false')
+checkFollowed()
 checkSnapshot(()=>{
  const active=results[[...rows.children].indexOf(document.activeElement)]?.key
  const slot=record.querySelector('.s2-panel')

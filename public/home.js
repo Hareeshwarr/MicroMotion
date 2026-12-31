@@ -61,6 +61,9 @@ for(const filter of filters)filter.onclick=()=>{
  for(const model of models)model.hidden=filter===filters[0]?!model.hasAttribute('data-featured'):model.dataset.size!==filter.textContent
 }
 
+// The page can paint while this module and its dependencies are still in flight.
+for(const control of document.querySelectorAll('.hm-nav :disabled,.hm-sizes :disabled'))control.disabled=false
+
 // Only read local project headers. Never fetch project data on the public page.
 const projectPrefix='micromotion.project.v1:'
 function recentProjects(){

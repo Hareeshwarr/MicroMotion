@@ -138,3 +138,6 @@
 @media(prefers-reduced-motion:reduce){
  .hm-art img,.hm-shelf img,.hm-choices a>svg:last-child{transition:none}
 }
+
+.hm-nav :disabled,.hm-sizes :disabled{cursor:progress}
+.hm-nav button:disabled,.hm-picker:has(select:disabled),.hm-sizes button:disabled{opacity:.6}
