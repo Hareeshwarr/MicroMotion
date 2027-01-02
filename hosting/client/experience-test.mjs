@@ -5,6 +5,16 @@ export async function verifyExperience(page,host){
  const $=s=>page.locator(s)
  await page.goto(host+'/')
  assert.equal(await $('.front-fast a').count(),8)
+ const initial=await $('html').getAttribute('data-theme')
+ for(const theme of ['light','dark']){
+  await page.goto(host+'/?theme='+theme)
+  const light=theme==='light'
+  assert.equal(await $('.front-stage').evaluate(el=>getComputedStyle(el).backgroundColor),light?'rgb(255, 255, 255)':'rgb(5, 5, 5)')
+  assert.equal(await $('#theme').getAttribute('aria-label'),light?'Switch to Carbon':'Switch to Ink on white')
+  assert.equal(await $('#particles').evaluate(el=>getComputedStyle(el).mixBlendMode),light?'multiply':'lighten')
+ }
+ await page.goto(host+'/')
+ assert.equal(await $('html').getAttribute('data-theme'),initial)
  await $('#particles').press('PageUp')
  assert.equal(await $('#degrees').textContent(),'045°')
  assert.match(await $('#resetView').getAttribute('aria-label'),/^045°/)

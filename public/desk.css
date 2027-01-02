@@ -9,7 +9,7 @@
 .desk #nav a::after{display:none}
 .desk #nav a:hover{color:var(--ink);background:var(--faint)}
 .desk #nav a[aria-current]{background:var(--over);color:var(--ink);font-weight:580}
-.desk #nav a[aria-current] svg{color:var(--copper)}
+.desk #nav a[aria-current] svg{color:var(--ink)}
 .desk #nav a:hover svg{color:var(--ink)}
 .desk #nav small{font:10.5px var(--mono);letter-spacing:.12em;margin:27px 13px 9px;color:var(--soft)}
 .desk-path{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--secondary)}
@@ -82,7 +82,7 @@
 .desk #main-content>.intro h1,.desk #main-content .toolbox>div:first-child h1,.desk .hm-start h1{
  font:430 clamp(33px,3.1vw,50px)/1.08 var(--display);letter-spacing:-.035em;
 }
-.desk .intro .outline svg,.hm-start a svg,.desk .item:hover>svg{color:var(--copper)}
+.desk .intro .outline svg,.hm-start a svg,.desk .item:hover>svg{color:var(--ink)}
 .desk :is(.btn,.outline,.desk-create){border-radius:5px}
 @media(max-width:680px){
  .desk #main-content>.intro h1,.desk #main-content .toolbox>div:first-child h1,.desk .hm-start h1{font-size:clamp(26px,7.6vw,35px)}

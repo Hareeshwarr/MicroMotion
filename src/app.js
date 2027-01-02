@@ -364,10 +364,10 @@ function network(){
 window.addEventListener('online',network);window.addEventListener('offline',network)
 function style(){
  document.documentElement.dataset.theme=theme
- document.querySelectorAll('meta[name="theme-color"]').forEach(el=>{el.content=theme==='light'?'#f8f7f2':'#191a18'})
- $('theme').setAttribute('aria-label',theme==='dark'?'Switch to light mode':'Switch to dark mode')
+ document.querySelectorAll('meta[name="theme-color"]').forEach(el=>{el.content=theme==='light'?'#ffffff':'#080808'})
+ $('theme').setAttribute('aria-label',theme==='dark'?'Switch to Ink on white':'Switch to Carbon')
  $('theme').innerHTML=icon(theme==='dark'?Sun:Moon)
- $('theme').title=theme==='dark'?'Light mode':'Dark mode'
+ $('theme').title=$('theme').getAttribute('aria-label')
  preferences()
 }
 $('theme').onclick=()=>{theme=theme==='dark'?'light':'dark';const current=new URL(location.href)

@@ -13,7 +13,7 @@ export const fieldNote=`<section id="hubNote" aria-labelledby="hubTitle">
  <div class="note-plot">
  <div class="note-row"><select id="hubTrack" aria-label="Measured track">${excerpt.map(({name,index})=>`<option value="${index}">${name.replace('.txt','')}</option>`).join('')}</select><output id="hubDistance" for="hubTrack hubFrame"></output></div>
  <svg viewBox="0 0 300 98" role="img" aria-label="Planar paths from a common origin. The selected path is brighter with a ring around the endpoint.">
- <path d="M10 54H290M150 9V83" stroke="#acbcce" opacity=".42" stroke-dasharray="2 4"/>
+ <path d="M10 54H290M150 9V83" stroke="#d1d1d1" opacity=".42" stroke-dasharray="2 4"/>
  ${excerpt.map(({samples})=>`<g data-points='${JSON.stringify(samples)}'><path fill="none" stroke="currentColor" stroke-width="1.3"/><circle fill="currentColor" r="2"/></g>`).join('')}
  <path d="M14 87v4m0-2h25m0-2v4" fill="none" stroke="currentColor"/><text x="45" y="92" font-size="7.5" fill="currentColor">10 µm</text>
  </svg>

@@ -67,4 +67,4 @@
  .tool-switch button:hover .figure{transform:translateY(-2px)}
 }
 
-.tool-switch button[aria-pressed=false]:hover svg,.tool-path .item:hover small{color:var(--copper)}
+.tool-switch button[aria-pressed=false]:hover svg,.tool-path .item:hover small{color:var(--ink)}

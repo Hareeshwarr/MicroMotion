@@ -1,13 +1,12 @@
 .landing .width{width:min(89%,1660px)}
 .landing>main.width{width:100%;overflow:clip}
 .landing>header,.front-stage{
- --bg:#0c1115;--ink:#fff;--secondary:#d9dee2;--soft:#a7b2bc;--line:#ffffff26;--edge:#ffffff57;--over:#273238;--tint:#455860;
  color:var(--ink);background:var(--bg)
 }
 .landing>header{position:absolute;inset:0 0 auto;background:none;border:0}
 .landing>header>.bar{height:82px}
 .landing header .wordmark{font-size:21px;letter-spacing:-.047em}
-.landing .wordmark img{filter:none}
+[data-theme=dark] .landing>header,[data-theme=dark] .front-stage{--bg:#050505;--ink:#fff;--secondary:#d1d1d1;--line:#ffffff33;--edge:#ffffff66;--over:#ffffff1c}
 .landing #search{background:none;border:0;padding:0}
 .landing #search:hover{background:var(--over);color:var(--ink)}
 .landing .utilities{gap:1px}
@@ -28,11 +27,12 @@
 .front-plate{position:absolute;inset:0}
 #particles{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y pinch-zoom}
 #particles:active{cursor:grabbing}
-#particles:focus-visible{outline-offset:-4px}
+.front-plate:has(#particles:focus-visible){outline:2px solid var(--ink);outline-offset:-5px}
+#particles:focus-visible{outline:none}
 .front-readout,.front-dial{position:absolute;right:max(5.5%,50% - 830px);bottom:115px;font:11px var(--mono);letter-spacing:.06em;color:var(--secondary);gap:9px;display:flex;align-items:center}
 .front-readout{pointer-events:none;text-transform:uppercase;right:max(5.5% + 148px,50% - 682px);height:44px}
 .front-dial{padding:0 5px;font-variant-numeric:tabular-nums}
-#yawTick{stroke:#fff}
+#yawTick{stroke:currentColor}
 .front-stage figcaption{position:relative;min-height:106px;border-top:1px solid var(--line);gap:32px}
 .front-stage figcaption .jump{margin-right:auto;gap:12px;min-height:44px;font-size:14px;color:var(--secondary)}
 .jump svg{transform:rotate(90deg)}
@@ -52,9 +52,10 @@
 .front-band{border-block:1px solid var(--line);background:var(--panel)}
 .front-band,.front-evidence{padding-block:clamp(44px,4vw,84px)}
 .front-studies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2vw,40px)}
-.front-study-art{overflow:hidden;aspect-ratio:1.84;display:grid;place-items:center;background:#dadcd9;color:#242e35;margin-bottom:22px}
-.front-studies a:nth-child(2) .front-study-art{background:#202b30;color:#e2f5ff}
-.front-studies a:nth-child(3) .front-study-art{background:#dfd2c4;color:#803618}
+.front-study-art{overflow:hidden;aspect-ratio:1.84;display:grid;place-items:center;background:#f1f1f1;color:var(--ink);margin-bottom:22px}
+.front-studies a:nth-child(2) .front-study-art{background:#101010;color:#fefefe}
+[data-theme=dark] .front-study-art{background:#181818}
+[data-theme=dark] .front-studies a:nth-child(2) .front-study-art{background:#242424;color:white}
 .front-study-art svg{width:100%;height:auto;transition:transform .55s ease}
 .front-studies a:is(:hover,:focus-visible) .front-study-art svg{transform:scale(1.055)}
 .front-studies span{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--secondary)}
@@ -77,8 +78,8 @@
 .front-door:hover strong svg,.front-door:focus-visible strong svg{transform:translate(2px,-2px)}
 .front-fast a:hover svg{transform:translateX(2px)}
 .front-domains .front-domain:last-child{padding-right:0}
-.front-domains .front-door:is(:hover,:focus-visible) .figure{color:var(--copper)}
-.front-fast a:hover,.front-fast a:hover svg{color:var(--copper)}
+.front-domains .front-door:is(:hover,:focus-visible) .figure{color:var(--ink)}
+.front-fast a:hover,.front-fast a:hover svg{color:var(--ink)}
 @media(max-width:1100px){
  .front-copy h1{font-size:6.55vw}
  .front-copy p{max-width:38vw}
@@ -169,8 +170,10 @@
  .front-study-art svg,.front-door svg,.front-fast svg,.front-cta a+a svg{transition:none}
 }
 /* Keep the instrument legend readable at every angle of rotation. */
-[data-theme=dark] .landing :is(.front-stage,header){--bg:#101112}
-[data-theme=dark] .landing #particles{filter:saturate(.32)}
+/* Restrict the photographic treatment to the conceptual particle canvas. */
+.front-plate{isolation:isolate}
+#particles{filter:grayscale(1) invert(1) contrast(1.22);mix-blend-mode:multiply}
+[data-theme=dark] #particles{filter:grayscale(1) contrast(1.1);mix-blend-mode:lighten}
 @media(min-width:761px){
  #particles{mask-image:linear-gradient(to right,transparent 30%,#000 53%),linear-gradient(to bottom,transparent,#000 18%,#000 66%,transparent 90%);mask-composite:intersect}
 }

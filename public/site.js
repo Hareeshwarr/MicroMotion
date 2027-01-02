@@ -1,7 +1,7 @@
 const el=id=>document.getElementById(id),all=selector=>Array.from(document.querySelectorAll(selector))
 const query=new URLSearchParams(location.search)
 function describeTheme(){
- const next=document.documentElement.dataset.theme==='dark'?'Daylight':'Graphite'
+ const next=document.documentElement.dataset.theme==='dark'?'Ink on white':'Carbon'
  const button=el('theme')
  button.title='Switch to '+next
  button.setAttribute('aria-label',button.title)

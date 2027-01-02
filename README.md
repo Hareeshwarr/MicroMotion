@@ -4,6 +4,12 @@
 
 MicroMotion is a browser-based laboratory for exploring small-scale robots, designing experiments and comparing simulated responses with measurements. The lab runs locally with Node.js 24. GPU acceleration through the included Colab notebook is optional.
 
+## v82 · Ink on white and Carbon
+
+[Ink on white](https://micromotion-lab-preview.vercel.app/?theme=light) is the default. [Carbon](https://micromotion-lab-preview.vercel.app/?theme=dark) carries the dark theme through the motion gallery, research pages, workspace and instrument controls. Use the sun or moon button to save your preference. Shared theme links apply only to the linked page.
+
+The monochrome particle treatment is limited to the homepage illustration. Diagnostic plots and fault colours keep their own scales.
+
 ## v81 · Research and experiments
 
 The [homepage](https://micromotion-lab-preview.vercel.app/) pairs interactive motion illustrations with selected studies. [Compare eight measured microswimmer tracks](https://micromotion-lab-preview.vercel.app/research#hubNote) and open the chosen measurement window in the analysis tool.
